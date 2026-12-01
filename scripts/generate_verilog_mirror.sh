@@ -575,7 +575,7 @@ else
 fi
 
 # -----------------------------------------------------------------------------
-# Flat Filelist Generation in FILE_LISTS and VERILOG_MIRROR_GENERATED
+# Flat Filelist Normalization in VERILOG_MIRROR_GENERATED
 # -----------------------------------------------------------------------------
 if [[ -z "${TARGET_SUBDIR}" ]]; then
     for primary_flist in \
@@ -584,10 +584,6 @@ if [[ -z "${TARGET_SUBDIR}" ]]; then
         "FILE_LISTS/asic/efpga_subsystem_asic.f" \
         "FILE_LISTS/asic/act_bank_container_asic.f" \
         "FILE_LISTS/asic/psum_requant_container_asic.f"; do
-        python3 "${REPO_ROOT}/scripts/flatten_filelists.py" \
-            --repo-root "${REPO_ROOT}" \
-            -f "${primary_flist}" \
-            -o "${primary_flist}"
         python3 "${REPO_ROOT}/scripts/flatten_filelists.py" \
             --repo-root "${OUT_DIR}" \
             -f "${primary_flist}" \
@@ -614,26 +610,21 @@ if [[ -z "${TARGET_SUBDIR}" && "${EQUIV_MODE}" != "none" ]]; then
     )
     echo "Icarus Verilog lint check passed: eFPGA Subsystem (ASIC flow) elaboration successful."
 
-    echo "Running automated Icarus Verilog linter on ASIC macros..."
+    echo "Running automated Icarus Verilog linter on Tier-1 ASIC container macros..."
     (
         cd "${OUT_DIR}"
-        "${IVERILOG_BIN}" -g2012 -f FILE_LISTS/internal/macros.f -o /dev/null
+        "${IVERILOG_BIN}" -g2012 -f FILE_LISTS/asic/act_bank_container_asic.f -s act_bank_container -o /dev/null
+        "${IVERILOG_BIN}" -g2012 -f FILE_LISTS/asic/psum_requant_container_asic.f -s psum_requant_container -o /dev/null
     )
-    echo "Icarus Verilog lint check passed: ASIC macros elaboration successful."
+    echo "Icarus Verilog lint check passed: Tier-1 ASIC container macros elaboration successful."
 
-    echo "Running automated Icarus Verilog linter on eFPGA soft-logic..."
+    echo "Running automated verification lint on mirrored manager and flex soft-logic testbenches..."
     (
         cd "${OUT_DIR}"
-        "${IVERILOG_BIN}" -g2012 -f FILE_LISTS/internal/soft_logic_flex.f -o /dev/null
-    )
-    echo "Icarus Verilog lint check passed: Soft-logic elaboration successful."
-
-    echo "Running automated verification lint on mirrored flex soft-logic testbench..."
-    (
-        cd "${OUT_DIR}"
+        "${IVERILOG_BIN}" -g2012 -f FILE_LISTS/tb/tb_efpga_manager.f -s tb_efpga_manager -o /dev/null
         "${IVERILOG_BIN}" -g2012 -f FILE_LISTS/tb/tb_npu_flex_functional.f -s tb_npu_flex_functional -o /dev/null
     )
-    echo "Icarus Verilog test passed: Mirrored eFPGA flex soft-logic testbench elaboration successful."
+    echo "Icarus Verilog test passed: Mirrored manager and flex soft-logic testbench elaboration successful."
 fi
 
 echo ""

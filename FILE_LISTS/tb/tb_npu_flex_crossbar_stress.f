@@ -1,7 +1,59 @@
--f ../internal/fabulous_flex_harness.f
--f ../npu.f
--f ../libs/axi_lib.f
--f ../internal/efpga_connector.f
+# Auto-generated flat file list
+# Source: FILE_LISTS/tb/tb_npu_flex_crossbar_stress.f
+# Total files: 60
+
+OWAS_Fabric/Fabric/models_pack.v
+OWAS_Fabric/Tile/FLUT51PSDM/common/FLUT51PSDM_architecture.v
+OWAS_Fabric/Tile/FLUT51PSDM/common/MUX8LUT_frame_config_mux.v
+OWAS_Fabric/Tile/AXIL_S_IO_W/AXIL_S_BEL.v
+OWAS_Fabric/Tile/AXI_M_IO_W/AXI_M_BEL.v
+OWAS_Fabric/Tile/EXT_PMOD/EXT_PMOD_BEL.v
+OWAS_Fabric/Tile/NPU_CTRL_CFG/NPU_CTRL_CFG_BEL.v
+OWAS_Fabric/Tile/NPU_ACCUM_N/NPU_ACCUM_SRAM_BEL.v
+OWAS_Fabric/Tile/NPU_SLICE/NPU_SLICE_DATA_SRAM_BEL.v
+OWAS_Fabric/Tile/SOC_DEBUG_IO/SOC_DEBUG_CTRL_BEL.v
+SOFT_LOGIC/flex/npu_flex_axil_csr.sv
+SOFT_LOGIC/flex/npu_flex_fsm.sv
+SOFT_LOGIC/flex/npu_flex_addr.sv
+SOFT_LOGIC/flex/npu_flex_psum.sv
+SOFT_LOGIC/flex/npu_flex_axi_reader.sv
+SOFT_LOGIC/flex/npu_flex_axi_writer.sv
+SOFT_LOGIC/flex/npu_flex_sequencer.sv
+TEST/SoftLogic/common/efpga_boundary_harness.sv
+TEST/SoftLogic/flex/eFPGA_top_flex_harness.sv
+RTL/Config/target_config_pkg.sv
+RTL/eFPGA_Subsystem/NPU_complex/shared/clock_gate/cg_cell.sv
+RTL/eFPGA_Subsystem/NPU_complex/shared/sram/sram_bank.sv
+RTL/eFPGA_Subsystem/NPU_complex/act_buffer/containers/act_hold_delay.sv
+RTL/eFPGA_Subsystem/NPU_complex/act_buffer/containers/act_bank_container.sv
+RTL/eFPGA_Subsystem/NPU_complex/psum_requant/containers/requantizer/npu_requantizer_lane.sv
+RTL/eFPGA_Subsystem/NPU_complex/psum_requant/containers/psum_requant_container.sv
+RTL/eFPGA_Subsystem/NPU_complex/act_buffer/act_buffer_TOP/act_buffer_top.sv
+RTL/eFPGA_Subsystem/NPU_complex/compute_core/systolic_array/pe.sv
+RTL/eFPGA_Subsystem/NPU_complex/compute_core/systolic_array/systolic_array.sv
+RTL/eFPGA_Subsystem/NPU_complex/compute_core/crossbar/npu_crossbar.sv
+RTL/eFPGA_Subsystem/NPU_complex/compute_core/quant_config/quant_shift_chain.sv
+RTL/eFPGA_Subsystem/NPU_complex/compute_core/compute_core_TOP/compute_core_top.sv
+RTL/eFPGA_Subsystem/NPU_complex/psum_requant/psum_requant_TOP/psum_requant_top.sv
+RTL/eFPGA_Subsystem/NPU_complex/NPU_complex_TOP/npu_wrapper.sv
+RTL/AXI_LIB/axil_register.v
+RTL/AXI_LIB/axil_register_rd.v
+RTL/AXI_LIB/axil_register_wr.v
+RTL/AXI_LIB/axi_register.v
+RTL/AXI_LIB/axi_register_rd.v
+RTL/AXI_LIB/axi_register_wr.v
+RTL/eFPGA_Subsystem/AXI_Connector/pmp_math.sv
+RTL/eFPGA_Subsystem/AXI_Connector/axil_watchdog_slave_monitor.sv
+RTL/eFPGA_Subsystem/AXI_Connector/axil_watchdog_master_monitor.sv
+RTL/eFPGA_Subsystem/AXI_Connector/axi_watchdog_slave_monitor.sv
+RTL/eFPGA_Subsystem/AXI_Connector/axi_watchdog_master_monitor.sv
+RTL/eFPGA_Subsystem/AXI_Connector/axil_decoupler.sv
+RTL/eFPGA_Subsystem/AXI_Connector/axi_decoupler.sv
+RTL/eFPGA_Subsystem/AXI_Connector/bridge_fabric_master_to_soc.sv
+RTL/eFPGA_Subsystem/AXI_Connector/bridge_soc_to_fabric_slave.sv
+RTL/eFPGA_Subsystem/AXI_Connector/efpga_connector.sv
+RTL/eFPGA_Subsystem/AXI_Connector/efpga_manager.sv
+RTL/eFPGA_Subsystem/eFPGA_Subsystem_TOP/efpga_subsystem_top.sv
 TEST/AXI_VIP/arbiter.v
 TEST/AXI_VIP/priority_encoder.v
 TEST/AXI_VIP/axi_interconnect.v
