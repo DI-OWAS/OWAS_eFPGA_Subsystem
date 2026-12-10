@@ -90,12 +90,16 @@ def to_tool_path(path: Path, is_windows_cmd: bool) -> str:
 def main():
     epilog_text = """
 Available Fabric Testbenches (-t / --tb):
-  tb_npu_flex_crossbar_stress   5-layer CNN crossbar & mode stress test (default)
-  tb_npu_flex_yolo_tiny         Full 9-layer Tiny-YOLOv2 end-to-end network test
+  tb_npu_flex_crossbar_stress   5-layer CNN crossbar & mode stress test (default; uses flex.bin)
+  tb_npu_flex_yolo_tiny         Full 9-layer Tiny-YOLOv2 end-to-end network test (uses flex.bin)
+  tb_npu_xfmr_fabric_smoke      Single-tile 8x16x8 Linear + LUT GEMM smoke test (uses transformer.bin)
 
 Examples:
-  # Fast single-tile smoke verification of SOFT_LOGIC/build/flex/flex.hex (~6-10 min):
+  # Fast single-tile smoke verification of checked-in SOFT_LOGIC/flex/flex.bin (~6-10 min):
   python3 scripts/run_fabric_sim.py --quick
+
+  # Fast real-fabric smoke verification of checked-in SOFT_LOGIC/transformer/transformer.bin (~2-3 min):
+  python3 scripts/run_fabric_sim.py --tb tb_npu_xfmr_fabric_smoke
 
   # Run full 5-layer crossbar stress test on the real fabric:
   python3 scripts/run_fabric_sim.py
@@ -119,9 +123,9 @@ Examples:
         "-b",
         "--bitstream",
         type=Path,
-        default=REPO_ROOT / "SOFT_LOGIC" / "build" / "flex" / "flex.hex",
+        default=None,
         metavar="FILE",
-        help="Bitstream .hex or .bin file to load (default: SOFT_LOGIC/build/flex/flex.hex).",
+        help="Bitstream .hex or .bin file to load (default: checked-in SOFT_LOGIC/flex/flex.bin or SOFT_LOGIC/transformer/transformer.bin matching --tb).",
     )
     parser.add_argument(
         "-q",
@@ -143,7 +147,13 @@ Examples:
     if not flist_path.exists():
         raise FileNotFoundError(f"Fabric testbench filelist not found: {flist_path}")
 
-    bs_src = args.bitstream if args.bitstream.is_absolute() else (REPO_ROOT / args.bitstream)
+    if args.bitstream is None:
+        if "xfmr" in args.tb or "transformer" in args.tb:
+            bs_src = REPO_ROOT / "SOFT_LOGIC" / "transformer" / "transformer.bin"
+        else:
+            bs_src = REPO_ROOT / "SOFT_LOGIC" / "flex" / "flex.bin"
+    else:
+        bs_src = args.bitstream if args.bitstream.is_absolute() else (REPO_ROOT / args.bitstream)
     if not bs_src.exists():
         raise FileNotFoundError(
             f"Bitstream file not found: {bs_src}\n"

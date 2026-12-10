@@ -16,10 +16,14 @@ This directory contains the reconfigurable NPU sequencers and DMA controllers sy
 
 ## Precompiled Bitstreams
 
-Because `FAB-mapper` (`FPGA-Research/FAB-mapper`) is partner-private, precompiled `39,316`-byte FABulous bitstreams are checked in directly alongside each production soft-logic design:
+Because `FAB-mapper` (`FPGA-Research/FAB-mapper`) is partner-private, precompiled `39,316`-byte `OWAS_Fabric`-native FABulous bitstreams are checked in directly alongside each production soft-logic design and verified 100% bit-exact in gate-level `OWAS_Fabric` simulation:
 
-* **`SOFT_LOGIC/flex/flex.bin`**: Uses `SLOT_SOFT_RST_N[0]` (active-low) for soft-logic reset.
-* **`SOFT_LOGIC/transformer/transformer.bin`**: Uses `DEBUG_OUT[0]` (active-low) for soft-logic reset. After streaming the bitstream through `efpga_manager`, assert `0` then `1` on Slot 0 `DEBUG_OUT` (`MGR_BASE + 0x1010`) and clear latched faults (`MGR_BASE + 0x100C <= 0x001F_0300`).
+* **`SOFT_LOGIC/flex/flex.bin`** (`39,316 B`, SHA-256: `5addd2f8c407e49a17fd1888335fb6f82285e2053d96449e51136e19c26296bc`): Dual-mode 3×3 / 1×1 CNN + LUT + MaxPool sequencer. Uses `DEBUG_OUT[0]` (active-low) for soft-logic reset.
+* **`SOFT_LOGIC/transformer/transformer.bin`** (`39,316 B`, SHA-256: `0ac5379a53539dd163d666c69f4b996caec047aa1656e982685d550d1dbb50a9`): Sub-paged Transformer / INT8 GEMM + LUT + causal mask sequencer. Uses `DEBUG_OUT[0]` (active-low) for soft-logic reset.
+
+After streaming either bitstream through `efpga_manager` (`CONFIG_DATA`), pulse Slot 0 `DEBUG_OUT[0]` (`MGR_BASE + 0x1010`: `0` then `1`) and clear latched faults (`MGR_BASE + 0x100C <= 0x001F_0300`) before recoupling.
+
+For bare-metal C drivers (`HAL/npu_flex_driver.h`, `HAL/npu_xfmr_driver.h`), offline tensor packing (`SW_TOOLS/npu_pack.py`), fast RTL simulation harnesses (`FILE_LISTS/efpga_subsystem_{flex,xfmr}_harness.f`), and DI-OWAS bring-up examples, see [`docs/NPU_SOFTWARE_GUIDE.md`](../docs/NPU_SOFTWARE_GUIDE.md).
 
 ---
 

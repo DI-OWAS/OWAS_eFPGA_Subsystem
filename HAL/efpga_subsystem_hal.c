@@ -325,3 +325,84 @@ int efpga_subsystem_get_dma_prot(uintptr_t mgr_base, uint8_t *awprot, uint8_t *a
     return 0;
 }
 
+int efpga_subsystem_stream_bitstream_isolated(uintptr_t mgr_base,
+                                              const uint8_t *bitstream_bytes,
+                                              size_t byte_count) {
+    if (!bitstream_bytes || byte_count == 0U || mgr_base == 0U) {
+        return -1;
+    }
+
+    mmio_efpga_manager_t *dev = EFPGA_MGR(mgr_base);
+
+    if (efpga_subsystem_decouple(mgr_base, true, 100000U) != 0) {
+        return -2;
+    }
+
+    uint32_t initial_count = dev->CONFIG_COUNT;
+    size_t words = (byte_count + 3U) / 4U;
+
+    if (((uintptr_t)bitstream_bytes & 0x3U) == 0U) {
+        const uint32_t *word_stream = (const uint32_t *)bitstream_bytes;
+        for (size_t i = 0U; i < words; i++) {
+            dev->CONFIG_DATA = word_stream[i];
+        }
+    } else {
+        for (size_t i = 0U; i < words; i++) {
+            size_t offset = i * 4U;
+            uint32_t word = 0U;
+            size_t rem = (offset + 4U <= byte_count) ? 4U : (byte_count - offset);
+            for (size_t b = 0U; b < rem; b++) {
+                word |= ((uint32_t)bitstream_bytes[offset + b]) << (b * 8U);
+            }
+            dev->CONFIG_DATA = word;
+        }
+    }
+
+    uint32_t words_written = dev->CONFIG_COUNT - initial_count;
+    return (words_written == words) ? 0 : -3;
+}
+
+void efpga_subsystem_pulse_debug_reset(uintptr_t mgr_base) {
+    if (mgr_base == 0U) {
+        return;
+    }
+    mmio_efpga_manager_t *dev = EFPGA_MGR(mgr_base);
+    uint32_t cur = dev->DEBUG_OUT;
+    dev->DEBUG_OUT = cur & ~1U;
+    for (volatile uint32_t d = 0U; d < 16U; d++) {
+        /* Hold active-low reset for multiple fabric clock cycles */
+    }
+    dev->DEBUG_OUT = cur | 1U;
+    for (volatile uint32_t d = 0U; d < 16U; d++) {
+        /* Allow synchronizer / pipeline register in SOC_DEBUG_CTRL_BEL to settle */
+    }
+}
+
+void efpga_subsystem_set_usr_irq_en(uintptr_t mgr_base, bool enable) {
+    if (mgr_base == 0U) {
+        return;
+    }
+    mmio_efpga_manager_t *dev = EFPGA_MGR(mgr_base);
+    uint32_t ctrl = dev->SLOT_CTRL;
+    if (enable) {
+        ctrl |= EFPGA_SLOT_CTRL_USR_IRQ_EN;
+    } else {
+        ctrl &= ~EFPGA_SLOT_CTRL_USR_IRQ_EN;
+    }
+    dev->SLOT_CTRL = ctrl;
+}
+
+void efpga_subsystem_set_pmp_en(uintptr_t mgr_base, bool enable) {
+    if (mgr_base == 0U) {
+        return;
+    }
+    mmio_efpga_manager_t *dev = EFPGA_MGR(mgr_base);
+    uint32_t ctrl = dev->SLOT_CTRL;
+    if (enable) {
+        ctrl |= EFPGA_SLOT_CTRL_PMP_EN;
+    } else {
+        ctrl &= ~EFPGA_SLOT_CTRL_PMP_EN;
+    }
+    dev->SLOT_CTRL = ctrl;
+}
+

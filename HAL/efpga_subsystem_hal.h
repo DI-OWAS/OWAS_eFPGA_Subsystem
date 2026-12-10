@@ -401,6 +401,48 @@ int efpga_subsystem_set_dma_prot(uintptr_t mgr_base, uint8_t awprot, uint8_t arp
  */
 int efpga_subsystem_get_dma_prot(uintptr_t mgr_base, uint8_t *awprot, uint8_t *arprot);
 
+/**
+ * @brief Stream a raw bitstream into CONFIG_DATA while keeping the slot decoupled.
+ *
+ * Unlike efpga_subsystem_load_bitstream(), this helper does NOT release reset or
+ * recouple the slot afterwards. This lets bare-metal firmware pulse top-level
+ * domain resets, pulse DEBUG_OUT[0], clear reconfiguration-induced faults, and
+ * configure PMP regions before calling efpga_subsystem_recouple().
+ *
+ * @param mgr_base Interconnect base address of the eFPGA Subsystem Manager.
+ * @param bitstream_bytes Pointer to raw bitstream bytes (39,316 bytes for OWAS).
+ * @param byte_count Total size of the bitstream in bytes.
+ * @return 0 on success, negative error code on failure.
+ */
+int efpga_subsystem_stream_bitstream_isolated(uintptr_t mgr_base,
+                                              const uint8_t *bitstream_bytes,
+                                              size_t byte_count);
+
+/**
+ * @brief Pulse DEBUG_OUT[0] low then high (active-low soft-logic reset).
+ *
+ * Compiled OWAS soft-logic bitstreams (flex.bin and transformer.bin) bind their
+ * internal sequencer rst_n to DEBUG_OUT[0]. Call after bitstream streaming and
+ * leave DEBUG_OUT[0] high during accelerator operation.
+ *
+ * @param mgr_base Interconnect base address of the eFPGA Subsystem Manager.
+ */
+void efpga_subsystem_pulse_debug_reset(uintptr_t mgr_base);
+
+/**
+ * @brief Enable or disable forwarding of fabric user IRQs (SLOT0_CTRL[2]).
+ * @param mgr_base Interconnect base address of the eFPGA Subsystem Manager.
+ * @param enable True to forward efpga_usr_irq_o to the SoC, False to mask.
+ */
+void efpga_subsystem_set_usr_irq_en(uintptr_t mgr_base, bool enable);
+
+/**
+ * @brief Enable or disable the Physical Memory Protection unit (SLOT0_CTRL[8]).
+ * @param mgr_base Interconnect base address of the eFPGA Subsystem Manager.
+ * @param enable True to enforce configured PMP regions, False to bypass.
+ */
+void efpga_subsystem_set_pmp_en(uintptr_t mgr_base, bool enable);
+
 #ifdef __cplusplus
 }
 #endif
