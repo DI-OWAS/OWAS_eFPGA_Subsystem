@@ -179,9 +179,10 @@ if { $::env(PDN_CORE_RING) == 1 } {
     }
 }
 
+# Not -default: the act banks must stay without a macro grid (see below)
 define_pdn_grid \
     -macro \
-    -default \
+    -cells eFPGA \
     -name macro \
     -starts_with POWER \
     -halo "$::env(PDN_HORIZONTAL_HALO) $::env(PDN_VERTICAL_HALO)"
@@ -192,15 +193,10 @@ add_pdn_connect \
 
 # SRAM macros
 
-define_pdn_grid \
-    -macro \
-    -cells act_bank_container \
-    -name act_sram \
-    -starts_with POWER
-
-add_pdn_connect \
-    -grid act_sram \
-    -layers "Metal3 TopMetal1"
+# act banks: no grid. The TopMetal1 rows run over the banks' own TopMetal1 rows
+# (REMOVE_MACRO_PG_PINS) and connect by overlap. No vias: the bank pitch (460.32) is not
+# 10 x 46.03, so bank k's rows sit 0.02k um off the top rows and Metal4 -> TopMetal1 vias would
+# land next to the banks' own vias; a grid without vias fails (PDN-0232/0233)
 
 # psum: no halo. pdngen cuts the TopMetal1 rows back by halo + spacing around a macro; with the
 # default halo they stop ~12 um short, with 0 they reach onto the psum ring bars

@@ -16,7 +16,6 @@ meta:
     OpenROAD.DetailedRouting: Regions.DetailedRouting
     "-OpenROAD.RCX": Odb.ShortenNames
     "-Odb.AddPDNObstructions": Odb.RemoveMacroObstructions
-    "+OpenROAD.GeneratePDN": Odb.ConnectMacroRingStripes
     "-Odb.RemovePDNObstructions": Odb.RestoreMacroMasters
     "+OpenROAD.STAPostPNR": Lib.CornerLibraryNames
 
@@ -79,18 +78,19 @@ PLACEMENT_REGIONS:
     instances:
       - "npu_inst.*"
       - "fabric_inst.NPU_*"
-    area: [2872.56, 15.12, 3994.08, 4233.26]
+    # Starts at the act bank east edge: no NPU cells in the act column (banks and gaps)
+    area: [2908.04, 15.12, 3994.08, 4233.26]
     utilization: 70
 ROUTING_OBSTRUCTIONS:
-  # eFPGA (223.92, 190.99, 2648.64 x 3849.30): its Metal4 OBS leaves 1.42 um slits filled by PG
+  # eFPGA (223.92, 218.71, 2409.12 x 3793.86): its Metal4 OBS leaves 1.42 um slits filled by PG
   # pins; GRT counted them as capacity and routed over the macro, which DRT cannot fix
-  - [Metal4, 223.92, 190.99, 2872.56, 4040.29]
+  - [Metal4, 223.92, 218.71, 2633.04, 4012.57]
   # eFPGA bottom halo: its Metal3 OBS starts 15.44 um above the edge, GRT used that lane above the
   # S-edge pins -> Metal3 shorts in DRT. Blocked from 1.5 um up to keep the pin access
-  - [Metal3, 223.92, 192.49, 2872.56, 206.43]
+  - [Metal3, 223.92, 220.21, 2633.04, 234.15]
   # eFPGA: its TopMetal1 OBS is removed for the top PDN (REMOVE_MACRO_OBSTRUCTIONS) and only
   # covered the FLUT field; keep signal TopMetal1 off the whole macro
-  - [TopMetal1, 223.92, 190.99, 2872.56, 4040.29]
+  - [TopMetal1, 223.92, 218.71, 2633.04, 4012.57]
   # psum stack (8 x 460 x 500 at pitch 506.33): its TopMetal1 OBS is removed for the top PDN too
   - [TopMetal1, 3534.24, 146.97, 3994.24, 4191.28]
 # The 7 gaps (6.33 um) between the stacked psums: no std cells in these dead-end pockets
@@ -119,13 +119,29 @@ PDN_HPITCH: 46.03
 PDN_HOFFSET: 10
 PDN_EXTEND_TO: boundary
 PDN_CFG: dir::pdn_cfg.tcl
+# Metal4 PDN obstruction over each act bank outline (+1 um, east +1 um): the top stdcell Metal4 stripes
+# stop outside the banks, so no top TopVia1 lands next to a bank-internal via (TV1.a/b)
+PDN_OBSTRUCTIONS:
+  - [Metal4, 2633.04, 426.87, 2909.04, 597.77]
+  - [Metal4, 2633.04, 887.19, 2909.04, 1058.09]
+  - [Metal4, 2633.04, 1347.51, 2909.04, 1518.41]
+  - [Metal4, 2633.04, 1807.83, 2909.04, 1978.73]
+  - [Metal4, 2633.04, 2268.15, 2909.04, 2439.05]
+  - [Metal4, 2633.04, 2728.47, 2909.04, 2899.37]
+  - [Metal4, 2633.04, 3188.79, 2909.04, 3359.69]
+  - [Metal4, 2633.04, 3649.11, 2909.04, 3820.01]
 # Top PDN over the macros (plugin): drop the eFPGA/psum TopMetal1 OBS before the PDN, and hide the
 # psum TopMetal1 PG stripes, which lie on the top rows (pdngen would stop short of them)
 REMOVE_MACRO_OBSTRUCTIONS:
   fabric_inst.eFPGA_inst: [TopMetal1]
   psum_requant_container: [TopMetal1]
+# Both have TopMetal1 PG rows on the top grid rows: the top grid runs over them. The act banks
+# connect by overlap only (no grid in pdn_cfg.tcl), so they also lose their Metal4 PG pins
+# during the PDN step: no vias onto them, and pdngen's PSM check does not see unconnected
+# Metal4 islands (Odb.RestoreMacroMasters puts the pins back)
 REMOVE_MACRO_PG_PINS:
   psum_requant_container: [TopMetal1]
+  act_bank_container: [TopMetal1, Metal4]
 IO_PIN_ORDER_CFG: dir::pin_order.cfg
 PL_TIMING_DRIVEN: False
 GRT_ALLOW_CONGESTION: True
@@ -139,13 +155,6 @@ DRT_SAVE_DRC_REPORT_ITERS: 1
 DIODE_ON_PORTS: in
 DIODE_CELL: sg13cmos5l_antennanp/A
 
-MACRO_RING_STRIPE_CONNECT:
-  act_bank_container:
-    stripe_layer: Metal4
-    pin_layer: Metal2
-    max_gap: "1.0"
-    max_depth: "9.0"
-    nets: "VDD VSS"
 PDN_MACRO_CONNECTIONS:
   - "npu_inst\\.act_buffer_stage\\.gen_containers.*\\.container_inst.* VDD VSS VDD VSS"
   - "npu_inst\\.psum_requant_stage\\.gen_containers.*\\.container_inst.* VDD VSS VDD VSS"
@@ -165,7 +174,7 @@ MACROS:
         - dir::eFPGA_interface/eFPGA_interface.lib
     instances:
       "fabric_inst.eFPGA_inst":
-        location: [223.92, 190.99]
+        location: [223.92, 218.71]
         orientation: N
 
   act_bank_container:
@@ -182,31 +191,32 @@ MACROS:
         - dir::../../MACROS/act_bank_container/views/lib/nom_fast_1p32V_m40C/act_bank_container__nom_fast_1p32V_m40C.lib
       "nom_slow_1p08V_125C":
         - dir::../../MACROS/act_bank_container/views/lib/nom_slow_1p08V_125C/act_bank_container__nom_slow_1p08V_125C.lib
+    # West pins abut the eFPGA east-edge pins (pitch 460.32 = eFPGA supertile pitch)
     instances:
       "npu_inst.act_buffer_stage.gen_containers[0].container_inst":
-        location: [2872.56, 301.97]
-        orientation: R270
+        location: [2633.04, 427.87]
+        orientation: N
       "npu_inst.act_buffer_stage.gen_containers[1].container_inst":
-        location: [2872.56, 762.29]
-        orientation: R270
+        location: [2633.04, 888.19]
+        orientation: N
       "npu_inst.act_buffer_stage.gen_containers[2].container_inst":
-        location: [2872.56, 1222.61]
-        orientation: R270
+        location: [2633.04, 1348.51]
+        orientation: N
       "npu_inst.act_buffer_stage.gen_containers[3].container_inst":
-        location: [2872.56, 1682.93]
-        orientation: R270
+        location: [2633.04, 1808.83]
+        orientation: N
       "npu_inst.act_buffer_stage.gen_containers[4].container_inst":
-        location: [2872.56, 2143.25]
-        orientation: R270
+        location: [2633.04, 2269.15]
+        orientation: N
       "npu_inst.act_buffer_stage.gen_containers[5].container_inst":
-        location: [2872.56, 2603.57]
-        orientation: R270
+        location: [2633.04, 2729.47]
+        orientation: N
       "npu_inst.act_buffer_stage.gen_containers[6].container_inst":
-        location: [2872.56, 3063.89]
-        orientation: R270
+        location: [2633.04, 3189.79]
+        orientation: N
       "npu_inst.act_buffer_stage.gen_containers[7].container_inst":
-        location: [2872.56, 3524.21]
-        orientation: R270
+        location: [2633.04, 3650.11]
+        orientation: N
 
   psum_requant_container:
     gds:
