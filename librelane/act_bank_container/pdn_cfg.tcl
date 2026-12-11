@@ -52,7 +52,7 @@ if { $::env(PDN_MULTILAYER) == 1 } {
 
     set arg_list [list]
     if { $::env(PDN_ENABLE_PINS) } {
-        lappend arg_list -pins "$::env(PDN_CORE_VERTICAL_LAYER) $::env(PDN_CORE_HORIZONTAL_LAYER) $::env(PDN_HORIZONTAL_LAYER) $::env(PDN_VERTICAL_LAYER)"
+        lappend arg_list -pins "$::env(PDN_VERTICAL_LAYER) $::env(PDN_HORIZONTAL_LAYER)"
     }
 
     define_pdn_grid \
@@ -137,9 +137,6 @@ if { $::env(PDN_CORE_RING) == 1 } {
         append_if_flag arg_list PDN_CORE_RING_CONNECT_TO_PADS -connect_to_pads
         append_if_equals arg_list PDN_EXTEND_TO "boundary" -extend_to_boundary
 
-        set pdn_core_vertical_layer $::env(PDN_VERTICAL_LAYER)
-        set pdn_core_horizontal_layer $::env(PDN_HORIZONTAL_LAYER)
-
         if { [info exists ::env(PDN_CORE_VERTICAL_LAYER)] } {
             set pdn_core_vertical_layer $::env(PDN_CORE_VERTICAL_LAYER)
         }
@@ -155,19 +152,6 @@ if { $::env(PDN_CORE_RING) == 1 } {
             -spacings "$::env(PDN_CORE_RING_VSPACING) $::env(PDN_CORE_RING_HSPACING)" \
             -core_offset "$::env(PDN_CORE_RING_VOFFSET) $::env(PDN_CORE_RING_HOFFSET)" \
             {*}$arg_list
-
-        # No Metal2 ring <-> TopMetal1 connect: the top level connects to the Metal2 ring edges
-        if { [info exists ::env(PDN_CORE_HORIZONTAL_LAYER)] } {
-            add_pdn_connect \
-                -grid stdcell_grid \
-                -layers "$::env(PDN_CORE_HORIZONTAL_LAYER) $::env(PDN_VERTICAL_LAYER)"
-        }
-
-        if { [info exists ::env(PDN_CORE_VERTICAL_LAYER)] && [info exists ::env(PDN_CORE_HORIZONTAL_LAYER)] } {
-            add_pdn_connect \
-                -grid stdcell_grid \
-                -layers "$::env(PDN_CORE_VERTICAL_LAYER) $::env(PDN_CORE_HORIZONTAL_LAYER)"
-        }
 
     } else {
         throw APPLICATION "PDN_CORE_RING cannot be used when PDN_MULTILAYER is set to false."
