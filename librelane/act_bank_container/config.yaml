@@ -20,7 +20,7 @@ SIGNOFF_SDC_FILE: dir::constraint.sdc
 FALLBACK_SDC: dir::constraint.sdc
 IO_PIN_ORDER_CFG: dir::pin_order.cfg
 # Fixed pin positions, applied after pin_order.cfg (overrides it). West pins abut the eFPGA
-# east-edge pins with the bank placed N at top y 427.87 + 460.32k (NPU_SLICE tile y 146.58)
+# east-edge pins with the bank placed N at top y 381.67 + 460.32k (NPU_SLICE tile y 100.38)
 FP_DEF_TEMPLATE: dir::pin_template.def
 PDN_EXTEND_TO: boundary
 PDN_CFG: dir::pdn_cfg.tcl
@@ -79,7 +79,7 @@ PDN_CORE_RING: False
 PDN_VOFFSET: 3.04
 PDN_VPITCH: 30
 PDN_HPITCH: 46.03
-PDN_HOFFSET: 0.18
+PDN_HOFFSET: 0.35
 PDN_HWIDTH: 2
 PDN_HSPACING: 4
 # PDN Setup
