@@ -135,13 +135,13 @@ PDN_OBSTRUCTIONS:
 REMOVE_MACRO_OBSTRUCTIONS:
   fabric_inst.eFPGA_inst: [TopMetal1]
   psum_requant_container: [TopMetal1]
-# Both have TopMetal1 PG rows on the top grid rows: the top grid runs over them. The act banks
-# connect by overlap only (no grid in pdn_cfg.tcl), so they also lose their Metal4 PG pins
-# during the PDN step: no vias onto them, and pdngen's PSM check does not see unconnected
-# Metal4 islands (Odb.RestoreMacroMasters puts the pins back)
+# Both have TopMetal1 PG rows on the top grid rows: hidden, so the top grid runs over them (pdngen
+# stops short of macro PG shapes). The act banks connect by overlap only (no grid in pdn_cfg.tcl),
+# so the PDN step's PSM check flags their Metal4 PG pins as unconnected: expected, check the
+# connectivity after Odb.RestoreMacroMasters, which puts the pins back
 REMOVE_MACRO_PG_PINS:
   psum_requant_container: [TopMetal1]
-  act_bank_container: [TopMetal1, Metal4]
+  act_bank_container: [TopMetal1]
 IO_PIN_ORDER_CFG: dir::pin_order.cfg
 PL_TIMING_DRIVEN: False
 GRT_ALLOW_CONGESTION: True
