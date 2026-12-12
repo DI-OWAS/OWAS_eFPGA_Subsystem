@@ -32,6 +32,13 @@ RUN_KLAYOUT_DRC: True
 CLOCK_PORT: clk_i
 CLOCK_NET: clk_i
 CLOCK_PERIOD: 20.0
+# Timing constraints of the chip top (chip-di-owas units/top/rtl2gds: diowas_top_signoff.sdc, config.yaml),
+# replacing the PDK placeholders (0.25 ns uncertainty, 5 % derate, fanout 10)
+CLOCK_UNCERTAINTY_CONSTRAINT: 0.1
+TIME_DERATING_CONSTRAINT: 0
+CLOCK_TRANSITION_CONSTRAINT: 0.25
+MAX_TRANSITION_CONSTRAINT: 0.8
+MAX_FANOUT_CONSTRAINT: 16
 # clk_i reaches the NPU only through macro clock arcs (no generated clocks in the SDC):
 # trees on the eFPGA FAB_USER_CLK outputs and on act bank 3 clk_o (Regions.CTS)
 CTS_CLOCK_ROOT_PINS:
@@ -280,8 +287,8 @@ LAYERS_RC:
     TopMetal1: {res: 0.0000128, cap: 0.0002051}
 GRT_RESIZER_SETUP_SLACK_MARGIN: 0.5
 HOLD_REPAIR_REPEATS: 12
-PL_RESIZER_HOLD_SLACK_MARGIN: 0.25
-GRT_RESIZER_HOLD_SLACK_MARGIN: 0.2
+PL_RESIZER_HOLD_SLACK_MARGIN: 0.15
+GRT_RESIZER_HOLD_SLACK_MARGIN: 0.15
 GRT_HOLD_REPAIR_SETUP_MARGIN: 0.25
 # npu_core_clk is generated on act bank 3 clk_o. OpenROAD's post-CTS latency balancer starts at the
 # macro's first output pin (act LEF pins are alphabetical), finds no sinks and inserts no delay
