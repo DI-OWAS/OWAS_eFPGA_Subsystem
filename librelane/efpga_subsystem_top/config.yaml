@@ -11,6 +11,7 @@ meta:
     OpenROAD.ResizerTimingPostCTS: Regions.ResizerTimingPostCTS
     OpenROAD.RepairDesignPostGRT: Regions.RepairDesignPostGRT
     OpenROAD.ResizerTimingPostGRT: Regions.ResizerTimingPostGRT
+    Odb.DiodesOnPorts: Regions.DiodesOnPorts
     OpenROAD.RepairAntennas: null
     "-OpenROAD.DetailedRouting": Regions.RepairAntennas
     OpenROAD.DetailedRouting: Regions.DetailedRouting

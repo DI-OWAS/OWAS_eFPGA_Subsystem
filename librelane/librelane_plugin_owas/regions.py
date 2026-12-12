@@ -11,7 +11,8 @@ from typing import Dict, List, Optional, Tuple
 
 from librelane.config import Variable
 from librelane.steps import Step
-from librelane.steps.openroad import CheckAntennas, RepairAntennas, _DiodeInsertion
+from librelane.steps.odb import DiodesOnPorts, PortDiodePlacement
+from librelane.steps.openroad import CheckAntennas, GlobalRouting, RepairAntennas, _DiodeInsertion
 
 # Must extend LibreLane's GRT steps before the variants below copy their variables.
 from . import grt  # noqa: F401
@@ -262,3 +263,21 @@ class RepairAntennasWithRegions(RepairAntennas):
     name = f"{RepairAntennas.name} (Placement Regions)"
 
     Steps = [_DiodeInsertionWithRegions, CheckAntennas]
+
+
+# Port diodes: Odb.DiodesOnPorts legalizes with the plain DetailedPlacement, which keeps
+# every ungrouped cell out of the fences, so the diode of a pin next to a region lands
+# outside it, far from its pin. The variant legalizes with Regions.DetailedPlacement:
+# the diode joins the region of its neighbor cell and stays at its pin.
+class _PortDiodeLegalization(Step.factory.get("Regions.DetailedPlacement")):
+    # own ID: legalize only, the DPO pass is gated on Regions.DetailedPlacement
+    id = "Regions.PortDiodeLegalization"
+    name = "Port Diode Legalization (Placement Regions)"
+
+
+@Step.factory.register()
+class DiodesOnPortsWithRegions(DiodesOnPorts):
+    id = "Regions.DiodesOnPorts"
+    name = f"{DiodesOnPorts.name} (Placement Regions)"
+
+    Steps = [PortDiodePlacement, _PortDiodeLegalization, GlobalRouting]

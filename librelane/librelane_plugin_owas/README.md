@@ -55,6 +55,8 @@ meta:
     "OpenROAD.ResizerTimingPostGRT": "Regions.ResizerTimingPostGRT"
     # antenna diodes: fences taken down while repair_antennas legalizes them
     "OpenROAD.RepairAntennas": "Regions.RepairAntennas"
+    # port diodes: legalized inside the region of the cell they connect to
+    "Odb.DiodesOnPorts": "Regions.DiodesOnPorts"
     "OpenROAD.DetailedRouting": "Regions.DetailedRouting"
 
 PLACEMENT_REGIONS:
