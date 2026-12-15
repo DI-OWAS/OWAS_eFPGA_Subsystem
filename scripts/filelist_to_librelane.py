@@ -10,7 +10,11 @@ import json
 import sys
 from pathlib import Path
 
-from flatten_filelists import parse_flist
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from filelist_utils import parse_flist
 
 
 def main() -> int:
@@ -40,7 +44,11 @@ def main() -> int:
 
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps({"VERILOG_FILES": [str(f) for f in files]}, indent=2) + "\n")
+    output.write_text(
+        json.dumps({"VERILOG_FILES": [str(f) for f in files]}, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     return 0
 
 
