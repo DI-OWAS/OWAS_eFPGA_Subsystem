@@ -1,7 +1,3 @@
-# Auto-generated flat file list
-# Source: FILE_LISTS/tb/tb_npu_flex_yolo_tiny_fabric.f
-# Total files: 189
-
 OWAS_Fabric/Fabric/models_pack.v
 OWAS_Fabric/Tile/FLUT51PSDM/common/FLUT51PSDM_architecture.v
 OWAS_Fabric/Tile/FLUT51PSDM/common/MUX8LUT_frame_config_mux.v

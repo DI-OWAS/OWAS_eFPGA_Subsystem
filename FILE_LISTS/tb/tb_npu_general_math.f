@@ -1,7 +1,3 @@
-# Auto-generated flat file list
-# Source: FILE_LISTS/tb/tb_npu_general_math.f
-# Total files: 16
-
 RTL/Config/target_config_pkg.sv
 RTL/eFPGA_Subsystem/NPU_complex/shared/clock_gate/cg_cell.sv
 RTL/eFPGA_Subsystem/NPU_complex/shared/sram/sram_bank.sv

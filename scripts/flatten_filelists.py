@@ -42,12 +42,10 @@ def parse_flist(flist_path: Path, repo_root: Path, visited: set = None) -> list[
                     continue
                 sub_name = parts[1]
 
-                # Resolve include path relative to current flist dir, then FILE_LISTS, then FILE_LISTS/internal, then repo root
+                # Resolve include path relative to current flist dir, then FILE_LISTS, then repo root
                 sub_path = flist_path.parent / sub_name
                 if not sub_path.exists():
                     sub_path = repo_root / "FILE_LISTS" / sub_name
-                if not sub_path.exists():
-                    sub_path = repo_root / "FILE_LISTS" / "internal" / Path(sub_name).name
                 if not sub_path.exists():
                     sub_path = repo_root / sub_name
 
@@ -76,15 +74,18 @@ def parse_flist(flist_path: Path, repo_root: Path, visited: set = None) -> list[
     return files
 
 
-def generate_flat_filelist(input_flist: Path, output_flist: Path, repo_root: Path):
+def generate_flat_filelist(
+    input_flist: Path, output_flist: Path, repo_root: Path, no_header: bool = False
+):
     """Parses input_flist and writes the flattened list to output_flist."""
     files = parse_flist(input_flist, repo_root)
 
     output_flist.parent.mkdir(parents=True, exist_ok=True)
     with open(output_flist, "w", encoding="utf-8", newline="\n") as f:
-        f.write("# Auto-generated flat file list\n")
-        f.write(f"# Source: {os.path.relpath(input_flist, repo_root).replace(chr(92), '/')}\n")
-        f.write(f"# Total files: {len(files)}\n\n")
+        if not no_header and input_flist.resolve() != output_flist.resolve():
+            f.write(
+                f"# Flattened from: {os.path.relpath(input_flist, repo_root).replace(chr(92), '/')}\n\n"
+            )
         for file_path in files:
             f.write(f"{file_path}\n")
 
@@ -135,6 +136,11 @@ Examples:
         metavar="DIR",
         help="Repository root directory used to resolve relative paths.",
     )
+    parser.add_argument(
+        "--no-header",
+        action="store_true",
+        help="Omit the '# Flattened from:' header comment (for clean static flat lists).",
+    )
     args = parser.parse_args()
 
     script_dir = Path(__file__).resolve().parent
@@ -153,7 +159,7 @@ Examples:
         out_name = f"{input_path.stem}_global.f"
         output_path = repo_root / "FILE_LISTS" / out_name
 
-    generate_flat_filelist(input_path, output_path, repo_root)
+    generate_flat_filelist(input_path, output_path, repo_root, no_header=args.no_header)
 
 
 if __name__ == "__main__":
