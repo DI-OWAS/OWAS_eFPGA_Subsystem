@@ -49,7 +49,7 @@ PNR_SDC_FILE: dir::efpga_subsystem_top.sdc
 SIGNOFF_SDC_FILE: dir::efpga_subsystem_top.sdc
 
 FP_SIZING: absolute
-DIE_AREA: [0, 0, 4000, 4250]
+DIE_AREA: [0, 0, 4000, 3940.66]
 PL_TARGET_DENSITY_PCT: 50
 PL_MAX_PHI_COEFFICIENT: 1.03
 # Placement fences (plugin): west_io = the strip between the west pins and the eFPGA (its AXI and
@@ -77,7 +77,7 @@ PLACEMENT_REGIONS:
       - "input*"
       - "output*"
       - "efpga_subsystem_top*"
-    area: [5.76, 15.12, 213.52, 4233.26]
+    area: [5.76, 15.12, 213.52, 3923.92]
     utilization: 50
     gpl_max_density: 80
     dpl_padding: 4
@@ -87,29 +87,29 @@ PLACEMENT_REGIONS:
       - "npu_inst.*"
       - "fabric_inst.NPU_*"
     # Starts at the act bank east edge: no NPU cells in the act column (banks and gaps)
-    area: [2908.04, 15.12, 3994.08, 4233.26]
+    area: [2908.04, 15.12, 3994.08, 3923.92]
     utilization: 70
 ROUTING_OBSTRUCTIONS:
-  # eFPGA (223.92, 218.71, 2409.12 x 3793.86): its Metal4 OBS leaves 1.42 um slits filled by PG
+  # eFPGA (223.92, 73.06, 2409.12 x 3793.86): its Metal4 OBS leaves 1.42 um slits filled by PG
   # pins; GRT counted them as capacity and routed over the macro, which DRT cannot fix
-  - [Metal4, 223.92, 218.71, 2633.04, 4012.57]
+  - [Metal4, 223.92, 73.06, 2633.04, 3866.92]
   # eFPGA bottom halo: its Metal3 OBS starts 15.44 um above the edge, GRT used that lane above the
   # S-edge pins -> Metal3 shorts in DRT. Blocked from 1.5 um up to keep the pin access
-  - [Metal3, 223.92, 220.21, 2633.04, 234.15]
+  - [Metal3, 223.92, 74.56, 2633.04, 88.5]
   # eFPGA: its TopMetal1 OBS is removed for the top PDN (REMOVE_MACRO_OBSTRUCTIONS) and only
   # covered the FLUT field; keep signal TopMetal1 off the whole macro
-  - [TopMetal1, 223.92, 218.71, 2633.04, 4012.57]
-  # psum stack (8 x 460 x 500 at pitch 506.33): its TopMetal1 OBS is removed for the top PDN too
-  - [TopMetal1, 3534.24, 146.97, 3994.24, 4191.28]
-# The 7 gaps (6.33 um) between the stacked psums: no std cells in these dead-end pockets
+  - [TopMetal1, 223.92, 73.06, 2633.04, 3866.92]
+  # psum stack (8 x 440 x 450 at pitch 460.3): its TopMetal1 OBS is removed for the top PDN too
+  - [TopMetal1, 3554.24, 47.35, 3994.24, 3719.45]
+# The 7 gaps (10.3 um) between the stacked psums: no std cells in these dead-end pockets
 FP_OBSTRUCTIONS:
-  - [3534.24, 646.97, 3994.24, 653.30]
-  - [3534.24, 1153.30, 3994.24, 1159.63]
-  - [3534.24, 1659.63, 3994.24, 1665.96]
-  - [3534.24, 2165.96, 3994.24, 2172.29]
-  - [3534.24, 2672.29, 3994.24, 2678.62]
-  - [3534.24, 3178.62, 3994.24, 3184.95]
-  - [3534.24, 3684.95, 3994.24, 3691.28]
+  - [3554.24, 497.35, 3994.24, 507.65]
+  - [3554.24, 957.65, 3994.24, 967.95]
+  - [3554.24, 1417.95, 3994.24, 1428.25]
+  - [3554.24, 1878.25, 3994.24, 1888.55]
+  - [3554.24, 2338.55, 3994.24, 2348.85]
+  - [3554.24, 2798.85, 3994.24, 2809.15]
+  - [3554.24, 3259.15, 3994.24, 3269.45]
 SLANG_ARGUMENTS: ['--keep-hierarchy']
 GPL_CELL_PADDING: 4
 DPL_CELL_PADDING: 2
@@ -124,20 +124,20 @@ GND_NETS: [VSS]
 # TopMetal1 pitch shared with act, psum and the eFPGA: the FLUT TopMetal1 bands repeat every 46.032,
 # the psum pitch is 11 x 46.03 = 506.33 (46.03 is on the 0.005 grid, the drift stays in the bands)
 PDN_HPITCH: 46.03
-PDN_HOFFSET: 10
+PDN_HOFFSET: 2.44
 PDN_EXTEND_TO: boundary
 PDN_CFG: dir::pdn_cfg.tcl
 # Metal4 PDN obstruction over each act bank outline (+1 um, east +1 um): the top stdcell Metal4 stripes
 # stop outside the banks, so no top TopVia1 lands next to a bank-internal via (TV1.a/b)
 PDN_OBSTRUCTIONS:
-  - [Metal4, 2633.04, 380.67, 2909.04, 551.57]
-  - [Metal4, 2633.04, 840.99, 2909.04, 1011.89]
-  - [Metal4, 2633.04, 1301.31, 2909.04, 1472.21]
-  - [Metal4, 2633.04, 1761.63, 2909.04, 1932.53]
-  - [Metal4, 2633.04, 2221.95, 2909.04, 2392.85]
-  - [Metal4, 2633.04, 2682.27, 2909.04, 2853.17]
-  - [Metal4, 2633.04, 3142.59, 2909.04, 3313.49]
-  - [Metal4, 2633.04, 3602.91, 2909.04, 3773.81]
+  - [Metal4, 2633.04, 235.02, 2909.04, 405.92]
+  - [Metal4, 2633.04, 695.34, 2909.04, 866.24]
+  - [Metal4, 2633.04, 1155.66, 2909.04, 1326.56]
+  - [Metal4, 2633.04, 1615.98, 2909.04, 1786.88]
+  - [Metal4, 2633.04, 2076.3, 2909.04, 2247.2]
+  - [Metal4, 2633.04, 2536.62, 2909.04, 2707.52]
+  - [Metal4, 2633.04, 2996.94, 2909.04, 3167.84]
+  - [Metal4, 2633.04, 3457.26, 2909.04, 3628.16]
 # Top PDN over the macros (plugin): drop the eFPGA/psum TopMetal1 OBS before the PDN, and hide the
 # psum TopMetal1 PG stripes, which lie on the top rows (pdngen would stop short of them)
 REMOVE_MACRO_OBSTRUCTIONS:
@@ -182,7 +182,7 @@ MACROS:
         - dir::eFPGA_interface/eFPGA_interface.lib
     instances:
       "fabric_inst.eFPGA_inst":
-        location: [223.92, 218.71]
+        location: [223.92, 73.06]
         orientation: N
 
   act_bank_container:
@@ -202,28 +202,28 @@ MACROS:
     # West pins abut the eFPGA east-edge pins (pitch 460.32 = eFPGA supertile pitch)
     instances:
       "npu_inst.act_buffer_stage.gen_containers[0].container_inst":
-        location: [2633.04, 381.67]
+        location: [2633.04, 236.02]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[1].container_inst":
-        location: [2633.04, 841.99]
+        location: [2633.04, 696.34]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[2].container_inst":
-        location: [2633.04, 1302.31]
+        location: [2633.04, 1156.66]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[3].container_inst":
-        location: [2633.04, 1762.63]
+        location: [2633.04, 1616.98]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[4].container_inst":
-        location: [2633.04, 2222.95]
+        location: [2633.04, 2077.3]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[5].container_inst":
-        location: [2633.04, 2683.27]
+        location: [2633.04, 2537.62]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[6].container_inst":
-        location: [2633.04, 3143.59]
+        location: [2633.04, 2997.94]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[7].container_inst":
-        location: [2633.04, 3603.91]
+        location: [2633.04, 3458.26]
         orientation: N
 
   psum_requant_container:
@@ -242,28 +242,28 @@ MACROS:
         - dir::../../MACROS/psum_requant_container/views/lib/nom_slow_1p08V_125C/psum_requant_container__nom_slow_1p08V_125C.lib
     instances:
       "npu_inst.psum_requant_stage.gen_containers[0].container_inst":
-        location: [3534.24, 146.97]
+        location: [3554.24, 47.35]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[1].container_inst":
-        location: [3534.24, 653.30]
+        location: [3554.24, 507.65]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[2].container_inst":
-        location: [3534.24, 1159.63]
+        location: [3554.24, 967.95]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[3].container_inst":
-        location: [3534.24, 1665.96]
+        location: [3554.24, 1428.25]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[4].container_inst":
-        location: [3534.24, 2172.29]
+        location: [3554.24, 1888.55]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[5].container_inst":
-        location: [3534.24, 2678.62]
+        location: [3554.24, 2348.85]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[6].container_inst":
-        location: [3534.24, 3184.95]
+        location: [3554.24, 2809.15]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[7].container_inst":
-        location: [3534.24, 3691.28]
+        location: [3554.24, 3269.45]
         orientation: R0
 
 RUN_POST_GRT_DESIGN_REPAIR: True
