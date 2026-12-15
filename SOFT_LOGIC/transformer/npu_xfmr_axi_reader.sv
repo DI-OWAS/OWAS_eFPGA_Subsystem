@@ -1,11 +1,11 @@
 // =============================================================================
 // File: SOFT_LOGIC/transformer/npu_xfmr_axi_reader.sv
 // Module: npu_xfmr_axi_reader
-// Project: CrocoScale SoC — Zero-Soft-RAM Transformer & GEMM AXI4 Read Engine
+// Project: OWAS eFPGA Subsystem — Zero-Soft-RAM Transformer & GEMM AXI4 Read Engine
 //
 // Description:
 //   Multiplier-free, zero-soft-RAM AXI4 Read & Direct-Streaming Engine sized
-//   strictly for the 1,152-FLUT CrocoScale FABulous eFPGA fabric:
+//   strictly for the 1,152-FLUT OWAS FABulous eFPGA fabric:
 //   - Adaptive Activation SRAM packing (K<=1024 for M<=4, K<=512 for M<=8,
 //     K<=256 for M<=16, K<=128 for M<=32) plus single-burst contiguous M=1
 //     activation loading (compact_m1_i).

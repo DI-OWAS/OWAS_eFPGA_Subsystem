@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/transformer/npu_xfmr_axi_writer.sv
 // Module: npu_xfmr_axi_writer
-// Project: CrocoScale SoC — Ultra-Lean Transformer Drain & AXI4 Burst Writer
+// Project: OWAS eFPGA Subsystem — Ultra-Lean Transformer Drain & AXI4 Burst Writer
 //
 // Description:
 //   Multiplier-free, zero-memory-array AXI4 Burst Writer for un-skewed

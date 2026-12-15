@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/transformer/npu_xfmr_addr.sv
 // Module: npu_xfmr_addr
-// Project: CrocoScale SoC — Transformer & Sub-Paged GEMM Activation Address Driver
+// Project: OWAS eFPGA Subsystem — Transformer & Sub-Paged GEMM Activation Address Driver
 //
 // Description:
 //   Drives the 8 Activation SRAM bank read/write ports and the 8x8 crossbar

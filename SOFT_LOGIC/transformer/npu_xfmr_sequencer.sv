@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/transformer/npu_xfmr_sequencer.sv
 // Module: npu_xfmr_sequencer
-// Project: CrocoScale SoC — PSUM-Subpaged (32x64) Transformer & LLM Sequencer
+// Project: OWAS eFPGA Subsystem — PSUM-Subpaged (32x64) Transformer & LLM Sequencer
 //
 // Description:
 //   Top-level zero-soft-RAM soft-logic controller for high-efficiency general

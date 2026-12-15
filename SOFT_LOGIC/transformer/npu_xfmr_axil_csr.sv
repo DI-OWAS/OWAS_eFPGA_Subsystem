@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/transformer/npu_xfmr_axil_csr.sv
 // Module: npu_xfmr_axil_csr
-// Project: CrocoScale SoC — Transformer & Sub-Paged GEMM Soft-Logic CSRs
+// Project: OWAS eFPGA Subsystem — Transformer & Sub-Paged GEMM Soft-Logic CSRs
 //
 // Description:
 //   Compact AXI4-Lite Slave MMIO register file for the PSUM-subpaged (32x64)

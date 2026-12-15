@@ -1,7 +1,7 @@
 // =============================================================================
 // File: TEST/SoftLogic/transformer/eFPGA_top_xfmr_harness.sv
 // Module: eFPGA_top
-// Project: CrocoScale SoC — Filelist-Swappable eFPGA_top Wrapper for Transformer
+// Project: OWAS eFPGA Subsystem — Filelist-Swappable eFPGA_top Wrapper for Transformer
 //
 // Description:
 //   Drop-in simulation replacement for FABulous eFPGA_top that instantiates the

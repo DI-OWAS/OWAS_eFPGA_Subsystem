@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/transformer/npu_xfmr_psum.sv
 // Module: npu_xfmr_psum
-// Project: CrocoScale SoC — Sub-Paged (32x64) PSUM & LUT Scheduler
+// Project: OWAS eFPGA Subsystem — Sub-Paged (32x64) PSUM & LUT Scheduler
 //
 // Description:
 //   Manages dual ping-pong PSUM SRAM banks (A and B) sub-paged into 8 output
