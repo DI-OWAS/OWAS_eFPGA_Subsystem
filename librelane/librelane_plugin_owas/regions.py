@@ -166,6 +166,18 @@ cts_root_pins_variable = Variable(
 )
 
 
+# Only the Regions.RepairDesignPostGRT variant declares it.
+repair_second_pass_variable = Variable(
+    "GRT_DESIGN_REPAIR_SECOND_PASS",
+    bool,
+    "Regions.RepairDesignPostGRT runs repair_design a second time, on the routes after "
+    "its detailed placement and global route, then legalizes and routes the new "
+    "buffers (repair_design_postgrt_2pass.tcl). Needs GRT_DESIGN_REPAIR_RUN_GRT. "
+    "Unset: one pass, as in LibreLane.",
+    default=False,
+)
+
+
 class _WithRegions:
     """
     Runs the step's original script through ``regions_wrap.tcl``, which wraps
@@ -180,6 +192,9 @@ class _WithRegions:
         env["_REGIONS_HOOK_TCL"] = openroad_script("regions_dpl_hook.tcl")
         env["_REGIONS_HOLD_REPEAT_TCL"] = openroad_script("hold_repeat.tcl")
         env["_REGIONS_ORIG_SCRIPT"] = self.get_script_path()
+        if self.id == "Regions.RepairDesignPostGRT":
+            if self.config["GRT_DESIGN_REPAIR_SECOND_PASS"]:
+                env["_REGIONS_ORIG_SCRIPT"] = openroad_script("repair_design_postgrt_2pass.tcl")
         # Config variables reach Tcl only through _env.tcl, which the original script
         # sources (io.tcl) after regions_wrap.tcl has run; "_"-prefixed keys stay in
         # the process env, so pass the value the wrapper needs under such a key.
@@ -234,7 +249,8 @@ for _base_id in (
                 + [regions_variable, hold_repeat_variable, max_displacement_variable]
                 + ([grt_hold_setup_variable] if _name == "ResizerTimingPostGRT" else [])
                 + ([dpo_seed_variable] if _name == "DetailedPlacement" else [])
-                + ([cts_root_pins_variable] if _name == "CTS" else []),
+                + ([cts_root_pins_variable] if _name == "CTS" else [])
+                + ([repair_second_pass_variable] if _name == "RepairDesignPostGRT" else []),
                 "__module__": __name__,
             },
         )

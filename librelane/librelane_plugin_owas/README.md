@@ -200,6 +200,16 @@ the hold repair; the setup repair keeps it. A hold buffer only goes where that
 much setup slack remains, so logic shared by hold-critical and setup-critical
 paths can stay unrepaired with a large margin.
 
+## Second post-GRT design repair
+
+`GRT_DESIGN_REPAIR_SECOND_PASS` (bool, default false, declared on
+`Regions.RepairDesignPostGRT` only) runs `repair_design_postgrt_2pass.tcl`, LibreLane's
+`repair_design_postgrt.tcl` plus a second `repair_design` with the same arguments at its
+end. The first pass sees the routes before the step's detailed placement and global
+route, and no later step repairs slew or cap. The second pass repairs on the final
+routes, then legalizes and routes its buffers again (two `+ repair_design` lines in the
+step log). Needs `GRT_DESIGN_REPAIR_RUN_GRT`.
+
 ## Global routing options
 
 `GRT_RESISTANCE_AWARE` (bool) and `GRT_CRITICAL_NETS_PERCENTAGE` (%) add
