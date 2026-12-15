@@ -641,7 +641,10 @@ apply {{inst} {
     } {
         set dst [get_pins -quiet $path/$pin]
         if {[llength $dst] != 1} {error "Missing $inst/$pin"}
-        set_assigned_delay -cell -min -rise -from $clk -to $dst $rise_ns
-        set_assigned_delay -cell -min -fall -from $clk -to $dst $fall_ns
+        # same value in every STA corner: OpenSTA requires -corner once more than one corner exists
+        foreach corner [sta::corners] {
+            set_assigned_delay -cell -min -rise -corner [$corner name] -from $clk -to $dst $rise_ns
+            set_assigned_delay -cell -min -fall -corner [$corner name] -from $clk -to $dst $fall_ns
+        }
     }
 }} $OWAS_INSTANCE
