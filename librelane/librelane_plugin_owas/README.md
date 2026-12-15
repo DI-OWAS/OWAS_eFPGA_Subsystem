@@ -33,6 +33,7 @@ unset they behave as before.
 | `macros.py` | `Odb.ConnectMacroRingStripes`, `Odb.RemoveMacroObstructions`, `Odb.RestoreMacroMasters`, `Odb.MacroClockPinFirst` |
 | `names.py` | `Odb.ShortenNames` |
 | `lib.py` | `Lib.CombinationalClockArcs`, `Lib.CornerLibraryNames` (edit the macro's own LIB views) |
+| `sta.py` | `OpenROAD.STAMidPNRAllCorners` |
 | `scripts/odbpy/` | scripts run by `openroad -python` (`lef_utils.py`: shared LEF/master helpers) |
 | `scripts/openroad/` | Tcl run or sourced by `openroad`; `regions_wrap.tcl` is the entry script of the `Regions.*` variants |
 
@@ -58,6 +59,8 @@ meta:
     # port diodes: legalized inside the region of the cell they connect to
     "Odb.DiodesOnPorts": "Regions.DiodesOnPorts"
     "OpenROAD.DetailedRouting": "Regions.DetailedRouting"
+    # mid-PnR STA in every STA corner (the * matches the -1, -2, ... of later instances)
+    "OpenROAD.STAMidPNR*": "OpenROAD.STAMidPNRAllCorners"
 
 PLACEMENT_REGIONS:
   alu_fence:                       # auto-sized: 55 % utilization, square
@@ -209,6 +212,14 @@ end. The first pass sees the routes before the step's detailed placement and glo
 route, and no later step repairs slew or cap. The second pass repairs on the final
 routes, then legalizes and routes its buffers again (two `+ repair_design` lines in the
 step log). Needs `GRT_DESIGN_REPAIR_RUN_GRT`.
+
+## Mid-PnR STA in all corners
+
+`OpenROAD.STAMidPNRAllCorners` runs `OpenROAD.STAMidPNR` once per `STA_CORNERS` entry.
+LibreLane's step reports only `PNR_CORNERS` or `DEFAULT_CORNER`. Each corner gets
+`<corner>.log` and a `<corner>/` folder with its reports. Metrics without a corner suffix
+come from the last corner. Substitute it with the key `"OpenROAD.STAMidPNR*"`:
+LibreLane renames repeated steps (`-1`, `-2`, ...) and matches keys with fnmatch.
 
 ## Global routing options
 

@@ -19,6 +19,7 @@ meta:
     "-Odb.AddPDNObstructions": Odb.RemoveMacroObstructions
     "-Odb.RemovePDNObstructions": Odb.RestoreMacroMasters
     "+OpenROAD.STAPostPNR": Lib.CornerLibraryNames
+    "OpenROAD.STAMidPNR*": OpenROAD.STAMidPNRAllCorners
 
 DESIGN_NAME: efpga_subsystem_top
 
