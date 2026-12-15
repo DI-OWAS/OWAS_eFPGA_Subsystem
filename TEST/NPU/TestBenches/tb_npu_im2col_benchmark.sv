@@ -13,11 +13,9 @@ module tb_npu_im2col_benchmark;
     parameter int WEIGHT_WIDTH     = 8;
     parameter int PSUM_WIDTH       = 32;
     parameter int SCALE_WIDTH      = 16;
-    parameter bit ENABLE_LFSR      = 0;
-    parameter int WEIGHT_SPLIT     = 2;
 
-    localparam int PSUM_WORDS       = TILE_SIZE * TILE_SIZE; // 256 words
-    localparam int ACT_WORDS        = (TILE_SIZE * TILE_SIZE) * ACT_HALO_PAD; // 512 words
+    localparam int PSUM_WORDS       = 512;
+    localparam int ACT_WORDS        = 512;
     localparam int PSUM_ADDR_WIDTH  = $clog2(PSUM_WORDS);
     localparam int ACT_ADDR_WIDTH   = $clog2(ACT_WORDS);
     localparam int NUM_ACT_BANKS    = ARRAY_HEIGHT;
@@ -41,14 +39,14 @@ module tb_npu_im2col_benchmark;
     logic [ARRAY_HEIGHT-1:0][XBAR_SEL_WIDTH-1:0] crossbar_sel;
     
     logic signed [ARRAY_HEIGHT-1:0][WEIGHT_WIDTH-1:0] weight_shift_in;
-    logic [WEIGHT_SPLIT-1:0]                          weight_shift_en;
+    logic [ARRAY_HEIGHT-1:0]                          weight_shift_en;
     logic swap_weights;
 
     logic [QUANT_CFG_WIDTH-1:0] quant_shift_in;
-    logic quant_shift_en, stochastic_round_en;
-    wire  [SCALE_WIDTH-1:0] lfsr_data_out;
+    logic quant_shift_en;
 
     logic psum_skew_en, compute_bank_swap;
+    logic [1:0] psum_rdata_mode;
 
     logic [PSUM_ADDR_WIDTH-1:0]   psum_A_addr, psum_B_addr;
     logic [ARRAY_WIDTH-1:0]       psum_A_we,   psum_B_we;
@@ -60,7 +58,7 @@ module tb_npu_im2col_benchmark;
     logic [NUM_ACT_BANKS-1:0][ACT_ADDR_WIDTH-1:0] ext_act_sram_addr;
     logic signed [NUM_ACT_BANKS-1:0][ACTIVATION_WIDTH-1:0] ext_act_sram_wdata;
     wire  signed [NUM_ACT_BANKS-1:0][ACTIVATION_WIDTH-1:0] act_sram_rdata;
-    wire  signed [ARRAY_WIDTH-1:0][ACTIVATION_WIDTH-1:0] out_act;
+    wire  signed [ARRAY_WIDTH-1:0][ACTIVATION_WIDTH-1:0] out_act = {psum_A_rdata, psum_B_rdata};
 
     // =========================================================================
     // Reference Storage & Hardware Output Buffers
@@ -106,16 +104,18 @@ module tb_npu_im2col_benchmark;
         .ACTIVATION_WIDTH(ACTIVATION_WIDTH),
         .WEIGHT_WIDTH    (WEIGHT_WIDTH),
         .PSUM_WIDTH      (PSUM_WIDTH),
-        .SCALE_WIDTH     (SCALE_WIDTH),
-        .ENABLE_LFSR     (ENABLE_LFSR),
-        .WEIGHT_SPLIT    (WEIGHT_SPLIT)
+        .SCALE_WIDTH     (SCALE_WIDTH)
     ) dut (
         .clk_i              (clk_i),
         .act_clk_i          ({ARRAY_HEIGHT{clk_i}}),
-        .rst_n              (rst_n),
         .array_en           (array_en),
         .psum_systolic_en   (psum_systolic_en),
         .psum_lut_en        (psum_lut_en),
+        .act_unsigned       (1'b0),
+        .weight_unsigned    (1'b0),
+        .act_int4_en        (1'b0),
+        .psum_in_shift      (2'b00),
+        .psum_rdata_mode    (psum_rdata_mode),
         .crossbar_sel       (crossbar_sel),
         .weight_shift_in    (weight_shift_in),
         .weight_shift_en    (weight_shift_en),
@@ -126,19 +126,22 @@ module tb_npu_im2col_benchmark;
         .compute_bank_swap  (compute_bank_swap),
         .psum_A_addr        (psum_A_addr),
         .psum_A_we          (psum_A_we),
+        .psum_A_re          (1'b1),
         .psum_A_wdata       (psum_A_wdata),
         .psum_A_read_bank_sel(psum_A_read_bank_sel),
         .psum_A_rdata       (psum_A_rdata),
         .psum_B_addr        (psum_B_addr),
         .psum_B_we          (psum_B_we),
+        .psum_B_re          (1'b1),
         .psum_B_wdata       (psum_B_wdata),
         .psum_B_read_bank_sel(psum_B_read_bank_sel),
         .psum_B_rdata       (psum_B_rdata),
         .ext_act_sram_we    (ext_act_sram_we),
+        .ext_act_sram_re    ({NUM_ACT_BANKS{1'b1}}),
         .ext_act_sram_addr  (ext_act_sram_addr),
+        .ext_act_sram_waddr (ext_act_sram_addr),
         .ext_act_sram_wdata (ext_act_sram_wdata),
-        .act_sram_rdata     (act_sram_rdata),
-        .out_act            (out_act)
+        .act_sram_rdata     (act_sram_rdata)
     );
 
     // =========================================================================
@@ -572,7 +575,7 @@ module tb_npu_im2col_benchmark;
 
         clk_i = 0; rst_n = 0; array_en = 0; psum_systolic_en = 0; psum_lut_en = 0; crossbar_sel = '0;
         weight_shift_in = '0; weight_shift_en = '0; swap_weights = 0; quant_shift_in = '0; quant_shift_en = 0;
-        stochastic_round_en = 0; psum_skew_en = 0; compute_bank_swap = 0;
+        psum_skew_en = 0; compute_bank_swap = 0; psum_rdata_mode = 2'b00;
         psum_A_addr = '0; psum_A_we = '0; psum_A_wdata = '0; psum_A_read_bank_sel = '0;
         psum_B_addr = '0; psum_B_we = '0; psum_B_wdata = '0; psum_B_read_bank_sel = '0;
         ext_act_sram_we = '0; ext_act_sram_addr = '0; ext_act_sram_wdata = '0;
@@ -636,7 +639,7 @@ module tb_npu_im2col_benchmark;
 
                         // C. Parallel Weight Shift for Pass 0 (cycles 0..7) + Swap (cycle 8)
                         if (step < 8) begin
-                            weight_shift_en = {WEIGHT_SPLIT{1'b1}};
+                            weight_shift_en = {ARRAY_HEIGHT{1'b1}};
                             for (r = 0; r < 8; r++) weight_shift_in[r] = w_slice[r][7 - step];
                             swap_weights = 1'b0;
                         end else if (step == 8) begin
@@ -660,7 +663,7 @@ module tb_npu_im2col_benchmark;
 
                     // =========================================================================
                     // STEP 2: 9-CYCLE STAGGERED REDUCTION PASSES (Pass 0..143)
-                    // Passes 0..142 run for 265 cycles (256 + 9). Final Pass 143 runs for 273 cycles.
+                    // Passes 0..142 run for 265 cycles (256 + 9). Final Pass 143 runs for 272 cycles.
                     // =========================================================================
                     for (p_idx = 0; p_idx < total_passes; p_idx++) begin
                         int next_p = p_idx + 1;
@@ -750,10 +753,10 @@ module tb_npu_im2col_benchmark;
                             ext_act_sram_we[7] = 1'b0;
 
                             // -------------------------------------------------
-                            // C. Shadow Pre-Shift (k=32..39) & Swap on Last Cycle (k=pass_len-1)
+                            // C. Shadow Pre-Shift (k=32..39) & Swap on Last Cycle of Current Pass
                             // -------------------------------------------------
                             if (next_p < total_passes && k >= 32 && k < 40) begin
-                                weight_shift_en = {WEIGHT_SPLIT{1'b1}};
+                                weight_shift_en = {ARRAY_HEIGHT{1'b1}};
                                 for (r = 0; r < 8; r++) weight_shift_in[r] = next_w_slice[r][7 - (k - 32)];
                                 swap_weights    = 1'b0;
                             end else if (next_p < total_passes && k == pass_len - 1) begin
@@ -767,22 +770,11 @@ module tb_npu_im2col_benchmark;
                             // -------------------------------------------------
                             // D. Systolic PSUM Wave with Inter-Pass Trailing Write Preservation
                             // -------------------------------------------------
-                            if (!swap_val) begin
-                                psum_A_addr = (hold_bias_addr) ? '0 : ((k < 256) ? (PSUM_ADDR_WIDTH)'(k) : '0);
-                                psum_B_addr = (k >= 9 && (k - 9) < 256) ? (PSUM_ADDR_WIDTH)'(k - 9) : '0;
-                                
-                                for (c = 0; c < ARRAY_WIDTH; c++) begin
-                                    psum_B_we[c] = (k >= (9 + c) && (k - (9 + c)) < 256) ? 1'b1 : 1'b0;
-                                    psum_A_we[c] = (p_idx > 0 && k < c) ? 1'b1 : 1'b0;
-                                end
-                            end else begin
-                                psum_B_addr = (hold_bias_addr) ? '0 : ((k < 256) ? (PSUM_ADDR_WIDTH)'(k) : '0);
-                                psum_A_addr = (k >= 9 && (k - 9) < 256) ? (PSUM_ADDR_WIDTH)'(k - 9) : '0;
-                                
-                                for (c = 0; c < ARRAY_WIDTH; c++) begin
-                                    psum_A_we[c] = (k >= (9 + c) && (k - (9 + c)) < 256) ? 1'b1 : 1'b0;
-                                    psum_B_we[c] = (p_idx > 0 && k < c) ? 1'b1 : 1'b0;
-                                end
+                            psum_A_addr = (hold_bias_addr) ? '0 : ((k < 256) ? (PSUM_ADDR_WIDTH)'(k) : '0);
+                            psum_A_we   = '0;
+                            psum_B_addr = (k >= 9 && (k - 9) < 256) ? (PSUM_ADDR_WIDTH)'(k - 9) : '0;
+                            for (c = 0; c < ARRAY_WIDTH; c++) begin
+                                psum_B_we[c] = ((p_idx > 0 && k < c) || (k >= (9 + c) && (k - (9 + c)) < 256)) ? 1'b1 : 1'b0;
                             end
                         end
                     end
@@ -807,6 +799,7 @@ module tb_npu_im2col_benchmark;
                     psum_skew_en     = 0;
                     psum_A_we        = '0;
                     psum_B_we        = '0;
+                    psum_rdata_mode  = 2'b11;
 
                     for (m = 0; m < 256 + 3; m++) begin
                         @(negedge clk_i);
@@ -829,6 +822,7 @@ module tb_npu_im2col_benchmark;
                     // =========================================================================
                     // Drain Sweep 2: Raw PSUM Sanity-Check Read (Excluded from E2E Time)
                     // =========================================================================
+                    psum_rdata_mode = 2'b00;
                     raw_drain_start = global_cycle;
                     for (c = 0; c < 8; c++) begin
                         psum_A_read_bank_sel = 3'(c);

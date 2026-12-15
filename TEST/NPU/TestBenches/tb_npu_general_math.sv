@@ -10,11 +10,9 @@ module tb_npu_general_math;
     parameter int WEIGHT_WIDTH     = 8;
     parameter int PSUM_WIDTH       = 32;
     parameter int SCALE_WIDTH      = 16;
-    parameter bit ENABLE_LFSR      = 0;
-    parameter int WEIGHT_SPLIT     = 2;
 
-    localparam int PSUM_WORDS       = TILE_SIZE * TILE_SIZE;
-    localparam int ACT_WORDS        = (TILE_SIZE * TILE_SIZE) * ACT_HALO_PAD;
+    localparam int PSUM_WORDS       = 512;
+    localparam int ACT_WORDS        = 512;
     localparam int PSUM_ADDR_WIDTH  = $clog2(PSUM_WORDS);
     localparam int ACT_ADDR_WIDTH   = $clog2(ACT_WORDS);
     localparam int NUM_ACT_BANKS    = ARRAY_HEIGHT;
@@ -41,14 +39,14 @@ module tb_npu_general_math;
     logic [ARRAY_HEIGHT-1:0][XBAR_SEL_WIDTH-1:0] crossbar_sel;
     
     logic signed [ARRAY_HEIGHT-1:0][WEIGHT_WIDTH-1:0] weight_shift_in;
-    logic [WEIGHT_SPLIT-1:0]                          weight_shift_en;
+    logic [ARRAY_HEIGHT-1:0]                          weight_shift_en;
     logic swap_weights;
 
     logic [QUANT_CFG_WIDTH-1:0] quant_shift_in;
-    logic quant_shift_en, stochastic_round_en;
-    wire  [SCALE_WIDTH-1:0] lfsr_data_out;
+    logic quant_shift_en;
 
     logic psum_skew_en, compute_bank_swap;
+    logic [1:0] psum_rdata_mode;
 
     logic [PSUM_ADDR_WIDTH-1:0]   psum_A_addr, psum_B_addr;
     logic [ARRAY_WIDTH-1:0]       psum_A_we,   psum_B_we;
@@ -61,7 +59,7 @@ module tb_npu_general_math;
     logic signed [NUM_ACT_BANKS-1:0][ACTIVATION_WIDTH-1:0] ext_act_sram_wdata;
     wire  signed [NUM_ACT_BANKS-1:0][ACTIVATION_WIDTH-1:0] act_sram_rdata;
 
-    wire  signed [ARRAY_WIDTH-1:0][ACTIVATION_WIDTH-1:0] out_act;
+    wire  signed [ARRAY_WIDTH-1:0][ACTIVATION_WIDTH-1:0] out_act = {psum_A_rdata, psum_B_rdata};
 
     // =========================================================================
     // External Memory Storage for Reference Datasets
@@ -123,14 +121,18 @@ module tb_npu_general_math;
         .ACTIVATION_WIDTH (ACTIVATION_WIDTH),
         .WEIGHT_WIDTH     (WEIGHT_WIDTH),
         .PSUM_WIDTH       (PSUM_WIDTH),
-        .SCALE_WIDTH      (SCALE_WIDTH),
-        .WEIGHT_SPLIT     (WEIGHT_SPLIT)
+        .SCALE_WIDTH      (SCALE_WIDTH)
     ) dut (
         .clk_i              (clk_i),
-        .rst_n              (rst_n),
+        .act_clk_i          ({NUM_ACT_BANKS{clk_i}}),
         .array_en           (array_en),
         .psum_systolic_en   (psum_systolic_en),
         .psum_lut_en        (psum_lut_en),
+        .act_unsigned       (1'b0),
+        .weight_unsigned    (1'b0),
+        .act_int4_en        (1'b0),
+        .psum_in_shift      (2'b00),
+        .psum_rdata_mode    (psum_rdata_mode),
         .crossbar_sel       (crossbar_sel),
         .weight_shift_in    (weight_shift_in),
         .weight_shift_en    (weight_shift_en),
@@ -141,19 +143,22 @@ module tb_npu_general_math;
         .compute_bank_swap  (compute_bank_swap),
         .psum_A_addr        (psum_A_addr),
         .psum_A_we          (psum_A_we),
+        .psum_A_re          (1'b1),
         .psum_A_wdata       (psum_A_wdata),
         .psum_A_read_bank_sel(psum_A_read_bank_sel),
         .psum_A_rdata       (psum_A_rdata),
         .psum_B_addr        (psum_B_addr),
         .psum_B_we          (psum_B_we),
+        .psum_B_re          (1'b1),
         .psum_B_wdata       (psum_B_wdata),
         .psum_B_read_bank_sel(psum_B_read_bank_sel),
         .psum_B_rdata       (psum_B_rdata),
         .ext_act_sram_we    (ext_act_sram_we),
+        .ext_act_sram_re    ({NUM_ACT_BANKS{1'b1}}),
         .ext_act_sram_addr  (ext_act_sram_addr),
+        .ext_act_sram_waddr (ext_act_sram_addr),
         .ext_act_sram_wdata (ext_act_sram_wdata),
-        .act_sram_rdata     (act_sram_rdata),
-        .out_act            (out_act)
+        .act_sram_rdata     (act_sram_rdata)
     );
 
     // =========================================================================
@@ -162,7 +167,7 @@ module tb_npu_general_math;
     task automatic inspect_gemm(
         input string test_name,
         input logic signed [31:0] actual[GEMM_M][GEMM_N],
-        input logic signed [PSUM_WIDTH-1:0] golden_flat[]
+        input logic signed [PSUM_WIDTH-1:0] golden_flat[GEMM_M * GEMM_N]
     );
         automatic int print_cnt = 0;
         automatic int const_diff = 0;
@@ -214,8 +219,8 @@ module tb_npu_general_math;
         input string test_name,
         input int H, input int W, input int C,
         input logic signed [31:0] actual[CONV_H][CONV_W][CONV_COUT],
-        input logic signed [ACTIVATION_WIDTH-1:0] golden_int8[],
-        input logic signed [PSUM_WIDTH-1:0]       golden_int32[],
+        input logic signed [ACTIVATION_WIDTH-1:0] golden_int8[CONV_H * CONV_W * CONV_COUT],
+        input logic signed [PSUM_WIDTH-1:0]       golden_int32[CONV_H * CONV_W * CONV_COUT],
         input bit is_int8
     );
         automatic int print_cnt = 0;
@@ -286,7 +291,7 @@ module tb_npu_general_math;
         quant_shift_in = '0;
     endtask
 
-    task automatic dma_clear_all_psum_banks(ref task_profile_t prof);
+    task automatic dma_clear_all_psum_banks(output longint elapsed_cycles);
         automatic longint start_c;
         start_c = global_cycle_count;
         @(negedge clk_i);
@@ -302,31 +307,38 @@ module tb_npu_general_math;
         @(negedge clk_i);
         psum_A_we        = 8'h00;
         psum_B_we        = 8'h00;
-        prof.init_cycles += (global_cycle_count - start_c);
+        elapsed_cycles   = (global_cycle_count - start_c);
     endtask
 
     task automatic dma_preload_silu_lut();
-        automatic int addr;
+        automatic int w;
+        automatic int base_addr;
+        base_addr = PSUM_WORDS - 64;
         @(negedge clk_i);
         psum_systolic_en = 0;
         psum_lut_en      = 0;
         psum_skew_en     = 0;
         psum_B_we        = 8'hFF;
-        for (addr = 0; addr < 256; addr++) begin
+        for (w = 0; w < 64; w++) begin
             @(negedge clk_i);
-            psum_B_addr  = (PSUM_ADDR_WIDTH)'(addr);
-            psum_B_wdata = {24'd0, lut_silu_flat[addr]};
+            psum_B_addr  = (PSUM_ADDR_WIDTH)'(base_addr + w);
+            psum_B_wdata = {
+                lut_silu_flat[w * 4 + 3],
+                lut_silu_flat[w * 4 + 2],
+                lut_silu_flat[w * 4 + 1],
+                lut_silu_flat[w * 4 + 0]
+            };
         end
         @(negedge clk_i);
         psum_B_we = 8'h00;
     endtask
 
-    task automatic dma_load_weights_slice(input logic signed [WEIGHT_WIDTH-1:0] w[8][8], ref task_profile_t prof);
+    task automatic dma_load_weights_slice(input logic signed [WEIGHT_WIDTH-1:0] w[8][8], output longint elapsed_cycles);
         automatic longint start_c;
         automatic int s, r;
         start_c = global_cycle_count;
         @(negedge clk_i);
-        weight_shift_en = {WEIGHT_SPLIT{1'b1}};
+        weight_shift_en = {ARRAY_HEIGHT{1'b1}};
         for (s = 0; s < 8; s++) begin
             for (r = 0; r < 8; r++) begin
                 weight_shift_in[r] = w[r][7 - s];
@@ -336,7 +348,7 @@ module tb_npu_general_math;
         weight_shift_en = '0;
         @(negedge clk_i); swap_weights = 1; 
         @(negedge clk_i); swap_weights = 0;
-        prof.weight_cycles += (global_cycle_count - start_c);
+        elapsed_cycles  = (global_cycle_count - start_c);
     endtask
 
     task automatic print_task_report(input task_profile_t p);
@@ -424,7 +436,7 @@ module tb_npu_general_math;
     endtask
 
     initial begin : main_proc
-        automatic longint t_start, s_time, c_start, d_start;
+        automatic longint t_start, s_time, c_start, d_start, dma_c;
         automatic logic swap_val, hold_zero;
         automatic logic signed [7:0] w_slice[8][8];
         automatic int num_m_tiles, num_k_passes, num_n_blocks;
@@ -505,8 +517,8 @@ module tb_npu_general_math;
 
         clk_i = 0; rst_n = 0; array_en = 0; psum_systolic_en = 0; psum_lut_en = 0; crossbar_sel = '0;
         weight_shift_in = '0; weight_shift_en = '0; swap_weights = 0;
-        quant_shift_in = '0; quant_shift_en = 0; stochastic_round_en = 0;
-        psum_skew_en = 0; compute_bank_swap = 0;
+        quant_shift_in = '0; quant_shift_en = 0;
+        psum_skew_en = 0; compute_bank_swap = 0; psum_rdata_mode = 2'b00;
         psum_A_addr = '0; psum_A_we = '0; psum_A_wdata = '0; psum_A_read_bank_sel = '0;
         psum_B_addr = '0; psum_B_we = '0; psum_B_wdata = '0; psum_B_read_bank_sel = '0;
         ext_act_sram_we = '0; ext_act_sram_addr = '0; ext_act_sram_wdata = '0;
@@ -527,7 +539,8 @@ module tb_npu_general_math;
 
         for (m_t = 0; m_t < num_m_tiles; m_t++) begin
             for (n_t = 0; n_t < num_n_blocks; n_t++) begin
-                dma_clear_all_psum_banks(prof_gemm);
+                dma_clear_all_psum_banks(dma_c);
+                prof_gemm.init_cycles += dma_c;
 
                 for (k_t = 0; k_t < num_k_passes; k_t++) begin
                     swap_val = (num_k_passes % 2 == 0) 
@@ -568,42 +581,35 @@ module tb_npu_general_math;
                                 w_slice[r][c] = 8'sd0;
                         end
                     end
-                    dma_load_weights_slice(w_slice, prof_gemm);
+                    dma_load_weights_slice(w_slice, dma_c);
+                    prof_gemm.weight_cycles += dma_c;
 
                     // =========================================================================
                     // Systolic Array Execution
                     // =========================================================================
                     begin
                         c_start = global_cycle_count;
-                        for (r = 0; r < ARRAY_HEIGHT; r++) crossbar_sel[r] = 4'(r);
-                        @(negedge clk_i);
-                        array_en          = 1;
-                        psum_systolic_en  = 1;
-                        psum_lut_en       = 0;
-                        psum_skew_en      = 1;
-                        compute_bank_swap = swap_val;
 
                         for (k = 0; k < 256 + ARRAY_HEIGHT + ARRAY_WIDTH; k++) begin
                             @(negedge clk_i);
+                            if (k == 0) begin
+                                array_en          = 1;
+                                psum_systolic_en  = 1;
+                                psum_lut_en       = 0;
+                                psum_skew_en      = 1;
+                                compute_bank_swap = swap_val;
+                                for (r = 0; r < ARRAY_HEIGHT; r++) crossbar_sel[r] = 4'(r);
+                            end
                             for (r = 0; r < ARRAY_HEIGHT; r++) begin
                                 if ((k >= r) && ((k - r) < 256)) ext_act_sram_addr[r] = (ACT_ADDR_WIDTH)'(k - r);
                                 else                             ext_act_sram_addr[r] = '0;
                             end
 
-                            if (!swap_val) begin
-                                psum_A_addr = (hold_zero) ? '0 : ((k < 256) ? (PSUM_ADDR_WIDTH)'(k) : '0);
-                                psum_B_addr = (k >= 9 && (k - 9) < 256) ? (PSUM_ADDR_WIDTH)'(k - 9) : '0;
-                                psum_A_we   = 8'h00;
-                                for (c = 0; c < ARRAY_WIDTH; c++) begin
-                                    psum_B_we[c] = (k >= (9 + c) && (k - (9 + c)) < 256) ? 1'b1 : 1'b0;
-                                end
-                            end else begin
-                                psum_B_addr = (hold_zero) ? '0 : ((k < 256) ? (PSUM_ADDR_WIDTH)'(k) : '0);
-                                psum_A_addr = (k >= 9 && (k - 9) < 256) ? (PSUM_ADDR_WIDTH)'(k - 9) : '0;
-                                psum_B_we   = 8'h00;
-                                for (c = 0; c < ARRAY_WIDTH; c++) begin
-                                    psum_A_we[c] = (k >= (9 + c) && (k - (9 + c)) < 256) ? 1'b1 : 1'b0;
-                                end
+                            psum_A_addr = (hold_zero) ? '0 : ((k < 256) ? (PSUM_ADDR_WIDTH)'(k) : '0);
+                            psum_B_addr = (k >= 9 && (k - 9) < 256) ? (PSUM_ADDR_WIDTH)'(k - 9) : '0;
+                            psum_A_we   = 8'h00;
+                            for (c = 0; c < ARRAY_WIDTH; c++) begin
+                                psum_B_we[c] = (k >= (9 + c) && (k - (9 + c)) < 256) ? 1'b1 : 1'b0;
                             end
                         end
                         @(negedge clk_i);
@@ -663,7 +669,8 @@ module tb_npu_general_math;
 
         for (t_idx = 0; t_idx < num_spat_tiles; t_idx++) begin
             for (cout_b = 0; cout_b < num_cout_blocks; cout_b++) begin
-                dma_clear_all_psum_banks(prof_conv1x1);
+                dma_clear_all_psum_banks(dma_c);
+                prof_conv1x1.init_cycles += dma_c;
 
                 for (cin_b = 0; cin_b < num_cin_blocks; cin_b++) begin
                     swap_val = (num_cin_blocks % 2 == 0)
@@ -704,42 +711,35 @@ module tb_npu_general_math;
                                 w_slice[r][c] = 8'sd0;
                         end
                     end
-                    dma_load_weights_slice(w_slice, prof_conv1x1);
+                    dma_load_weights_slice(w_slice, dma_c);
+                    prof_conv1x1.weight_cycles += dma_c;
 
                     // =========================================================================
                     // Systolic Array Execution
                     // =========================================================================
                     begin
                         c_start = global_cycle_count;
-                        for (r = 0; r < ARRAY_HEIGHT; r++) crossbar_sel[r] = 4'(r);
-                        @(negedge clk_i);
-                        array_en          = 1;
-                        psum_systolic_en  = 1;
-                        psum_lut_en       = 0;
-                        psum_skew_en      = 1;
-                        compute_bank_swap = swap_val;
 
                         for (k = 0; k < 256 + ARRAY_HEIGHT + ARRAY_WIDTH; k++) begin
                             @(negedge clk_i);
+                            if (k == 0) begin
+                                array_en          = 1;
+                                psum_systolic_en  = 1;
+                                psum_lut_en       = 0;
+                                psum_skew_en      = 1;
+                                compute_bank_swap = swap_val;
+                                for (r = 0; r < ARRAY_HEIGHT; r++) crossbar_sel[r] = 4'(r);
+                            end
                             for (r = 0; r < ARRAY_HEIGHT; r++) begin
                                 if ((k >= r) && ((k - r) < 256)) ext_act_sram_addr[r] = (ACT_ADDR_WIDTH)'(k - r);
                                 else                             ext_act_sram_addr[r] = '0;
                             end
 
-                            if (!swap_val) begin
-                                psum_A_addr = (hold_zero) ? '0 : ((k < 256) ? (PSUM_ADDR_WIDTH)'(k) : '0);
-                                psum_B_addr = (k >= 9 && (k - 9) < 256) ? (PSUM_ADDR_WIDTH)'(k - 9) : '0;
-                                psum_A_we   = 8'h00;
-                                for (c = 0; c < ARRAY_WIDTH; c++) begin
-                                    psum_B_we[c] = (k >= (9 + c) && (k - (9 + c)) < 256) ? 1'b1 : 1'b0;
-                                end
-                            end else begin
-                                psum_B_addr = (hold_zero) ? '0 : ((k < 256) ? (PSUM_ADDR_WIDTH)'(k) : '0);
-                                psum_A_addr = (k >= 9 && (k - 9) < 256) ? (PSUM_ADDR_WIDTH)'(k - 9) : '0;
-                                psum_B_we   = 8'h00;
-                                for (c = 0; c < ARRAY_WIDTH; c++) begin
-                                    psum_A_we[c] = (k >= (9 + c) && (k - (9 + c)) < 256) ? 1'b1 : 1'b0;
-                                end
+                            psum_A_addr = (hold_zero) ? '0 : ((k < 256) ? (PSUM_ADDR_WIDTH)'(k) : '0);
+                            psum_B_addr = (k >= 9 && (k - 9) < 256) ? (PSUM_ADDR_WIDTH)'(k - 9) : '0;
+                            psum_A_we   = 8'h00;
+                            for (c = 0; c < ARRAY_WIDTH; c++) begin
+                                psum_B_we[c] = (k >= (9 + c) && (k - (9 + c)) < 256) ? 1'b1 : 1'b0;
                             end
                         end
                         @(negedge clk_i);
@@ -760,6 +760,7 @@ module tb_npu_general_math;
                     psum_systolic_en = 0;
                     psum_lut_en      = 0;
                     psum_skew_en     = 0;
+                    psum_rdata_mode  = 2'b11;
 
                     // Drain 64-bit Quantized stream
                     for (m = 0; m < 256 + 3; m++) begin
@@ -780,6 +781,7 @@ module tb_npu_general_math;
                     end
 
                     // Drain 32-bit Raw accumulators
+                    psum_rdata_mode = 2'b00;
                     for (c = 0; c < 8; c++) begin
                         psum_A_read_bank_sel = 3'(c);
                         for (m = 0; m < 256; m++) begin
@@ -801,6 +803,7 @@ module tb_npu_general_math;
                     psum_systolic_en = 0;
                     psum_lut_en      = 1;
                     psum_skew_en     = 0;
+                    psum_rdata_mode  = 2'b11;
                     for (m = 0; m < 256 + 4; m++) begin
                         @(negedge clk_i);
                         if (m < 256) psum_A_addr = (PSUM_ADDR_WIDTH)'(m);
@@ -817,7 +820,8 @@ module tb_npu_general_math;
                             end
                         end
                     end
-                    psum_lut_en = 0;
+                    psum_lut_en     = 0;
+                    psum_rdata_mode = 2'b00;
                     prof_conv1x1.drain_cycles += (global_cycle_count - d_start);
                 end
             end
@@ -847,7 +851,8 @@ module tb_npu_general_math;
             for (tx = 0; tx < (CONV_W + 15)/16; tx++) begin
                 for (cout_b = 0; cout_b < num_cout_blocks; cout_b++) begin
                     pass_idx = 0;
-                    dma_clear_all_psum_banks(prof_conv3x3_halo);
+                    dma_clear_all_psum_banks(dma_c);
+                    prof_conv3x3_halo.init_cycles += dma_c;
 
                     for (cin_b = 0; cin_b < num_cin_blocks; cin_b++) begin
                         // =========================================================================
@@ -894,23 +899,25 @@ module tb_npu_general_math;
                                             w_slice[r][c] = 8'sd0;
                                     end
                                 end
-                                dma_load_weights_slice(w_slice, prof_conv3x3_halo);
+                                dma_load_weights_slice(w_slice, dma_c);
+                                prof_conv3x3_halo.weight_cycles += dma_c;
 
                                 // =========================================================================
                                 // Systolic Array Execution
                                 // =========================================================================
                                 begin
                                     c_start = global_cycle_count;
-                                    for (r = 0; r < ARRAY_HEIGHT; r++) crossbar_sel[r] = 4'(r);
-                                    @(negedge clk_i);
-                                    array_en          = 1;
-                                    psum_systolic_en  = 1;
-                                    psum_lut_en       = 0;
-                                    psum_skew_en      = 1;
-                                    compute_bank_swap = swap_val;
 
                                     for (k = 0; k < 256 + ARRAY_HEIGHT + ARRAY_WIDTH; k++) begin
                                         @(negedge clk_i);
+                                        if (k == 0) begin
+                                            array_en          = 1;
+                                            psum_systolic_en  = 1;
+                                            psum_lut_en       = 0;
+                                            psum_skew_en      = 1;
+                                            compute_bank_swap = swap_val;
+                                            for (r = 0; r < ARRAY_HEIGHT; r++) crossbar_sel[r] = 4'(r);
+                                        end
                                         for (r = 0; r < ARRAY_HEIGHT; r++) begin
                                             if ((k >= r) && ((k - r) < 256)) begin
                                                 m_p = k - r;
@@ -920,20 +927,11 @@ module tb_npu_general_math;
                                             end
                                         end
 
-                                        if (!swap_val) begin
-                                            psum_A_addr = (hold_zero) ? '0 : ((k < 256) ? (PSUM_ADDR_WIDTH)'(k) : '0);
-                                            psum_B_addr = (k >= 9 && (k - 9) < 256) ? (PSUM_ADDR_WIDTH)'(k - 9) : '0;
-                                            psum_A_we   = 8'h00;
-                                            for (c = 0; c < ARRAY_WIDTH; c++) begin
-                                                psum_B_we[c] = (k >= (9 + c) && (k - (9 + c)) < 256) ? 1'b1 : 1'b0;
-                                            end
-                                        end else begin
-                                            psum_B_addr = (hold_zero) ? '0 : ((k < 256) ? (PSUM_ADDR_WIDTH)'(k) : '0);
-                                            psum_A_addr = (k >= 9 && (k - 9) < 256) ? (PSUM_ADDR_WIDTH)'(k - 9) : '0;
-                                            psum_B_we   = 8'h00;
-                                            for (c = 0; c < ARRAY_WIDTH; c++) begin
-                                                psum_A_we[c] = (k >= (9 + c) && (k - (9 + c)) < 256) ? 1'b1 : 1'b0;
-                                            end
+                                        psum_A_addr = (hold_zero) ? '0 : ((k < 256) ? (PSUM_ADDR_WIDTH)'(k) : '0);
+                                        psum_B_addr = (k >= 9 && (k - 9) < 256) ? (PSUM_ADDR_WIDTH)'(k - 9) : '0;
+                                        psum_A_we   = 8'h00;
+                                        for (c = 0; c < ARRAY_WIDTH; c++) begin
+                                            psum_B_we[c] = (k >= (9 + c) && (k - (9 + c)) < 256) ? 1'b1 : 1'b0;
                                         end
                                     end
                                     @(negedge clk_i);
@@ -957,6 +955,7 @@ module tb_npu_general_math;
                         psum_systolic_en = 0;
                         psum_lut_en      = 0;
                         psum_skew_en     = 0;
+                        psum_rdata_mode  = 2'b11;
 
                         // Drain 64-bit Quantized stream
                         for (m = 0; m < 256 + 3; m++) begin
@@ -976,6 +975,7 @@ module tb_npu_general_math;
                         end
 
                         // Drain 32-bit Raw accumulators
+                        psum_rdata_mode = 2'b00;
                         for (c = 0; c < 8; c++) begin
                             psum_A_read_bank_sel = 3'(c);
                             for (m = 0; m < 256; m++) begin
@@ -996,6 +996,7 @@ module tb_npu_general_math;
                         psum_systolic_en = 0;
                         psum_lut_en      = 1;
                         psum_skew_en     = 0;
+                        psum_rdata_mode  = 2'b11;
                         for (m = 0; m < 256 + 4; m++) begin
                             @(negedge clk_i);
                             if (m < 256) psum_A_addr = (PSUM_ADDR_WIDTH)'(m);
@@ -1011,7 +1012,8 @@ module tb_npu_general_math;
                                 end
                             end
                         end
-                        psum_lut_en = 0;
+                        psum_lut_en     = 0;
+                        psum_rdata_mode = 2'b00;
                         prof_conv3x3_halo.drain_cycles += (global_cycle_count - d_start);
                     end
                 end
@@ -1045,14 +1047,14 @@ module tb_npu_general_math;
             inspect_gemm("GEMM Raw Accumulators", actual_gemm, golden_gemm_flat);
 
         if (prof_conv1x1.raw_errors > 0) 
-            inspect_tensor("1x1 Conv Raw Accumulators", CONV_H, CONV_W, CONV_COUT, actual_conv1x1_raw, lut_silu_flat, golden_conv1x1_raw_flat, 0);
+            inspect_tensor("1x1 Conv Raw Accumulators", CONV_H, CONV_W, CONV_COUT, actual_conv1x1_raw, golden_conv1x1_quant_flat, golden_conv1x1_raw_flat, 0);
         if (prof_conv1x1.quant_errors > 0) 
             inspect_tensor("1x1 Conv Quantized INT8", CONV_H, CONV_W, CONV_COUT, actual_conv1x1_quant, golden_conv1x1_quant_flat, golden_conv1x1_raw_flat, 1);
         if (prof_conv1x1.lut_errors > 0) 
             inspect_tensor("1x1 Conv SiLU LUT INT8", CONV_H, CONV_W, CONV_COUT, actual_conv1x1_lut, golden_conv1x1_lut_flat, golden_conv1x1_raw_flat, 1);
 
         if (prof_conv3x3_halo.raw_errors > 0) 
-            inspect_tensor("3x3 Halo Raw Accumulators", CONV_H, CONV_W, CONV_COUT, actual_conv3x3_halo_raw, lut_silu_flat, golden_conv3x3_halo_raw_flat, 0);
+            inspect_tensor("3x3 Halo Raw Accumulators", CONV_H, CONV_W, CONV_COUT, actual_conv3x3_halo_raw, golden_conv3x3_halo_quant_flat, golden_conv3x3_halo_raw_flat, 0);
         if (prof_conv3x3_halo.quant_errors > 0) 
             inspect_tensor("3x3 Halo Quantized INT8", CONV_H, CONV_W, CONV_COUT, actual_conv3x3_halo_quant, golden_conv3x3_halo_quant_flat, golden_conv3x3_halo_raw_flat, 1);
         if (prof_conv3x3_halo.lut_errors > 0) 
