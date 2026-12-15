@@ -13,7 +13,6 @@ module tb_npu_im2col_benchmark;
     parameter int WEIGHT_WIDTH     = 8;
     parameter int PSUM_WIDTH       = 32;
     parameter int SCALE_WIDTH      = 16;
-    parameter bit ENABLE_LFSR      = 0;
     parameter int WEIGHT_SPLIT     = 2;
 
     localparam int PSUM_WORDS       = TILE_SIZE * TILE_SIZE; // 256 words
@@ -45,8 +44,7 @@ module tb_npu_im2col_benchmark;
     logic swap_weights;
 
     logic [QUANT_CFG_WIDTH-1:0] quant_shift_in;
-    logic quant_shift_en, stochastic_round_en;
-    wire  [SCALE_WIDTH-1:0] lfsr_data_out;
+    logic quant_shift_en;
 
     logic psum_skew_en, compute_bank_swap;
 
@@ -107,7 +105,6 @@ module tb_npu_im2col_benchmark;
         .WEIGHT_WIDTH    (WEIGHT_WIDTH),
         .PSUM_WIDTH      (PSUM_WIDTH),
         .SCALE_WIDTH     (SCALE_WIDTH),
-        .ENABLE_LFSR     (ENABLE_LFSR),
         .WEIGHT_SPLIT    (WEIGHT_SPLIT)
     ) dut (
         .clk_i              (clk_i),
@@ -572,7 +569,7 @@ module tb_npu_im2col_benchmark;
 
         clk_i = 0; rst_n = 0; array_en = 0; psum_systolic_en = 0; psum_lut_en = 0; crossbar_sel = '0;
         weight_shift_in = '0; weight_shift_en = '0; swap_weights = 0; quant_shift_in = '0; quant_shift_en = 0;
-        stochastic_round_en = 0; psum_skew_en = 0; compute_bank_swap = 0;
+        psum_skew_en = 0; compute_bank_swap = 0;
         psum_A_addr = '0; psum_A_we = '0; psum_A_wdata = '0; psum_A_read_bank_sel = '0;
         psum_B_addr = '0; psum_B_we = '0; psum_B_wdata = '0; psum_B_read_bank_sel = '0;
         ext_act_sram_we = '0; ext_act_sram_addr = '0; ext_act_sram_wdata = '0;
