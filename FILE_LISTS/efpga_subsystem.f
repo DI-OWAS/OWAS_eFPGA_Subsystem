@@ -113,7 +113,7 @@ OWAS_Fabric/Tile/AXI_M_IO_W/AXI_M_IO_W_ConfigMem.v
 OWAS_Fabric/Tile/AXI_M_IO_W/AXI_M_IO_W_switch_matrix.v
 OWAS_Fabric/Tile/EXT_PMOD/EXT_PMOD_ConfigMem.v
 OWAS_Fabric/Tile/EXT_PMOD/EXT_PMOD_switch_matrix.v
-OWAS_Fabric/Tile/FLUT51PSDM/tiles/b64mix_a48x16/FLUT51PSDM_ConfigMem.v
+OWAS_Fabric/Tile/FLUT51PSDM/FLUT51PSDM_ConfigMem.v
 OWAS_Fabric/Tile/FLUT51PSDM/tiles/b64mix_a48x16/FLUT51PSDM_switch_matrix.v
 OWAS_Fabric/Tile/NPU_ACCUM_N/NPU_ACCUM_N_ConfigMem.v
 OWAS_Fabric/Tile/NPU_ACCUM_N/NPU_ACCUM_N_switch_matrix.v
