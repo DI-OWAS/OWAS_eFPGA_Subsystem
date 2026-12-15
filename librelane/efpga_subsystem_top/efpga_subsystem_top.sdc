@@ -70,8 +70,8 @@ puts "\[INFO] Setting timing derate to: $::env(TIME_DERATING_CONSTRAINT)%"
 set_timing_derate -early [expr 1-[expr $::env(TIME_DERATING_CONSTRAINT) / 100.0]]
 set_timing_derate -late [expr 1+[expr $::env(TIME_DERATING_CONSTRAINT) / 100.0]]
 
-# eFPGA timing model: lib arcs (typ characterisation, used for every corner) and the min UserCLK-to-output
-# delays of its SDC (set_assigned_delay -min); no derates
+# eFPGA timing model: lib arcs and min UserCLK-to-output delays (set_assigned_delay -min) per STA corner
+# from the typ, slow and fast characterisation; no derates
 set OWAS_INSTANCE fabric_inst.eFPGA_inst
 source [file join [file dirname [info script]] eFPGA_interface eFPGA_interface.sdc]
 

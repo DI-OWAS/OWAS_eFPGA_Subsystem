@@ -178,8 +178,12 @@ MACROS:
     vh:
       - dir::../../MACROS/FABulous/eFPGA.v
     lib:
-      "*":
-        - dir::eFPGA_interface/eFPGA_interface.lib
+      "nom_typ_1p20V_25C":
+        - dir::eFPGA_interface/eFPGA_interface__nom_typ_1p20V_25C.lib
+      "nom_slow_1p08V_125C":
+        - dir::eFPGA_interface/eFPGA_interface__nom_slow_1p08V_125C.lib
+      "nom_fast_1p32V_m40C":
+        - dir::eFPGA_interface/eFPGA_interface__nom_fast_1p32V_m40C.lib
     instances:
       "fabric_inst.eFPGA_inst":
         location: [223.92, 73.06]
