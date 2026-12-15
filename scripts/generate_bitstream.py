@@ -35,8 +35,8 @@ BUILD_ROOT = REPO_ROOT / "SOFT_LOGIC" / "build"
 NEXTPNR_REV = "42fc4d5b"
 MAX_BITBYTES = 39316
 FABRIC_CAPACITY = 1152
-MAPPER_WORKERS = 4
-MAPPER_SELECTION_SECONDS = 300
+MAPPER_WORKERS = max(4, min(os.cpu_count() or 8, 16))
+MAPPER_SELECTION_SECONDS = 900
 
 FAB_MAPPER_REPO = "git+ssh://git@github.com/FPGA-Research/FAB-mapper.git"
 BIT_GEN_REPO = "git+ssh://git@github.com/FPGA-Research/FABulous-bit-gen-OWAS.git"
@@ -48,11 +48,11 @@ DESIGN_PRESETS = {
         "wrapper": "SOFT_LOGIC/flex/fabulous_top_wrapper.v",
         "desc": "Dual-mode (3x3 & 1x1) Flex NPU Sequencer (1098 / 1152 FLUTs — fits fabric)",
     },
-    "flex_unoptimized": {
-        "subdir": "SOFT_LOGIC/flex_unoptimized",
-        "top": "npu_flex_sequencer",
-        "wrapper": "SOFT_LOGIC/flex/fabulous_top_wrapper.v",
-        "desc": "Unoptimized Flex Sequencer (~3325 FLUTs — exceeds 9x16 fabric)",
+    "transformer": {
+        "subdir": "SOFT_LOGIC/transformer",
+        "top": "npu_xfmr_sequencer",
+        "wrapper": "SOFT_LOGIC/transformer/fabulous_top_wrapper.v",
+        "desc": "Sub-paged (32x64 / 16x64) Transformer & LLM Decode NPU Sequencer (908 / 1152 FLUTs — fits fabric)",
     },
 }
 
@@ -381,9 +381,9 @@ def build_design(design_name: str, custom_out_dir: Path = None, route_only: bool
 def main():
     epilog_text = """
 Available Designs (-d / --design):
-  flex               Dual-mode (3x3 & 1x1) Flex NPU Sequencer (1098 / 1152 FLUTs — fits fabric)
-  flex_unoptimized   Unoptimized Flex Sequencer (~3325 FLUTs — exceeds 9x16 fabric)
-  all                Compile all designs sequentially
+  flex          Dual-mode (3x3 & 1x1) Flex NPU Sequencer (1098 / 1152 FLUTs — fits fabric)
+  transformer   Sub-paged (32x64 / 16x64) Transformer & LLM Decode NPU Sequencer (908 / 1152 FLUTs — fits fabric)
+  all           Compile all designs sequentially
 
 Tool Isolation & --install-tools:
   - No tools are ever downloaded unless `--install-tools` is explicitly passed.
