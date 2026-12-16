@@ -78,7 +78,8 @@ PLACEMENT_REGIONS:
       - "input*"
       - "output*"
       - "efpga_subsystem_top*"
-    area: [5.76, 15.12, 213.52, 3923.92]
+    # Ends 10.4 um before the eFPGA west edge (x 239.28)
+    area: [5.76, 15.12, 228.88, 3923.92]
     utilization: 50
     gpl_max_density: 80
     dpl_padding: 4
