@@ -19,9 +19,7 @@ PNR_SDC_FILE: dir::constraint.sdc
 SIGNOFF_SDC_FILE: dir::constraint.sdc
 FALLBACK_SDC: dir::constraint.sdc
 IO_PIN_ORDER_CFG: dir::pin_order.cfg
-# Fixed pin positions, applied after pin_order.cfg (overrides it). West pins abut the eFPGA
-# east-edge pins with the bank placed N at top y 381.67 + 460.32k (NPU_SLICE tile y 100.38)
-FP_DEF_TEMPLATE: dir::pin_template.def
+# No FP_DEF_TEMPLATE: pin_template.def has the 1P ports and die; pins come from pin_order.cfg
 PDN_EXTEND_TO: boundary
 PDN_CFG: dir::pdn_cfg.tcl
 # Timing
@@ -72,7 +70,8 @@ ERROR_ON_DISCONNECTED_PINS: False
 FP_SIZING: absolute
 SYNTH_STRATEGY: "AREA 2"
 
-DIE_AREA: [0, 0, 275, 168.90]
+# 2P_512x8 (261.17 x 219.77) at the 1P margins: left 17.5, right 20.7, bottom 43.90, top 14.62
+DIE_AREA: [0, 0, 299.37, 278.29]
 PL_TARGET_DENSITY_PCT: 60
 GRT_ALLOW_CONGESTION: true
 
@@ -101,12 +100,12 @@ LEFT_MARGIN_MULT: 18
 
 RT_MAX_LAYER: Metal4
 ROUTING_OBSTRUCTIONS:
-  - [Metal4, 17.5, 43.90, 254.3, 154.28]
-  - [Metal2, 17.5, 44.90, 254.3, 154.28]
+  - [Metal4, 17.5, 43.90, 278.67, 263.67]
+  - [Metal2, 17.5, 44.90, 278.67, 263.67]
 
 FP_OBSTRUCTIONS:
-  - [8.64, 42.90, 17.5, 154.98]
-  - [254.3, 42.90, 265.92, 154.98]
+  - [8.64, 42.90, 17.5, 264.37]
+  - [278.67, 42.90, 290.29, 264.37]
 GRT_ADJUSTMENT: 0.15
 VDD_NETS:
 - VDD
@@ -117,25 +116,25 @@ FP_MACRO_VERTICAL_HALO: 1
 PDN_VERTICAL_HALO: 1
 PDN_HORIZONTAL_HALO: 2
 PDN_MACRO_CONNECTIONS:
-  - "act_sram_inst.gen_ihp_512x8.u_sram_512x8 VDD VSS VDD! VSS!"
-  - "act_sram_inst.gen_ihp_512x8.u_sram_512x8 VDD VSS VDDARRAY! VSS!"
+  - "act_sram_inst.gen_ihp_2p_512x8.u_sram_2p_512x8 VDD VSS VDD! VSS!"
+  - "act_sram_inst.gen_ihp_2p_512x8.u_sram_2p_512x8 VDD VSS VDDARRAY! VSS!"
   
 
 MACROS:
-  RM_IHPSG13_1P_512x8_c3_bm_bist:
+  RM_IHPSG13_2P_512x8_c2_bm_bist:
     gds:
-      - pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_512x8_c3_bm_bist.gds
+      - pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_2P_512x8_c2_bm_bist.gds
     lef:
-      - pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_512x8_c3_bm_bist.lef
+      - pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_2P_512x8_c2_bm_bist.lef
     # No nl view: the PDK model does not parse in Yosys, the blackbox comes with VERILOG_FILES
     lib:
       "*_typ_1p20V_25C":
-        - pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x8_c3_bm_bist_typ_1p20V_25C.lib
+        - pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_2P_512x8_c2_bm_bist_typ_1p20V_25C.lib
       "nom_fast_1p32V_m40C":
-        - pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x8_c3_bm_bist_fast_1p32V_m55C.lib
+        - pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_2P_512x8_c2_bm_bist_fast_1p32V_m55C.lib
       "nom_slow_1p08V_125C":
-        - pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x8_c3_bm_bist_slow_1p08V_125C.lib
+        - pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_2P_512x8_c2_bm_bist_slow_1p08V_125C.lib
     instances:
-      act_sram_inst.gen_ihp_512x8.u_sram_512x8:
+      act_sram_inst.gen_ihp_2p_512x8.u_sram_2p_512x8:
         location: [17.5, 43.90]
         orientation: N

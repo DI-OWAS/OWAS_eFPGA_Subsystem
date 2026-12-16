@@ -1,4 +1,3 @@
-
 meta:
   version: 3
   flow: Classic
@@ -6,6 +5,8 @@ meta:
     Magic.DRC: null
     "+OpenROAD.STAPostPNR": Lib.CornerLibraryNames
 
+# Geometry of the clean 2x 512x32 psum_sram_container build at 460 x 460.30 (pitch 10 x 46.03),
+# timing values as in the 256x32 config
 DESIGN_NAME: psum_requant_container
 
 USE_SLANG: True
@@ -61,16 +62,10 @@ LAYERS_RC:
 # Floorplanning
 
 FP_SIZING: absolute
+DIE_AREA: [0, 0, 460, 460.3]
 SYNTH_STRATEGY: "AREA 3"
 
-DIE_AREA: [0, 0, 440, 450]
-PL_TARGET_DENSITY_PCT: 76
-# No cells in the west strips beside both SRAMs: cells placed there route over the SRAM corner (Metal4 full of
-# its straps), which overflowed GRT at this height
-FP_OBSTRUCTIONS:
-  - [0, 18, 19.6, 140.78]
-  - [0, 308.00, 19.6, 430.78]
-FP_MACRO_HORIZONTAL_HALO: 2
+PL_TARGET_DENSITY_PCT: 65
 GRT_ALLOW_CONGESTION: true
 
 # Allow free displacement (set to number that is definitely bigger than the die
@@ -80,7 +75,7 @@ PL_MAX_DISPLACEMENT_Y: 2000
 BOTTOM_MARGIN_MULT: 3
 TOP_MARGIN_MULT: 3
 LEFT_MARGIN_MULT: 20
-RIGHT_MARGIN_MULT: 4
+RIGHT_MARGIN_MULT: 20
 # PDN Setup
 
 VDD_NETS:
@@ -94,65 +89,51 @@ PDN_HPITCH: 46.03
 PDN_HOFFSET: 4.90
 PDN_HWIDTH: 2
 PDN_HSPACING: 4
-PDN_VOFFSET: 3.0
-# Keep signal TopMetal1 off the stripes so the top-level PDN can run over the macro
-ROUTING_OBSTRUCTIONS:
-  - [TopMetal1, 0, 11.84, 440, 26.64]
-  - [TopMetal1, 0, 57.87, 440, 72.67]
-  - [TopMetal1, 0, 103.9, 440, 118.7]
-  - [TopMetal1, 0, 149.93, 440, 164.73]
-  - [TopMetal1, 0, 195.96, 440, 210.76]
-  - [TopMetal1, 0, 241.99, 440, 256.79]
-  - [TopMetal1, 0, 288.02, 440, 302.82]
-  - [TopMetal1, 0, 334.05, 440, 348.85]
-  - [TopMetal1, 0, 380.08, 440, 394.88]
-  - [TopMetal1, 0, 426.11, 440, 440.91]
-  # The top-level Metal4 PDN stripes (pitch 50, 1 um wide; in the col10 top at macro x VDD 11.02+50n,
-  # VSS 14.02+50n) may run over the macro; the macro's own Metal4 stripes leave the bottom and top margins
-  # free. Keep signal Metal4 out from under the top stripes there (no signal pins there)
-  - [Metal4, 10.5, 0, 15.5, 22.50]
-  - [Metal4, 10.5, 426.30, 15.5, 450]
-  - [Metal4, 60.5, 0, 65.5, 22.50]
-  - [Metal4, 60.5, 426.30, 65.5, 450]
-  - [Metal4, 110.5, 0, 115.5, 22.50]
-  - [Metal4, 110.5, 426.30, 115.5, 450]
-  - [Metal4, 160.5, 0, 165.5, 22.50]
-  - [Metal4, 160.5, 426.30, 165.5, 450]
-  - [Metal4, 210.5, 0, 215.5, 22.50]
-  - [Metal4, 210.5, 426.30, 215.5, 450]
-  - [Metal4, 260.5, 0, 265.5, 22.50]
-  - [Metal4, 260.5, 426.30, 265.5, 450]
-  - [Metal4, 310.5, 0, 315.5, 22.50]
-  - [Metal4, 310.5, 426.30, 315.5, 450]
-  - [Metal4, 360.5, 0, 365.5, 22.50]
-  - [Metal4, 360.5, 426.30, 365.5, 450]
-  - [Metal4, 410.5, 0, 415.5, 22.50]
-  - [Metal4, 410.5, 426.30, 415.5, 450]
 PDN_HORIZONTAL_HALO: 2
 PDN_VERTICAL_HALO: 2
 PDN_MACRO_CONNECTIONS:
-  - "bank_A_sram.gen_ihp_256x32.u_sram_256x32 VDD VSS VDD! VSS!"
-  - "bank_A_sram.gen_ihp_256x32.u_sram_256x32 VDD VSS VDDARRAY! VSS!"
-  - "bank_B_sram.gen_ihp_256x32.u_sram_256x32 VDD VSS VDD! VSS!"
-  - "bank_B_sram.gen_ihp_256x32.u_sram_256x32 VDD VSS VDDARRAY! VSS!"
-
+  - "bank_A_sram.gen_ihp_1p_512x32.u_sram_1p_512x32 VDD VSS VDD! VSS!"
+  - "bank_A_sram.gen_ihp_1p_512x32.u_sram_1p_512x32 VDD VSS VDDARRAY! VSS!"
+  - "bank_B_sram.gen_ihp_1p_512x32.u_sram_1p_512x32 VDD VSS VDD! VSS!"
+  - "bank_B_sram.gen_ihp_1p_512x32.u_sram_1p_512x32 VDD VSS VDDARRAY! VSS!"
+# Keep signal TopMetal1 off the top-level PG rows and signal Metal4 out from under the top Metal4 stripes
+ROUTING_OBSTRUCTIONS:
+  - [TopMetal1, 0, 11.84, 460, 26.64]
+  - [TopMetal1, 0, 57.87, 460, 72.67]
+  - [TopMetal1, 0, 103.90, 460, 118.70]
+  - [TopMetal1, 0, 149.93, 460, 164.73]
+  - [TopMetal1, 0, 195.96, 460, 210.76]
+  - [TopMetal1, 0, 241.99, 460, 256.79]
+  - [TopMetal1, 0, 288.02, 460, 302.82]
+  - [TopMetal1, 0, 334.05, 460, 348.85]
+  - [TopMetal1, 0, 380.08, 460, 394.88]
+  - [TopMetal1, 0, 426.11, 460, 440.91]
+  - [Metal4, 30.5, 0, 35.5, 22.5]
+  - [Metal4, 30.5, 436.60, 35.5, 460.3]
+  - [Metal4, 80.5, 0, 85.5, 22.5]
+  - [Metal4, 80.5, 436.60, 85.5, 460.3]
+  - [Metal4, 130.5, 0, 135.5, 22.5]
+  - [Metal4, 130.5, 436.60, 135.5, 460.3]
+  - [Metal4, 180.5, 0, 185.5, 22.5]
+  - [Metal4, 180.5, 436.60, 185.5, 460.3]
+  - [Metal4, 230.5, 0, 235.5, 22.5]
+  - [Metal4, 230.5, 436.60, 235.5, 460.3]
+  - [Metal4, 280.5, 0, 285.5, 22.5]
+  - [Metal4, 280.5, 436.60, 285.5, 460.3]
+  - [Metal4, 330.5, 0, 335.5, 22.5]
+  - [Metal4, 330.5, 436.60, 335.5, 460.3]
+  - [Metal4, 380.5, 0, 385.5, 22.5]
+  - [Metal4, 380.5, 436.60, 385.5, 460.3]
+  - [Metal4, 430.5, 0, 435.5, 22.5]
+  - [Metal4, 430.5, 436.60, 435.5, 460.3]
 MACROS:
-  RM_IHPSG13_1P_256x32_c2_bm_bist:
-    gds:
-      - pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x32_c2_bm_bist.gds
-    lef:
-      - pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_256x32_c2_bm_bist.lef
+  RM_IHPSG13_1P_512x32_c2_bm_bist:
+    gds: ["pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_512x32_c2_bm_bist.gds"]
+    lef: ["pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_512x32_c2_bm_bist.lef"]
     lib:
-      "*_typ_1p20V_25C":
-        - pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_typ_1p20V_25C.lib
-      "nom_fast_1p32V_m40C":
-        - pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_fast_1p32V_m55C.lib
-      "nom_slow_1p08V_125C":
-        - pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_slow_1p08V_125C.lib
+      "*_typ_1p20V_25C": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_typ_1p20V_25C.lib"]
+      "nom_fast_1p32V_m40C": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_fast_1p32V_m55C.lib"]
+      "nom_slow_1p08V_125C": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_slow_1p08V_125C.lib"]
     instances:
-      bank_A_sram.gen_ihp_256x32.u_sram_256x32:
-        location: [19.6, 310.0]
-        orientation: FN
-      bank_B_sram.gen_ihp_256x32.u_sram_256x32:
-        location: [19.6, 20]
-        orientation: FS
+      bank_A_sram.gen_ihp_1p_512x32.u_sram_1p_512x32: {location: [30, 267.96], orientation: FN}
+      bank_B_sram.gen_ihp_1p_512x32.u_sram_1p_512x32: {location: [30, 1.0], orientation: FS}
