@@ -46,6 +46,9 @@ DESIGN_REPAIR_MAX_SLEW_PCT: 40
 DESIGN_REPAIR_MAX_CAP_PCT: 40
 GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 40
 GRT_DESIGN_REPAIR_MAX_CAP_PCT: 40
+# Buffer the long input-buffer -> SRAM pin wires (up to ~420 um): buf_1 drivers missed the SRAM pin slew limit
+DESIGN_REPAIR_MAX_WIRE_LENGTH: 150
+GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH: 150
 # The PDK default RCX rules are the sg13g2 file (7 layers): TopMetal1 gets its thin Metal5 tables
 RCX_RULESETS:
   "nom_*": dir::../rcx/sg13cmos5l.TYP.rules
