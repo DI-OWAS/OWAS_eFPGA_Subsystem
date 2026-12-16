@@ -987,7 +987,24 @@ module eFPGA #(
     output          Tile_X10Y15_FAB_USER_CLK,
     input  [(FrameBitsPerRow*18)-1:0] FrameData,
     input  [(MaxFramesPerCol*11)-1:0] FrameStrobe,
-    input           UserCLK
+    input           Tile_X0Y0_UserCLK,
+    input           Tile_X0Y1_UserCLK,
+    input           Tile_X0Y2_UserCLK,
+    input           Tile_X0Y3_UserCLK,
+    input           Tile_X0Y4_UserCLK,
+    input           Tile_X0Y5_UserCLK,
+    input           Tile_X0Y6_UserCLK,
+    input           Tile_X0Y7_UserCLK,
+    input           Tile_X0Y8_UserCLK,
+    input           Tile_X0Y9_UserCLK,
+    input           Tile_X0Y10_UserCLK,
+    input           Tile_X0Y11_UserCLK,
+    input           Tile_X0Y12_UserCLK,
+    input           Tile_X0Y13_UserCLK,
+    input           Tile_X0Y14_UserCLK,
+    input           Tile_X0Y15_UserCLK,
+    input           Tile_X0Y16_UserCLK,
+    input           Tile_X0Y17_UserCLK
 );
 
     /* Stub default assignments for macro elaboration */
