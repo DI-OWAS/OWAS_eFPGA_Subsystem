@@ -15,6 +15,7 @@ USE_SLANG: True
 PNR_SDC_FILE: dir::constraint.sdc
 SIGNOFF_SDC_FILE: dir::constraint.sdc
 FALLBACK_SDC: dir::constraint.sdc
+# West pins in the x order of the SRAM pins they feed (B below the channel, A above), no crossings at the channel entry
 IO_PIN_ORDER_CFG: dir::pin_order.cfg
 # 1 um deep west-edge pins (default 0.4): the macro LEF leaves the pin-connected metal out of pins and OBS, so a
 # jog right at a short pin's inner end gave a same-net Metal3 notch (M3.b) with the top-level access wire
