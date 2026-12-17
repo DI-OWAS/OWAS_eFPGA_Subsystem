@@ -34,6 +34,7 @@ unset they behave as before.
 | `names.py` | `Odb.ShortenNames` |
 | `lib.py` | `Lib.CombinationalClockArcs`, `Lib.CornerLibraryNames` (edit the macro's own LIB views) |
 | `sta.py` | `OpenROAD.STAMidPNRAllCorners` |
+| `rcx.py` | stops `OpenROAD.RCX` when a rules file's `LayerCount` differs from the tech LEF routing layers |
 | `scripts/odbpy/` | scripts run by `openroad -python` (`lef_utils.py`: shared LEF/master helpers) |
 | `scripts/openroad/` | Tcl run or sourced by `openroad`; `regions_wrap.tcl` is the entry script of the `Regions.*` variants |
 
