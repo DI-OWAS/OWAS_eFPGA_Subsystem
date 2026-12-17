@@ -121,14 +121,14 @@ PDN_CFG: dir::pdn_cfg.tcl
 # Metal4 PDN obstruction over each act bank outline (+1 um, east +1 um): the top stdcell Metal4 stripes
 # stop outside the banks, so no top TopVia1 lands next to a bank-internal via (TV1.a/b)
 PDN_OBSTRUCTIONS:
-  - [Metal4, 2631.6, 235.02, 2931.97, 515.31]
-  - [Metal4, 2631.6, 695.34, 2931.97, 975.63]
-  - [Metal4, 2631.6, 1155.66, 2931.97, 1435.95]
-  - [Metal4, 2631.6, 1615.98, 2931.97, 1896.27]
-  - [Metal4, 2631.6, 2076.3, 2931.97, 2356.59]
-  - [Metal4, 2631.6, 2536.62, 2931.97, 2816.91]
-  - [Metal4, 2631.6, 2996.94, 2931.97, 3277.23]
-  - [Metal4, 2631.6, 3457.26, 2931.97, 3737.55]
+  - [Metal4, 2631.6, 232.92, 2931.97, 513.21]
+  - [Metal4, 2631.6, 693.24, 2931.97, 973.53]
+  - [Metal4, 2631.6, 1153.56, 2931.97, 1433.85]
+  - [Metal4, 2631.6, 1613.88, 2931.97, 1894.17]
+  - [Metal4, 2631.6, 2074.2, 2931.97, 2354.49]
+  - [Metal4, 2631.6, 2534.52, 2931.97, 2814.81]
+  - [Metal4, 2631.6, 2994.84, 2931.97, 3275.13]
+  - [Metal4, 2631.6, 3455.16, 2931.97, 3735.45]
 # Top PDN over the macros (plugin): drop the eFPGA/psum TopMetal1 OBS before the PDN, and hide the
 # psum TopMetal1 PG stripes, which lie on the top rows (pdngen would stop short of them)
 REMOVE_MACRO_OBSTRUCTIONS:
@@ -197,28 +197,28 @@ MACROS:
     # West pins abut the eFPGA east-edge pins (pitch 460.32 = eFPGA supertile pitch)
     instances:
       "npu_inst.act_buffer_stage.gen_containers[0].container_inst":
-        location: [2631.6, 236.02]
+        location: [2631.6, 233.92]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[1].container_inst":
-        location: [2631.6, 696.34]
+        location: [2631.6, 694.24]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[2].container_inst":
-        location: [2631.6, 1156.66]
+        location: [2631.6, 1154.56]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[3].container_inst":
-        location: [2631.6, 1616.98]
+        location: [2631.6, 1614.88]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[4].container_inst":
-        location: [2631.6, 2077.3]
+        location: [2631.6, 2075.2]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[5].container_inst":
-        location: [2631.6, 2537.62]
+        location: [2631.6, 2535.52]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[6].container_inst":
-        location: [2631.6, 2997.94]
+        location: [2631.6, 2995.84]
         orientation: N
       "npu_inst.act_buffer_stage.gen_containers[7].container_inst":
-        location: [2631.6, 3458.26]
+        location: [2631.6, 3456.16]
         orientation: N
 
   psum_requant_container:

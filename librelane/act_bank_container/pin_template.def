@@ -3,320 +3,295 @@ DIVIDERCHAR "/" ;
 BUSBITCHARS "[]" ;
 DESIGN act_bank_container ;
 UNITS DISTANCE MICRONS 1000 ;
-DIEAREA ( 0 0 ) ( 275000 168900 ) ;
-
-PINS 78 ;
+DIEAREA ( 0 0 ) ( 299370 278290 ) ;
+PINS 72 ;
     - act_addr[0] + NET act_addr[0] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 42840 ) N ;
+        + PLACED ( 200 21420 ) N ;
     - act_addr[1] + NET act_addr[1] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 45360 ) N ;
+        + PLACED ( 200 23940 ) N ;
     - act_addr[2] + NET act_addr[2] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 47880 ) N ;
+        + PLACED ( 200 26460 ) N ;
     - act_addr[3] + NET act_addr[3] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 50400 ) N ;
+        + PLACED ( 200 28980 ) N ;
     - act_addr[4] + NET act_addr[4] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 52920 ) N ;
+        + PLACED ( 200 31500 ) N ;
     - act_addr[5] + NET act_addr[5] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 55440 ) N ;
+        + PLACED ( 200 34020 ) N ;
     - act_addr[6] + NET act_addr[6] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 57960 ) N ;
+        + PLACED ( 200 36540 ) N ;
     - act_addr[7] + NET act_addr[7] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 60480 ) N ;
+        + PLACED ( 200 39060 ) N ;
     - act_addr[8] + NET act_addr[8] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 63000 ) N ;
+        + PLACED ( 200 41580 ) N ;
     - act_rdata_east[0] + NET act_rdata_east[0] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 2520 ) N ;
+        + PLACED ( 299170 6300 ) N ;
     - act_rdata_east[1] + NET act_rdata_east[1] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 5040 ) N ;
+        + PLACED ( 299170 31500 ) N ;
     - act_rdata_east[2] + NET act_rdata_east[2] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 7560 ) N ;
+        + PLACED ( 299170 56700 ) N ;
     - act_rdata_east[3] + NET act_rdata_east[3] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 10080 ) N ;
+        + PLACED ( 299170 81900 ) N ;
     - act_rdata_east[4] + NET act_rdata_east[4] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 12600 ) N ;
+        + PLACED ( 299170 107100 ) N ;
     - act_rdata_east[5] + NET act_rdata_east[5] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 15120 ) N ;
+        + PLACED ( 299170 132300 ) N ;
     - act_rdata_east[6] + NET act_rdata_east[6] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 17640 ) N ;
+        + PLACED ( 299170 157500 ) N ;
     - act_rdata_east[7] + NET act_rdata_east[7] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 20160 ) N ;
+        + PLACED ( 299170 182700 ) N ;
     - act_rdata_west[0] + NET act_rdata_west[0] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 2520 ) N ;
+        + PLACED ( 200 1260 ) N ;
     - act_rdata_west[1] + NET act_rdata_west[1] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 5040 ) N ;
+        + PLACED ( 200 3780 ) N ;
     - act_rdata_west[2] + NET act_rdata_west[2] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 7560 ) N ;
+        + PLACED ( 200 6300 ) N ;
     - act_rdata_west[3] + NET act_rdata_west[3] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 10080 ) N ;
+        + PLACED ( 200 8820 ) N ;
     - act_rdata_west[4] + NET act_rdata_west[4] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 12600 ) N ;
+        + PLACED ( 200 11340 ) N ;
     - act_rdata_west[5] + NET act_rdata_west[5] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 15120 ) N ;
+        + PLACED ( 200 13860 ) N ;
     - act_rdata_west[6] + NET act_rdata_west[6] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 17640 ) N ;
+        + PLACED ( 200 16380 ) N ;
     - act_rdata_west[7] + NET act_rdata_west[7] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 20160 ) N ;
+        + PLACED ( 200 18900 ) N ;
+    - act_re + NET act_re + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
+        + PLACED ( 200 89460 ) N ;
+    - act_waddr[0] + NET act_waddr[0] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
+        + PLACED ( 200 44100 ) N ;
+    - act_waddr[1] + NET act_waddr[1] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
+        + PLACED ( 200 46620 ) N ;
+    - act_waddr[2] + NET act_waddr[2] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
+        + PLACED ( 200 49140 ) N ;
+    - act_waddr[3] + NET act_waddr[3] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
+        + PLACED ( 200 51660 ) N ;
+    - act_waddr[4] + NET act_waddr[4] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
+        + PLACED ( 200 54180 ) N ;
+    - act_waddr[5] + NET act_waddr[5] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
+        + PLACED ( 200 56700 ) N ;
+    - act_waddr[6] + NET act_waddr[6] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
+        + PLACED ( 200 59220 ) N ;
+    - act_waddr[7] + NET act_waddr[7] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
+        + PLACED ( 200 61740 ) N ;
+    - act_waddr[8] + NET act_waddr[8] + DIRECTION INPUT + USE SIGNAL
+      + PORT
+        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
+        + PLACED ( 200 64260 ) N ;
     - act_wdata[0] + NET act_wdata[0] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 65520 ) N ;
+        + PLACED ( 200 66780 ) N ;
     - act_wdata[1] + NET act_wdata[1] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 68040 ) N ;
+        + PLACED ( 200 69300 ) N ;
     - act_wdata[2] + NET act_wdata[2] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 70560 ) N ;
+        + PLACED ( 200 71820 ) N ;
     - act_wdata[3] + NET act_wdata[3] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 73080 ) N ;
+        + PLACED ( 200 74340 ) N ;
     - act_wdata[4] + NET act_wdata[4] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 75600 ) N ;
+        + PLACED ( 200 76860 ) N ;
     - act_wdata[5] + NET act_wdata[5] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 78120 ) N ;
+        + PLACED ( 200 79380 ) N ;
     - act_wdata[6] + NET act_wdata[6] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 80640 ) N ;
+        + PLACED ( 200 81900 ) N ;
     - act_wdata[7] + NET act_wdata[7] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 83160 ) N ;
+        + PLACED ( 200 84420 ) N ;
     - act_we + NET act_we + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 85680 ) N ;
+        + PLACED ( 200 86940 ) N ;
     - clk_i + NET clk_i + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 120960 ) N ;
+        + PLACED ( 200 124740 ) N ;
     - clk_o + NET clk_o + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 36540 ) N ;
-    - out_act_east[0] + NET out_act_east[0] + DIRECTION INPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 22680 ) N ;
-    - out_act_east[1] + NET out_act_east[1] + DIRECTION INPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 25200 ) N ;
-    - out_act_east[2] + NET out_act_east[2] + DIRECTION INPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 27720 ) N ;
-    - out_act_east[3] + NET out_act_east[3] + DIRECTION INPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 30240 ) N ;
-    - out_act_east[4] + NET out_act_east[4] + DIRECTION INPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 32760 ) N ;
-    - out_act_east[5] + NET out_act_east[5] + DIRECTION INPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 35280 ) N ;
-    - out_act_east[6] + NET out_act_east[6] + DIRECTION INPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 37800 ) N ;
-    - out_act_east[7] + NET out_act_east[7] + DIRECTION INPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 40320 ) N ;
-    - out_act_west[0] + NET out_act_west[0] + DIRECTION OUTPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 22680 ) N ;
-    - out_act_west[1] + NET out_act_west[1] + DIRECTION OUTPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 25200 ) N ;
-    - out_act_west[2] + NET out_act_west[2] + DIRECTION OUTPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 27720 ) N ;
-    - out_act_west[3] + NET out_act_west[3] + DIRECTION OUTPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 30240 ) N ;
-    - out_act_west[4] + NET out_act_west[4] + DIRECTION OUTPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 32760 ) N ;
-    - out_act_west[5] + NET out_act_west[5] + DIRECTION OUTPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 35280 ) N ;
-    - out_act_west[6] + NET out_act_west[6] + DIRECTION OUTPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 37800 ) N ;
-    - out_act_west[7] + NET out_act_west[7] + DIRECTION OUTPUT + USE SIGNAL
-      + PORT
-        + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 40320 ) N ;
+        + PLACED ( 299170 270900 ) N ;
     - weight_in_east[0] + NET weight_in_east[0] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 3780 ) N ;
+        + PLACED ( 299170 18900 ) N ;
     - weight_in_east[1] + NET weight_in_east[1] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 6300 ) N ;
+        + PLACED ( 299170 44100 ) N ;
     - weight_in_east[2] + NET weight_in_east[2] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 8820 ) N ;
+        + PLACED ( 299170 69300 ) N ;
     - weight_in_east[3] + NET weight_in_east[3] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 11340 ) N ;
+        + PLACED ( 299170 94500 ) N ;
     - weight_in_east[4] + NET weight_in_east[4] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 13860 ) N ;
+        + PLACED ( 299170 119700 ) N ;
     - weight_in_east[5] + NET weight_in_east[5] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 16380 ) N ;
+        + PLACED ( 299170 144900 ) N ;
     - weight_in_east[6] + NET weight_in_east[6] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 18900 ) N ;
+        + PLACED ( 299170 170100 ) N ;
     - weight_in_east[7] + NET weight_in_east[7] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 21420 ) N ;
+        + PLACED ( 299170 195300 ) N ;
     - weight_in_west[0] + NET weight_in_west[0] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 88200 ) N ;
+        + PLACED ( 200 91980 ) N ;
     - weight_in_west[1] + NET weight_in_west[1] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 90720 ) N ;
+        + PLACED ( 200 94500 ) N ;
     - weight_in_west[2] + NET weight_in_west[2] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 93240 ) N ;
+        + PLACED ( 200 97020 ) N ;
     - weight_in_west[3] + NET weight_in_west[3] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 95760 ) N ;
+        + PLACED ( 200 99540 ) N ;
     - weight_in_west[4] + NET weight_in_west[4] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 98280 ) N ;
+        + PLACED ( 200 102060 ) N ;
     - weight_in_west[5] + NET weight_in_west[5] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 100800 ) N ;
+        + PLACED ( 200 104580 ) N ;
     - weight_in_west[6] + NET weight_in_west[6] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 103320 ) N ;
+        + PLACED ( 200 107100 ) N ;
     - weight_in_west[7] + NET weight_in_west[7] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 105840 ) N ;
+        + PLACED ( 200 109620 ) N ;
     - weight_shift_en_east + NET weight_shift_en_east + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 23940 ) N ;
+        + PLACED ( 299170 207900 ) N ;
     - weight_shift_en_west + NET weight_shift_en_west + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 108360 ) N ;
+        + PLACED ( 200 112140 ) N ;
     - xbar_sel_east[0] + NET xbar_sel_east[0] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 26460 ) N ;
+        + PLACED ( 299170 220500 ) N ;
     - xbar_sel_east[1] + NET xbar_sel_east[1] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 28980 ) N ;
+        + PLACED ( 299170 233100 ) N ;
     - xbar_sel_east[2] + NET xbar_sel_east[2] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 31500 ) N ;
+        + PLACED ( 299170 245700 ) N ;
     - xbar_sel_east[3] + NET xbar_sel_east[3] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 274800 34020 ) N ;
+        + PLACED ( 299170 258300 ) N ;
     - xbar_sel_west[0] + NET xbar_sel_west[0] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 110880 ) N ;
+        + PLACED ( 200 114660 ) N ;
     - xbar_sel_west[1] + NET xbar_sel_west[1] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 113400 ) N ;
+        + PLACED ( 200 117180 ) N ;
     - xbar_sel_west[2] + NET xbar_sel_west[2] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 115920 ) N ;
+        + PLACED ( 200 119700 ) N ;
     - xbar_sel_west[3] + NET xbar_sel_west[3] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal3 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 200 118440 ) N ;
+        + PLACED ( 200 122220 ) N ;
 END PINS
 END DESIGN

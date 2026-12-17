@@ -19,7 +19,9 @@ PNR_SDC_FILE: dir::constraint.sdc
 SIGNOFF_SDC_FILE: dir::constraint.sdc
 FALLBACK_SDC: dir::constraint.sdc
 IO_PIN_ORDER_CFG: dir::pin_order.cfg
-# No FP_DEF_TEMPLATE: pin_template.def has the 1P ports and die; pins come from pin_order.cfg
+# West pins on the NPU_SLICE east pins (abutment): pin_template.def from the combo NPU_SLICE IO placement
+# (gen_act_v2_pins.py), east pins as placed by pin_order.cfg
+FP_DEF_TEMPLATE: dir::pin_template.def
 PDN_EXTEND_TO: boundary
 PDN_CFG: dir::pdn_cfg.tcl
 # Timing
@@ -82,12 +84,13 @@ PL_MAX_DISPLACEMENT_Y: 2000
 # TopMetal1 rows on the top-level PG grid rows (pitch 46.03, no core ring): local VDD
 # 11.52 + 46.03k, VSS +6 = top VDD 439.39 + 46.03k for bank 0. The top grid runs over them.
 # Bank pitch 460.32 = 10 x 46.032, so bank k sits 0.02k um above the top rows (overlap only).
-# Bank y is a multiple of the 0.42 Metal3 pitch from the eFPGA pins, so the west pins stay on tracks
+# Bank y is a multiple of the 0.42 Metal3 pitch from the eFPGA pins, so the west pins stay on tracks.
+# v2: banks 2.10 um lower (top y 233.92 + 460.32k) for the NPU_SLICE pins, offset 0.35 -> 2.45 keeps the rows
 PDN_CORE_RING: False
 PDN_VOFFSET: 3.04
 PDN_VPITCH: 30
 PDN_HPITCH: 46.03
-PDN_HOFFSET: 0.35
+PDN_HOFFSET: 2.45
 PDN_HWIDTH: 2
 PDN_HSPACING: 4
 # PDN Setup
