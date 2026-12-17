@@ -1,6 +1,6 @@
 OWAS_Fabric/Fabric/models_pack.v
-OWAS_Fabric/Tile/FLUT51PSDM/common/FLUT51PSDM_architecture.v
-OWAS_Fabric/Tile/FLUT51PSDM/common/MUX8LUT_frame_config_mux.v
+OWAS_Fabric/Tile/FLUT51PSDM-LIB/common/FLUT51PSDM_architecture.v
+OWAS_Fabric/Tile/FLUT51PSDM-LIB/common/MUX8LUT_frame_config_mux.v
 OWAS_Fabric/Tile/AXIL_S_IO_W/AXIL_S_BEL.v
 OWAS_Fabric/Tile/AXI_M_IO_W/AXI_M_BEL.v
 OWAS_Fabric/Tile/EXT_PMOD/EXT_PMOD_BEL.v
@@ -109,8 +109,8 @@ OWAS_Fabric/Tile/AXI_M_IO_W/AXI_M_IO_W_ConfigMem.v
 OWAS_Fabric/Tile/AXI_M_IO_W/AXI_M_IO_W_switch_matrix.v
 OWAS_Fabric/Tile/EXT_PMOD/EXT_PMOD_ConfigMem.v
 OWAS_Fabric/Tile/EXT_PMOD/EXT_PMOD_switch_matrix.v
-OWAS_Fabric/Tile/FLUT51PSDM/tiles/b64mix_a48x16/FLUT51PSDM_ConfigMem.v
-OWAS_Fabric/Tile/FLUT51PSDM/tiles/b64mix_a48x16/FLUT51PSDM_switch_matrix.v
+OWAS_Fabric/Tile/FLUT51PSDM/FLUT51PSDM_ConfigMem.v
+OWAS_Fabric/Tile/FLUT51PSDM/FLUT51PSDM_switch_matrix.v
 OWAS_Fabric/Tile/NPU_ACCUM_N/NPU_ACCUM_N_ConfigMem.v
 OWAS_Fabric/Tile/NPU_ACCUM_N/NPU_ACCUM_N_switch_matrix.v
 OWAS_Fabric/Tile/NPU_ACCUM_S/NPU_ACCUM_S_ConfigMem.v
@@ -128,7 +128,7 @@ OWAS_Fabric/Tile/S_term_NPU_SLICE/S_term_NPU_SLICE_switch_matrix.v
 OWAS_Fabric/Tile/AXIL_S_IO_W/AXIL_S_IO_W.v
 OWAS_Fabric/Tile/AXI_M_IO_W/AXI_M_IO_W.v
 OWAS_Fabric/Tile/EXT_PMOD/EXT_PMOD.v
-OWAS_Fabric/Tile/FLUT51PSDM/tiles/b64mix_a48x16/FLUT51PSDM.v
+OWAS_Fabric/Tile/FLUT51PSDM/FLUT51PSDM.v
 OWAS_Fabric/Tile/NPU_ACCUM_N/NPU_ACCUM_N.v
 OWAS_Fabric/Tile/NPU_ACCUM_S/NPU_ACCUM_S.v
 OWAS_Fabric/Tile/NPU_CTRL_CFG/NPU_CTRL_CFG.v

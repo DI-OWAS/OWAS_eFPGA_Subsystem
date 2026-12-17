@@ -1,6 +1,6 @@
 OWAS_Fabric/Fabric/models_pack.v
-OWAS_Fabric/Tile/FLUT51PSDM/common/FLUT51PSDM_architecture.v
-OWAS_Fabric/Tile/FLUT51PSDM/common/MUX8LUT_frame_config_mux.v
+OWAS_Fabric/Tile/FLUT51PSDM-LIB/common/FLUT51PSDM_architecture.v
+OWAS_Fabric/Tile/FLUT51PSDM-LIB/common/MUX8LUT_frame_config_mux.v
 OWAS_Fabric/Tile/AXIL_S_IO_W/AXIL_S_BEL.v
 OWAS_Fabric/Tile/AXI_M_IO_W/AXI_M_BEL.v
 OWAS_Fabric/Tile/EXT_PMOD/EXT_PMOD_BEL.v
