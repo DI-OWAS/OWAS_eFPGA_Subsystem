@@ -22,9 +22,9 @@ if { [info exists ::env(MAX_CAPACITANCE_CONSTRAINT)] } {
 }
 
 set clk_input [get_ports $clock_port]
-# Serial-config inputs, oversampled by clk_i (sclk_sync in efpga_subsystem_top.sv): no input
-# delay, paths from them are false
-set async_inputs [get_ports {efpga_cfg_sclk_i efpga_cfg_sdata_i}]
+# UART config input, asynchronous to clk_i, sampled by one flop in the eFPGA config UART: no input
+# delay, paths from it are false
+set async_inputs [get_ports {efpga_cfg_rx_i}]
 
 set sync_inputs [list]
 foreach port [all_inputs] {
@@ -34,10 +34,6 @@ foreach port [all_inputs] {
 }
 
 set_input_delay $input_delay_value -clock $clocks $sync_inputs
-# NPU reset: its flops sit behind the clk_i latency through the eFPGA and act bank 3
-# (4.6-7.6 ns). The earlier min arrival makes the flow pad the reset net for removal. What
-# remains is the hold value of this pin in the lib, which the driver has to meet
-set_input_delay -min 3.5 -clock $clocks [get_ports rst_efpga_npu_n_i]
 set_output_delay $output_delay_value -clock $clocks [all_outputs]
 
 set_false_path -from $async_inputs

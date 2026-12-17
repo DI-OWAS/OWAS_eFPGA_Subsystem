@@ -89,7 +89,7 @@ PLACEMENT_REGIONS:
       - "npu_inst.*"
       - "fabric_inst.NPU_*"
     # Starts at the act bank east edge: no NPU cells in the act column (banks and gaps)
-    area: [2906.6, 15.12, 3994.08, 3923.92]
+    area: [2930.97, 15.12, 3994.08, 3923.92]
     utilization: 70
 ROUTING_OBSTRUCTIONS:
   # eFPGA (239.28, 88.18, 2392.32 x 3777.48, no halo): its Metal4 OBS leaves 1.42 um slits filled by PG
@@ -99,17 +99,8 @@ ROUTING_OBSTRUCTIONS:
   # eFPGA: its TopMetal1 OBS is removed for the top PDN (REMOVE_MACRO_OBSTRUCTIONS) and only
   # covered the FLUT field; keep signal TopMetal1 off the whole macro
   - [TopMetal1, 239.28, 88.18, 2631.6, 3865.66]
-  # psum stack (8 x 440 x 450 at pitch 460.3): its TopMetal1 OBS is removed for the top PDN too
-  - [TopMetal1, 3554.24, 47.35, 3994.24, 3719.45]
-# The 7 gaps (10.3 um) between the stacked psums: no std cells in these dead-end pockets
-FP_OBSTRUCTIONS:
-  - [3554.24, 497.35, 3994.24, 507.65]
-  - [3554.24, 957.65, 3994.24, 967.95]
-  - [3554.24, 1417.95, 3994.24, 1428.25]
-  - [3554.24, 1878.25, 3994.24, 1888.55]
-  - [3554.24, 2338.55, 3994.24, 2348.85]
-  - [3554.24, 2798.85, 3994.24, 2809.15]
-  - [3554.24, 3259.15, 3994.24, 3269.45]
+  # psum stack (8 x 460 x 460.3, abutted): its TopMetal1 OBS is removed for the top PDN too
+  - [TopMetal1, 3534.24, 47.35, 3994.24, 3729.75]
 SLANG_ARGUMENTS: ['--keep-hierarchy']
 GPL_CELL_PADDING: 4
 DPL_CELL_PADDING: 2
@@ -130,14 +121,14 @@ PDN_CFG: dir::pdn_cfg.tcl
 # Metal4 PDN obstruction over each act bank outline (+1 um, east +1 um): the top stdcell Metal4 stripes
 # stop outside the banks, so no top TopVia1 lands next to a bank-internal via (TV1.a/b)
 PDN_OBSTRUCTIONS:
-  - [Metal4, 2631.6, 235.02, 2907.6, 405.92]
-  - [Metal4, 2631.6, 695.34, 2907.6, 866.24]
-  - [Metal4, 2631.6, 1155.66, 2907.6, 1326.56]
-  - [Metal4, 2631.6, 1615.98, 2907.6, 1786.88]
-  - [Metal4, 2631.6, 2076.3, 2907.6, 2247.2]
-  - [Metal4, 2631.6, 2536.62, 2907.6, 2707.52]
-  - [Metal4, 2631.6, 2996.94, 2907.6, 3167.84]
-  - [Metal4, 2631.6, 3457.26, 2907.6, 3628.16]
+  - [Metal4, 2631.6, 235.02, 2931.97, 515.31]
+  - [Metal4, 2631.6, 695.34, 2931.97, 975.63]
+  - [Metal4, 2631.6, 1155.66, 2931.97, 1435.95]
+  - [Metal4, 2631.6, 1615.98, 2931.97, 1896.27]
+  - [Metal4, 2631.6, 2076.3, 2931.97, 2356.59]
+  - [Metal4, 2631.6, 2536.62, 2931.97, 2816.91]
+  - [Metal4, 2631.6, 2996.94, 2931.97, 3277.23]
+  - [Metal4, 2631.6, 3457.26, 2931.97, 3737.55]
 # Top PDN over the macros (plugin): drop the eFPGA/psum TopMetal1 OBS before the PDN, and hide the
 # psum TopMetal1 PG stripes, which lie on the top rows (pdngen would stop short of them)
 REMOVE_MACRO_OBSTRUCTIONS:
@@ -246,28 +237,28 @@ MACROS:
         - dir::../../MACROS/psum_requant_container/views/lib/nom_slow_1p08V_125C/psum_requant_container__nom_slow_1p08V_125C.lib
     instances:
       "npu_inst.psum_requant_stage.gen_containers[0].container_inst":
-        location: [3554.24, 47.35]
+        location: [3534.24, 47.35]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[1].container_inst":
-        location: [3554.24, 507.65]
+        location: [3534.24, 507.65]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[2].container_inst":
-        location: [3554.24, 967.95]
+        location: [3534.24, 967.95]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[3].container_inst":
-        location: [3554.24, 1428.25]
+        location: [3534.24, 1428.25]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[4].container_inst":
-        location: [3554.24, 1888.55]
+        location: [3534.24, 1888.55]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[5].container_inst":
-        location: [3554.24, 2348.85]
+        location: [3534.24, 2348.85]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[6].container_inst":
-        location: [3554.24, 2809.15]
+        location: [3534.24, 2809.15]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[7].container_inst":
-        location: [3554.24, 3269.45]
+        location: [3534.24, 3269.45]
         orientation: R0
 
 RUN_POST_GRT_DESIGN_REPAIR: True
