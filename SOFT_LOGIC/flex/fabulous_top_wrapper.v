@@ -1,6 +1,6 @@
 `default_nettype none
 
-// CrocoScale 16x9 fabric-facing wrapper for the dual-mode (3x3 & 1x1) flex NPU controller.
+// OWAS 9x16 fabric-facing wrapper for the dual-mode (3x3 & 1x1) flex NPU controller.
 module fabulous_top_wrapper;
 
     wire clk_i;
@@ -140,7 +140,7 @@ module fabulous_top_wrapper;
     );
 
     (* keep, BEL = "X0Y16.A" *)
-    AXIL_S_BEL croco_X0Y16_A (
+    AXIL_S_BEL owas_X0Y16_A (
         .FAB_AWADDR0(s_axil_awaddr[0]),
         .FAB_AWADDR1(s_axil_awaddr[1]),
         .FAB_AWADDR2(s_axil_awaddr[2]),
@@ -264,7 +264,7 @@ module fabulous_top_wrapper;
         .TIE_OFF_ARBURST(1'b1),
         .TIE_OFF_ARLOCK(1'b1),
         .TIE_OFF_ARCACHE(1'b1)
-    ) croco_X0Y10_A (
+    ) owas_X0Y10_A (
         .FAB_AWADDR0(m_axi_awaddr[0]),
         .FAB_AWADDR1(m_axi_awaddr[1]),
         .FAB_AWADDR2(m_axi_awaddr[2]),
@@ -428,7 +428,7 @@ module fabulous_top_wrapper;
     );
 
     (* keep, BEL = "X4Y0.A" *)
-    NPU_CTRL_CFG_BEL croco_X4Y0_A (
+    NPU_CTRL_CFG_BEL owas_X4Y0_A (
         .FAB_ARRAY_EN(npu_array_en),
         .FAB_PSUM_SYSTOLIC_EN(npu_psum_systolic_en),
         .FAB_PSUM_SKEW_EN(npu_psum_skew_en),
@@ -469,7 +469,7 @@ module fabulous_top_wrapper;
     );
 
     (* keep, BEL = "X9Y0.A" *)
-    NPU_ACCUM_SRAM_BEL croco_X9Y0_A (
+    NPU_ACCUM_SRAM_BEL owas_X9Y0_A (
         .FAB_ADDR0(npu_psum_A_addr[0]),
         .FAB_ADDR1(npu_psum_A_addr[1]),
         .FAB_ADDR2(npu_psum_A_addr[2]),
@@ -521,7 +521,7 @@ module fabulous_top_wrapper;
     );
 
     (* keep, BEL = "X9Y17.A" *)
-    NPU_ACCUM_SRAM_BEL croco_X9Y17_A (
+    NPU_ACCUM_SRAM_BEL owas_X9Y17_A (
         .FAB_ADDR0(npu_psum_B_addr[0]),
         .FAB_ADDR1(npu_psum_B_addr[1]),
         .FAB_ADDR2(npu_psum_B_addr[2]),
@@ -574,7 +574,7 @@ module fabulous_top_wrapper;
 
     // Slice 0 is at Y16; slice 7 is at Y2. Bus slices follow that order.
     (* keep, BEL = "X10Y16.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y16_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y16_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[0]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[1]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[2]),
@@ -625,7 +625,7 @@ module fabulous_top_wrapper;
     );
 
     (* keep, BEL = "X10Y14.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y14_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y14_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[9]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[10]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[11]),
@@ -676,7 +676,7 @@ module fabulous_top_wrapper;
     );
 
     (* keep, BEL = "X10Y12.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y12_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y12_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[18]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[19]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[20]),
@@ -727,7 +727,7 @@ module fabulous_top_wrapper;
     );
 
     (* keep, BEL = "X10Y10.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y10_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y10_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[27]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[28]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[29]),
@@ -778,7 +778,7 @@ module fabulous_top_wrapper;
     );
 
     (* keep, BEL = "X10Y8.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y8_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y8_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[36]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[37]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[38]),
@@ -829,7 +829,7 @@ module fabulous_top_wrapper;
     );
 
     (* keep, BEL = "X10Y6.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y6_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y6_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[45]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[46]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[47]),
@@ -880,7 +880,7 @@ module fabulous_top_wrapper;
     );
 
     (* keep, BEL = "X10Y4.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y4_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y4_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[54]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[55]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[56]),
@@ -931,7 +931,7 @@ module fabulous_top_wrapper;
     );
 
     (* keep, BEL = "X10Y2.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y2_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y2_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[63]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[64]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[65]),
@@ -981,25 +981,25 @@ module fabulous_top_wrapper;
         .FAB_WEIGHT_SHIFT_EN(npu_weight_shift_en[7])
     );
 
-    // Reset and IRQ use the direct bypass paths, matching the routed NPU.
+    // Software-controllable fabric soft reset via DEBUG_OUT[0] and direct bypass IRQ.
     (* keep, BEL = "X1Y17.A" *)
-    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) croco_X1Y17_A (
+    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) owas_X1Y17_A (
         .FAB_USR_IRQ(efpga_usr_irq_o[0]),
-        .FAB_SLOT_SOFT_RST_N(rst_n)
+        .FAB_DEBUG_OUT0(rst_n)
     );
 
     (* keep, BEL = "X2Y17.A" *)
-    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) croco_X2Y17_A (
+    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) owas_X2Y17_A (
         .FAB_USR_IRQ(efpga_usr_irq_o[1])
     );
 
     (* keep, BEL = "X3Y17.A" *)
-    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) croco_X3Y17_A (
+    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) owas_X3Y17_A (
         .FAB_USR_IRQ(efpga_usr_irq_o[2])
     );
 
     (* keep, BEL = "X4Y17.A" *)
-    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) croco_X4Y17_A (
+    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) owas_X4Y17_A (
         .FAB_USR_IRQ(efpga_usr_irq_o[3])
     );
 
