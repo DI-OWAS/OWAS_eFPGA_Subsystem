@@ -1,19 +1,34 @@
 `timescale 1ns / 1ps
 
 module efpga_subsystem_top #(
-    parameter int NUM_SLOTS        = 1,
-    parameter int AXI_ID_WIDTH     = 8,
-    parameter logic [31:0] HW_VERSION = 32'hFAB00001,
-    parameter int WEIGHT_SPLIT      = 8,
-    parameter int USE_LADDER_CLOCKS = target_config_pkg::TARGET_USE_LADDER_CLOCKS
+    parameter int          NUM_SLOTS               = 1,
+    parameter int          NUM_PMP_REGIONS         = 2,
+    parameter int          AXI_ID_WIDTH            = 8,
+    parameter logic [31:0] HW_VERSION              = 32'hFAB00001,
+    parameter bit          PAGE_GRANULARITY        = 1'b1,
+    parameter int          ADDR_WIDTH              = 32,
+    parameter int          WATCHDOG_LIMIT          = 512,
+    parameter int          MAX_OUTSTANDING         = 1,
+    parameter bit          ENABLE_PMP              = 1'b1,
+    parameter bit          ENABLE_WDOG_CTRL_SLAVE  = 1'b1,
+    parameter bit          ENABLE_WDOG_DMA_MASTER  = 1'b1,
+    parameter bit          ENABLE_WDOG_CTRL_MASTER = 1'b0,
+    parameter bit          ENABLE_WDOG_DMA_SLAVE   = 1'b0,
+    parameter bit          ENABLE_WDOG_WSTRB       = 1'b0,
+    parameter bit          ENABLE_WDOG_STABILITY   = 1'b0,
+    parameter bit          ENABLE_WDOG_OVERFLOW    = 1'b0,
+    parameter bit          ENABLE_BRIDGE_CTRL      = 1'b0,
+    parameter bit          ENABLE_BRIDGE_DMA       = 1'b0,
+    parameter bit          ENABLE_INT4_MAC         = 1'b1,
+    parameter bit          ACT_DUAL_PORT           = 1'b1,
+    parameter bit          ENABLE_CFG_LED          = 1'b1,
+    parameter int          USE_LADDER_CLOCKS       = target_config_pkg::TARGET_USE_LADDER_CLOCKS
 ) (
     // Global Clock & eFPGA Subsystem Reset Domain Inputs (from Top-Level Reset Controller)
     input  logic                                clk_i,
     input  logic                                rst_efpga_connector_n_i, // Active-Low Reset for eFPGA AXI Connector (Manager, Decouplers, Watchdogs, Bridges)
-    input  logic                                rst_efpga_connector_i,   // Active-High Reset for eFPGA AXI Register Slices (Forencich IP)
     input  logic                                rst_efpga_fabric_n_i,    // Active-Low Configuration FSM Reset for eFPGA Fabric
     input  logic [NUM_SLOTS-1:0][3:0]           rst_efpga_slot_n_i,      // Active-Low Soft Resets for eFPGA User Softlogic Slots (4 per slot)
-    input  logic [NUM_SLOTS-1:0]                rst_efpga_npu_n_i,       // Active-Low Reset for Hardened NPU Complex
 
     // =========================================================================
     // AXI4-Lite Slave: Global Manager Interface
@@ -108,10 +123,10 @@ module efpga_subsystem_top #(
     output logic [7:0]                          pmod_io_oe_o,
 
     // =========================================================================
-    // External BitBang Configuration Interface
+    // External UART Configuration & Activity LED Interface
     // =========================================================================
-    input  logic                                efpga_cfg_sclk_i = 1'b0,
-    input  logic                                efpga_cfg_sdata_i = 1'b0,
+    input  logic                                efpga_cfg_rx_i,
+    output logic                                efpga_cfg_led_o,
 
     // =========================================================================
     // Interrupt Lines to CPU and SoC Subsystems
@@ -142,7 +157,16 @@ module efpga_subsystem_top #(
 
     logic [31:0]                        efpga_config_data;
     logic                               efpga_config_we;
-    logic                               efpga_com_active;
+    logic                               efpga_config_ready;
+    logic                               efpga_axi_cfg_clr;
+    logic                               efpga_uart_cfg_clr;
+    logic                               efpga_cfg_led_raw;
+    logic                               efpga_axi_cfg_in_progress;
+    logic                               efpga_uart_cfg_in_progress;
+    logic                               efpga_axi_configured;
+    logic                               efpga_uart_configured;
+    logic                               efpga_last_cfg_src;
+    logic [1:0]                         efpga_cfg_fsm_state;
     logic [NUM_SLOTS-1:0][31:0]         slot_debug_in;
     logic [NUM_SLOTS-1:0][31:0]         slot_debug_out;
     logic [NUM_SLOTS-1:0][3:0]          slot_usr_irq_raw;
@@ -156,43 +180,33 @@ module efpga_subsystem_top #(
     assign efpga_usr_irq_o = slot_usr_irq_gated[0];
     assign pmod_io_o       = slot_pmod_en[0] ? raw_pmod_io_o  : 8'h00;
     assign pmod_io_oe_o    = slot_pmod_en[0] ? raw_pmod_io_oe : 8'h00;
-
-    // =========================================================================
-    // External BitBang Configuration Clock Snooper (4-bit Glitch Filter)
-    // =========================================================================
-    logic [2:0] sclk_sync;
-    always_ff @(posedge clk_i or negedge rst_efpga_connector_n_i) begin
-        if (!rst_efpga_connector_n_i) begin
-            sclk_sync <= 3'b000;
-        end else begin
-            sclk_sync <= {sclk_sync[1:0], efpga_cfg_sclk_i};
-        end
-    end
-    wire sclk_edge = sclk_sync[2] ^ sclk_sync[1];
-
-    // 4-bit saturating edge filter: confirms 16 transitions on s_clk to reject glitches
-    logic [3:0] bb_edge_cnt;
-    always_ff @(posedge clk_i or negedge rst_efpga_connector_n_i) begin
-        if (!rst_efpga_connector_n_i) begin
-            bb_edge_cnt <= 4'd0;
-        end else if (sclk_edge && (bb_edge_cnt != 4'd15)) begin
-            bb_edge_cnt <= bb_edge_cnt + 4'd1;
-        end
-    end
-
-    wire bitbang_active = (bb_edge_cnt == 4'd15);
+    assign efpga_cfg_led_o = ENABLE_CFG_LED  ? efpga_cfg_led_raw : 1'b0;
 
     // =========================================================================
     // eFPGA Connector (Isolation, Decouplers, Watchdogs, Dynamic PMP)
     // =========================================================================
     efpga_connector #(
-        .NUM_SLOTS(NUM_SLOTS),
-        .AXI_ID_WIDTH(AXI_ID_WIDTH),
-        .HW_VERSION(HW_VERSION)
+        .NUM_SLOTS               (NUM_SLOTS),
+        .NUM_PMP_REGIONS         (NUM_PMP_REGIONS),
+        .AXI_ID_WIDTH            (AXI_ID_WIDTH),
+        .HW_VERSION              (HW_VERSION),
+        .PAGE_GRANULARITY        (PAGE_GRANULARITY),
+        .ADDR_WIDTH              (ADDR_WIDTH),
+        .WATCHDOG_LIMIT          (WATCHDOG_LIMIT),
+        .MAX_OUTSTANDING         (MAX_OUTSTANDING),
+        .ENABLE_PMP              (ENABLE_PMP),
+        .ENABLE_WDOG_CTRL_SLAVE  (ENABLE_WDOG_CTRL_SLAVE),
+        .ENABLE_WDOG_DMA_MASTER  (ENABLE_WDOG_DMA_MASTER),
+        .ENABLE_WDOG_CTRL_MASTER (ENABLE_WDOG_CTRL_MASTER),
+        .ENABLE_WDOG_DMA_SLAVE   (ENABLE_WDOG_DMA_SLAVE),
+        .ENABLE_WDOG_WSTRB       (ENABLE_WDOG_WSTRB),
+        .ENABLE_WDOG_STABILITY   (ENABLE_WDOG_STABILITY),
+        .ENABLE_WDOG_OVERFLOW    (ENABLE_WDOG_OVERFLOW),
+        .ENABLE_BRIDGE_CTRL      (ENABLE_BRIDGE_CTRL),
+        .ENABLE_BRIDGE_DMA       (ENABLE_BRIDGE_DMA)
     ) efpga_connector_inst (
         .clk_i               (clk_i),
         .rstn_i              (rst_efpga_connector_n_i),
-        .rst_i               (rst_efpga_connector_i),
 
         // Global Manager Interface
         .mgr_s_awaddr        (s_axil_mgr_awaddr),
@@ -332,10 +346,17 @@ module efpga_subsystem_top #(
         .dma_m_rready        (m_axi_dma_rready),
 
         // eFPGA Global Management Signals
-        .efpga_config_data_o (efpga_config_data),
-        .efpga_config_we_o   (efpga_config_we),
-        .efpga_com_active_i  (efpga_com_active),
-        .efpga_bitbang_active_i (bitbang_active),
+        .efpga_config_data_o         (efpga_config_data),
+        .efpga_config_we_o           (efpga_config_we),
+        .efpga_config_ready_i        (efpga_config_ready),
+        .efpga_axi_cfg_clr_o         (efpga_axi_cfg_clr),
+        .efpga_uart_cfg_clr_o        (efpga_uart_cfg_clr),
+        .efpga_axi_cfg_in_progress_i (efpga_axi_cfg_in_progress),
+        .efpga_uart_cfg_in_progress_i(efpga_uart_cfg_in_progress),
+        .efpga_axi_configured_i      (efpga_axi_configured),
+        .efpga_uart_configured_i     (efpga_uart_configured),
+        .efpga_last_cfg_src_i        (efpga_last_cfg_src),
+        .efpga_cfg_fsm_state_i       (efpga_cfg_fsm_state),
         .slot_debug_in_i     (slot_debug_in),
         .slot_debug_out_o    (slot_debug_out),
         .slot_usr_irq_i      (slot_usr_irq_raw),
@@ -359,9 +380,18 @@ module efpga_subsystem_top #(
     wire        [63:0] npu_rdata;
     wire        [5:0]  npu_read_bank_sel;
     wire        [63:0] npu_wdata;
+    localparam int ACT_WORDS_EFF  = ACT_DUAL_PORT ? 512 : 1024;
+    localparam int ACT_ADDR_W_EFF = $clog2(ACT_WORDS_EFF);
+
     wire        [15:0] npu_we;
     wire signed [63:0] npu_weight_in;
-    wire signed [63:0] npu_out_act;
+    logic       [7:0][ACT_ADDR_W_EFF-1:0] npu_act_addr_ext;
+
+    always_comb begin
+        for (int r = 0; r < 8; r++) begin
+            npu_act_addr_ext[r] = ACT_ADDR_W_EFF'(npu_act_addr[r*9 +: 9]);
+        end
+    end
 
     wire               npu_array_en;
     wire               npu_psum_systolic_en;
@@ -387,14 +417,20 @@ module efpga_subsystem_top #(
         .CLK                 (clk_i),
         .resetn              (rst_efpga_fabric_n_i),
 
-        // Bitstream Configuration
+        // Bitstream Configuration & Status
         .SelfWriteData       (efpga_config_data),
         .SelfWriteStrobe     (efpga_config_we),
-        .ComActive           (efpga_com_active),
-        .Rx                  (1'b1),
-        .ReceiveLED          (),
-        .s_clk               (efpga_cfg_sclk_i),
-        .s_data              (efpga_cfg_sdata_i),
+        .SelfWriteReady      (efpga_config_ready),
+        .Rx                  (efpga_cfg_rx_i),
+        .AxiCfgClr           (efpga_axi_cfg_clr),
+        .UartCfgClr          (efpga_uart_cfg_clr),
+        .CfgInProgressLED    (efpga_cfg_led_raw),
+        .AxiCfgInProgress    (efpga_axi_cfg_in_progress),
+        .UartCfgInProgress   (efpga_uart_cfg_in_progress),
+        .AxiConfigured       (efpga_axi_configured),
+        .UartConfigured      (efpga_uart_configured),
+        .LastCfgSrc          (efpga_last_cfg_src),
+        .CfgFsmState         (efpga_cfg_fsm_state),
 
         // Slot 0 Control (AXI-Lite Slave from Connector)
         .AXIL_S_SOC_AWADDR   (axil_ctrl_m_awaddr[9:0]),
@@ -483,7 +519,7 @@ module efpga_subsystem_top #(
         .NPU_ACT_WE          (npu_act_we),
         .NPU_ACT_WDATA       (npu_act_wdata),
         .NPU_ACT_RDATA       (npu_act_rdata),
-        .NPU_OUT_ACT         (npu_out_act)
+        .NPU_OUT_ACT         (64'd0)
     );
 
     // -------------------------------------------------------------------------
@@ -494,23 +530,30 @@ module efpga_subsystem_top #(
         .ARRAY_WIDTH         (8),
         .TILE_SIZE           (16),
         .ACT_HALO_PAD        (2),
+        .PSUM_WORDS          (512),
+        .ACT_DUAL_PORT       (ACT_DUAL_PORT),
+        .ACT_WORDS           (ACT_WORDS_EFF),
         .ACTIVATION_WIDTH    (8),
         .WEIGHT_WIDTH        (8),
         .PSUM_WIDTH          (32),
         .SCALE_WIDTH         (16),
-        .WEIGHT_SPLIT        (WEIGHT_SPLIT),
+        .ENABLE_INT4_MAC     (ENABLE_INT4_MAC),
         .USE_LADDER_CLOCKS   (USE_LADDER_CLOCKS)
     ) npu_inst (
         .clk_i               (clk_i),
         .act_clk_i           (npu_act_clk),
-        .rst_n               (rst_efpga_npu_n_i[0]),
 
         .crossbar_sel        (npu_xbar_sel),
 
         .array_en            (npu_array_en),
         .psum_systolic_en    (npu_psum_systolic_en),
         .psum_lut_en         (npu_psum_lut_en),
-        .weight_shift_en     (npu_weight_shift_en[WEIGHT_SPLIT-1:0]),
+        .act_unsigned        (1'b0),
+        .weight_unsigned     (1'b0),
+        .act_int4_en         (1'b0),
+        .psum_in_shift       (2'b00),
+        .psum_rdata_mode     (2'b00),
+        .weight_shift_en     (npu_weight_shift_en),
         .swap_weights        (npu_swap_weights),
         .psum_skew_en        (npu_psum_skew_en),
         .compute_bank_swap   (npu_compute_bank_swap),
@@ -521,24 +564,26 @@ module efpga_subsystem_top #(
 
         // North (Tile_X5Y0_NPU_ACCUM_N) occupies the upper slice of eFPGA_top;
         // South (Tile_X5Y17_NPU_ACCUM_S) occupies the lower slice.
-        .psum_A_addr         (npu_addr[15:8]),
+        .psum_A_addr         ({1'b0, npu_addr[15:8]}),
         .psum_A_we           (npu_we[15:8]),
+        .psum_A_re           (1'b1),
         .psum_A_wdata        (npu_wdata[63:32]),
         .psum_A_read_bank_sel(npu_read_bank_sel[5:3]),
         .psum_A_rdata        (npu_rdata[63:32]),
 
-        .psum_B_addr         (npu_addr[7:0]),
+        .psum_B_addr         ({1'b0, npu_addr[7:0]}),
         .psum_B_we           (npu_we[7:0]),
+        .psum_B_re           (1'b1),
         .psum_B_wdata        (npu_wdata[31:0]),
         .psum_B_read_bank_sel(npu_read_bank_sel[2:0]),
         .psum_B_rdata        (npu_rdata[31:0]),
 
         .ext_act_sram_we     (npu_act_we),
-        .ext_act_sram_addr   (npu_act_addr),
+        .ext_act_sram_re     (8'hFF),
+        .ext_act_sram_addr   (npu_act_addr_ext),
+        .ext_act_sram_waddr  (npu_act_addr_ext),
         .ext_act_sram_wdata  (npu_act_wdata),
-        .act_sram_rdata      (npu_act_rdata),
-
-        .out_act             (npu_out_act)
+        .act_sram_rdata      (npu_act_rdata)
     );
 
     // Multi-slot termination for slots > 0

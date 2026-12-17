@@ -44,7 +44,6 @@ module tb_npu_flex_crossbar_stress;
     parameter int WEIGHT_WIDTH     = 8;
     parameter int PSUM_WIDTH       = 32;
     parameter int SCALE_WIDTH      = 16;
-    parameter int WEIGHT_SPLIT     = 8;
     parameter int TOTAL_PASSES     = 6;
     parameter int CIN              = 5;
     parameter int COUT             = 8;
@@ -565,15 +564,12 @@ module tb_npu_flex_crossbar_stress;
 
     efpga_subsystem_top #(
         .NUM_SLOTS   (1),
-        .AXI_ID_WIDTH(AXI_ID_WIDTH),
-        .WEIGHT_SPLIT(WEIGHT_SPLIT)
+        .AXI_ID_WIDTH(AXI_ID_WIDTH)
     ) u_efpga_subsystem (
         .clk_i                   (clk),
         .rst_efpga_connector_n_i (rst_n),
-        .rst_efpga_connector_i   (rst),
         .rst_efpga_fabric_n_i    (rst_n),
         .rst_efpga_slot_n_i      ({4{rst_n}}),
-        .rst_efpga_npu_n_i       (rst_n),
 
         // Global Manager Interface (from u_mgr_bridge M1 @ 0x1000_0000)
         .s_axil_mgr_awaddr       (axil_mgr_awaddr),
@@ -654,12 +650,12 @@ module tb_npu_flex_crossbar_stress;
         .m_axi_dma_rvalid        (s_axi_rvalid [1]),
         .m_axi_dma_rready        (s_axi_rready [1]),
 
-        // External PMOD & BitBang Tie-Offs
+        // External PMOD & UART Config Tie-Offs
         .pmod_io_i               (8'h00),
         .pmod_io_o               (),
         .pmod_io_oe_o            (),
-        .efpga_cfg_sclk_i        (1'b0),
-        .efpga_cfg_sdata_i       (1'b0),
+        .efpga_cfg_rx_i          (1'b1),
+        .efpga_cfg_led_o         (),
 
         // Interrupt Outputs
         .efpga_usr_irq_o         (soc_usr_irq),

@@ -2,11 +2,28 @@
 
 (* blackbox *)
 module efpga_subsystem_top #(
-    parameter int NUM_SLOTS        = 1,
-    parameter int AXI_ID_WIDTH     = 8,
-    parameter [31:0] HW_VERSION    = 32'hFAB00001,
-    parameter int WEIGHT_SPLIT     = 8,
-    parameter int USE_LADDER_CLOCKS = 1
+    parameter int          NUM_SLOTS               = 1,
+    parameter int          NUM_PMP_REGIONS         = 2,
+    parameter int          AXI_ID_WIDTH            = 8,
+    parameter [31:0]       HW_VERSION              = 32'hFAB00001,
+    parameter bit          PAGE_GRANULARITY        = 1'b1,
+    parameter int          ADDR_WIDTH              = 32,
+    parameter int          WATCHDOG_LIMIT          = 512,
+    parameter int          MAX_OUTSTANDING         = 1,
+    parameter bit          ENABLE_PMP              = 1'b1,
+    parameter bit          ENABLE_WDOG_CTRL_SLAVE  = 1'b1,
+    parameter bit          ENABLE_WDOG_DMA_MASTER  = 1'b1,
+    parameter bit          ENABLE_WDOG_CTRL_MASTER = 1'b0,
+    parameter bit          ENABLE_WDOG_DMA_SLAVE   = 1'b0,
+    parameter bit          ENABLE_WDOG_WSTRB       = 1'b0,
+    parameter bit          ENABLE_WDOG_STABILITY   = 1'b0,
+    parameter bit          ENABLE_WDOG_OVERFLOW    = 1'b0,
+    parameter bit          ENABLE_BRIDGE_CTRL      = 1'b0,
+    parameter bit          ENABLE_BRIDGE_DMA       = 1'b0,
+    parameter bit          ENABLE_INT4_MAC         = 1'b1,
+    parameter bit          ACT_DUAL_PORT           = 1'b1,
+    parameter bit          ENABLE_CFG_LED          = 1'b1,
+    parameter int          USE_LADDER_CLOCKS       = 1
 ) (
 `ifdef USE_POWER_PINS
     inout  wire                                 VDD,
@@ -14,10 +31,8 @@ module efpga_subsystem_top #(
 `endif
     input  wire                                 clk_i,
     input  wire                                 rst_efpga_connector_n_i,
-    input  wire                                 rst_efpga_connector_i,
     input  wire                                 rst_efpga_fabric_n_i,
     input  wire [NUM_SLOTS*4-1:0]               rst_efpga_slot_n_i,
-    input  wire [NUM_SLOTS-1:0]                 rst_efpga_npu_n_i,
 
     // AXI4-Lite Slave: Global Manager Interface
     input  wire [31:0]                          s_axil_mgr_awaddr,
@@ -103,9 +118,9 @@ module efpga_subsystem_top #(
     output wire [7:0]                           pmod_io_o,
     output wire [7:0]                           pmod_io_oe_o,
 
-    // External BitBang Configuration Interface
-    input  wire                                 efpga_cfg_sclk_i,
-    input  wire                                 efpga_cfg_sdata_i,
+    // External UART Configuration & Activity LED Interface
+    input  wire                                 efpga_cfg_rx_i,
+    output wire                                 efpga_cfg_led_o,
 
     // Interrupt Lines to CPU and SoC Subsystems
     output wire [3:0]                           efpga_usr_irq_o,
@@ -113,4 +128,3 @@ module efpga_subsystem_top #(
 );
 
 endmodule
-

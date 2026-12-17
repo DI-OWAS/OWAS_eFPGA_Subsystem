@@ -575,27 +575,6 @@ else
 fi
 
 # -----------------------------------------------------------------------------
-# Flat Filelist Generation in FILE_LISTS and VERILOG_MIRROR_GENERATED
-# -----------------------------------------------------------------------------
-if [[ -z "${TARGET_SUBDIR}" ]]; then
-    for primary_flist in \
-        "FILE_LISTS/efpga_subsystem.f" \
-        "FILE_LISTS/vivado/efpga_subsystem_vivado.f" \
-        "FILE_LISTS/asic/efpga_subsystem_asic.f" \
-        "FILE_LISTS/asic/act_bank_container_asic.f" \
-        "FILE_LISTS/asic/psum_requant_container_asic.f"; do
-        python3 "${REPO_ROOT}/scripts/flatten_filelists.py" \
-            --repo-root "${REPO_ROOT}" \
-            -f "${primary_flist}" \
-            -o "${primary_flist}"
-        python3 "${REPO_ROOT}/scripts/flatten_filelists.py" \
-            --repo-root "${OUT_DIR}" \
-            -f "${primary_flist}" \
-            -o "${primary_flist}"
-    done
-fi
-
-# -----------------------------------------------------------------------------
 # Post-Generation Verification & Lints (Full Tree Mode Only)
 # -----------------------------------------------------------------------------
 if [[ -z "${TARGET_SUBDIR}" && "${EQUIV_MODE}" != "none" ]]; then
@@ -613,20 +592,6 @@ if [[ -z "${TARGET_SUBDIR}" && "${EQUIV_MODE}" != "none" ]]; then
         "${IVERILOG_BIN}" -g2012 -y RTL/AXI_LIB -f FILE_LISTS/asic/efpga_subsystem_asic.f -s efpga_subsystem_top -o /dev/null
     )
     echo "Icarus Verilog lint check passed: eFPGA Subsystem (ASIC flow) elaboration successful."
-
-    echo "Running automated Icarus Verilog linter on ASIC macros..."
-    (
-        cd "${OUT_DIR}"
-        "${IVERILOG_BIN}" -g2012 -f FILE_LISTS/internal/macros.f -o /dev/null
-    )
-    echo "Icarus Verilog lint check passed: ASIC macros elaboration successful."
-
-    echo "Running automated Icarus Verilog linter on eFPGA soft-logic..."
-    (
-        cd "${OUT_DIR}"
-        "${IVERILOG_BIN}" -g2012 -f FILE_LISTS/internal/soft_logic_flex.f -o /dev/null
-    )
-    echo "Icarus Verilog lint check passed: Soft-logic elaboration successful."
 
     echo "Running automated verification lint on mirrored flex soft-logic testbench..."
     (

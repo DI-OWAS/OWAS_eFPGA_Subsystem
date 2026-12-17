@@ -55,7 +55,6 @@ module tb_npu_flex_yolo_tiny;
     localparam int AXI_ID_WIDTH = 8;
     localparam int M_ID_WIDTH   = AXI_ID_WIDTH;
     parameter  int RAM_ADDR_W   = 25; // 32 MB System AXI RAM (0x0000_0000 .. 0x01FF_FFFF)
-    localparam int WEIGHT_SPLIT = 8;  // 8-bit row-wise weight_shift_en matching efpga_subsystem_top
 
     localparam logic [31:0] RAM_BASE_ADDR  = 32'h0000_0000;
     localparam logic [31:0] MGR_BASE_ADDR  = 32'h1000_0000;
@@ -569,15 +568,12 @@ module tb_npu_flex_yolo_tiny;
 
     efpga_subsystem_top #(
         .NUM_SLOTS   (1),
-        .AXI_ID_WIDTH(AXI_ID_WIDTH),
-        .WEIGHT_SPLIT(WEIGHT_SPLIT)
+        .AXI_ID_WIDTH(AXI_ID_WIDTH)
     ) u_efpga_subsystem (
         .clk_i                   (clk),
         .rst_efpga_connector_n_i (rst_n),
-        .rst_efpga_connector_i   (rst),
         .rst_efpga_fabric_n_i    (rst_n),
         .rst_efpga_slot_n_i      ({4{rst_n}}),
-        .rst_efpga_npu_n_i       (rst_n),
         .s_axil_mgr_awaddr       (axil_mgr_awaddr),
         .s_axil_mgr_awprot       (axil_mgr_awprot),
         .s_axil_mgr_awvalid      (axil_mgr_awvalid),
@@ -657,8 +653,8 @@ module tb_npu_flex_yolo_tiny;
         .pmod_io_i               (8'h00),
         .pmod_io_o               (),
         .pmod_io_oe_o            (),
-        .efpga_cfg_sclk_i        (1'b0),
-        .efpga_cfg_sdata_i       (1'b0),
+        .efpga_cfg_rx_i          (1'b1),
+        .efpga_cfg_led_o         (),
         .efpga_usr_irq_o         (soc_usr_irq),
         .efpga_fault_irq_o       (soc_fault_irq)
     );
