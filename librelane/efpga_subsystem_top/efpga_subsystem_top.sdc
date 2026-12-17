@@ -22,7 +22,7 @@ if { [info exists ::env(MAX_CAPACITANCE_CONSTRAINT)] } {
 }
 
 set clk_input [get_ports $clock_port]
-# UART config input, asynchronous to clk_i, sampled by one flop in the eFPGA config UART: no input
+# UART config input, asynchronous to clk_i, synchronized by two flops in the eFPGA config UART: no input
 # delay, paths from it are false
 set async_inputs [get_ports {efpga_cfg_rx_i}]
 
