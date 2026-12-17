@@ -1,7 +1,3 @@
-# Auto-generated flat file list
-# Source: FILE_LISTS/asic/efpga_subsystem_asic.f
-# Total files: 34
-
 MACROS/FABulous/eFPGA.v
 OWAS_Fabric/Fabric/models_pack.v
 OWAS_Fabric/Fabric/ConfigFSM.v

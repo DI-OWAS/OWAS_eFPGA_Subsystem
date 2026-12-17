@@ -8,7 +8,7 @@ The OWAS eFPGA Subsystem uses a **100% Filelist-Driven Target Architecture** wit
 
 * **Zero RTL Clutter**: Production modules in `RTL/` contain pure, behavioral/synthesizable SystemVerilog with no target-specific `` `ifdef `` blocks.
 * **Three Target Flows via Filelists**:
-  - **Simulation (Default)**: `FILE_LISTS/npu.f` and `FILE_LISTS/efpga_subsystem.f` use pure behavioral primitives in `RTL/`.
+  - **Simulation (Default)**: `FILE_LISTS/efpga_subsystem.f` uses pure behavioral primitives in `RTL/`.
   - **ASIC (`MACROS/`)**: `FILE_LISTS/asic/*.f` swap leaf primitives and/or hardened sub-macros with their 1-to-1 counterparts in `MACROS/`.
   - **Vivado Emulation (`VIVADO/`)**: `FILE_LISTS/vivado/*.f` swap clock/reset/memory leaf primitives with Xilinx primitives in `VIVADO/`.
 
