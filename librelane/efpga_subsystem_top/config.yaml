@@ -82,8 +82,10 @@ PLACEMENT_REGIONS:
     dpl_padding: 4
     absorb_margin: 25
   lane0:
-    # Lanes: 168 um band west of the psum stack (x 3534.24), split near the container edges;
-    # at 124.8 um they exceeded the 50 % target density and GPL diverged
+    # Lanes: 168 um band west of the psum stack, split near the container edges;
+    # at 124.8 um they exceeded the 50 % target density and GPL diverged.
+    # They end 16.48 um west of the stack (x 3550.72, east edge on the die edge, top Metal4 stripes
+    # 0.56 um clear of its own): the free row strip up to the macro halo takes unregioned cells (CTS buffers)
     instances:
       - "npu_inst.npu_compute_core.gen_requant_lanes\\[[]0\\[]].*"
     area: [3366.24, 15.12, 3534.24, 506.52]
@@ -139,8 +141,8 @@ ROUTING_OBSTRUCTIONS:
   # eFPGA: its TopMetal1 OBS is removed for the top PDN (REMOVE_MACRO_OBSTRUCTIONS) and only
   # covered the FLUT field; keep signal TopMetal1 off the whole macro
   - [TopMetal1, 239.28, 88.18, 2674.8, 3865.66]
-  # psum stack (8 x 460 x 460.3, abutted): its TopMetal1 OBS is removed for the top PDN too
-  - [TopMetal1, 3534.24, 47.35, 3994.24, 3729.75]
+  # psum stack (8 x 449.28 x 460.3, abutted): its TopMetal1 OBS is removed for the top PDN too
+  - [TopMetal1, 3550.72, 47.35, 4000, 3729.75]
 SLANG_ARGUMENTS: ['--keep-hierarchy']
 GPL_CELL_PADDING: 4
 DPL_CELL_PADDING: 2
@@ -277,28 +279,28 @@ MACROS:
         - dir::../../MACROS/psum_requant_container/views/lib/nom_slow_1p08V_125C/psum_requant_container__nom_slow_1p08V_125C.lib
     instances:
       "npu_inst.psum_requant_stage.gen_containers[0].container_inst":
-        location: [3534.24, 47.35]
+        location: [3550.72, 47.35]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[1].container_inst":
-        location: [3534.24, 507.65]
+        location: [3550.72, 507.65]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[2].container_inst":
-        location: [3534.24, 967.95]
+        location: [3550.72, 967.95]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[3].container_inst":
-        location: [3534.24, 1428.25]
+        location: [3550.72, 1428.25]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[4].container_inst":
-        location: [3534.24, 1888.55]
+        location: [3550.72, 1888.55]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[5].container_inst":
-        location: [3534.24, 2348.85]
+        location: [3550.72, 2348.85]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[6].container_inst":
-        location: [3534.24, 2809.15]
+        location: [3550.72, 2809.15]
         orientation: R0
       "npu_inst.psum_requant_stage.gen_containers[7].container_inst":
-        location: [3534.24, 3269.45]
+        location: [3550.72, 3269.45]
         orientation: R0
 
 RUN_POST_GRT_DESIGN_REPAIR: True
