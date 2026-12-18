@@ -5,7 +5,8 @@ meta:
     Magic.DRC: null
     "+OpenROAD.STAPostPNR": Lib.CornerLibraryNames
 
-# Geometry of the clean 2x 512x32 psum_sram_container build at 460 x 460.30 (pitch 10 x 46.03),
+# Geometry of the clean 2x 512x32 psum_sram_container build at 460 x 460.30 (pitch 10 x 46.03), east edge cut to
+# 449.28 (1 site right margin) with Metal1 as second horizontal signal layer outside the rows,
 # timing values as in the 256x32 config
 DESIGN_NAME: psum_requant_container
 
@@ -66,7 +67,7 @@ LAYERS_RC:
 # Floorplanning
 
 FP_SIZING: absolute
-DIE_AREA: [0, 0, 460, 460.3]
+DIE_AREA: [0, 0, 449.28, 460.3]
 SYNTH_STRATEGY: "AREA 3"
 
 PL_TARGET_DENSITY_PCT: 65
@@ -79,7 +80,7 @@ PL_MAX_DISPLACEMENT_Y: 2000
 BOTTOM_MARGIN_MULT: 3
 TOP_MARGIN_MULT: 3
 LEFT_MARGIN_MULT: 20
-RIGHT_MARGIN_MULT: 20
+RIGHT_MARGIN_MULT: 1
 # PDN Setup
 
 VDD_NETS:
@@ -102,16 +103,16 @@ PDN_MACRO_CONNECTIONS:
   - "bank_B_sram.gen_ihp_1p_512x32.u_sram_1p_512x32 VDD VSS VDDARRAY! VSS!"
 # Keep signal TopMetal1 off the top-level PG rows and signal Metal4 out from under the top Metal4 stripes
 ROUTING_OBSTRUCTIONS:
-  - [TopMetal1, 0, 11.84, 460, 26.64]
-  - [TopMetal1, 0, 57.87, 460, 72.67]
-  - [TopMetal1, 0, 103.90, 460, 118.70]
-  - [TopMetal1, 0, 149.93, 460, 164.73]
-  - [TopMetal1, 0, 195.96, 460, 210.76]
-  - [TopMetal1, 0, 241.99, 460, 256.79]
-  - [TopMetal1, 0, 288.02, 460, 302.82]
-  - [TopMetal1, 0, 334.05, 460, 348.85]
-  - [TopMetal1, 0, 380.08, 460, 394.88]
-  - [TopMetal1, 0, 426.11, 460, 440.91]
+  - [TopMetal1, 0, 11.84, 449.28, 26.64]
+  - [TopMetal1, 0, 57.87, 449.28, 72.67]
+  - [TopMetal1, 0, 103.90, 449.28, 118.70]
+  - [TopMetal1, 0, 149.93, 449.28, 164.73]
+  - [TopMetal1, 0, 195.96, 449.28, 210.76]
+  - [TopMetal1, 0, 241.99, 449.28, 256.79]
+  - [TopMetal1, 0, 288.02, 449.28, 302.82]
+  - [TopMetal1, 0, 334.05, 449.28, 348.85]
+  - [TopMetal1, 0, 380.08, 449.28, 394.88]
+  - [TopMetal1, 0, 426.11, 449.28, 440.91]
   - [Metal4, 30.5, 0, 35.5, 22.5]
   - [Metal4, 30.5, 436.60, 35.5, 460.3]
   - [Metal4, 80.5, 0, 85.5, 22.5]
@@ -130,6 +131,12 @@ ROUTING_OBSTRUCTIONS:
   - [Metal4, 380.5, 436.60, 385.5, 460.3]
   - [Metal4, 430.5, 0, 435.5, 22.5]
   - [Metal4, 430.5, 436.60, 435.5, 460.3]
+  # Metal1 blocked over the placement rows, so post-route decap fill cannot short Metal1 signal routes
+  - [Metal1, 9.6, 11.34, 19.68, 204.12]
+  - [Metal1, 9.6, 257.04, 19.68, 446.04]
+  - [Metal1, 9.6, 204.12, 448.8, 257.04]
+# Metal1 as second horizontal signal layer outside the rows: without it the 449.28 die kept 5 DRT violations
+RT_MIN_LAYER: Metal1
 MACROS:
   RM_IHPSG13_1P_512x32_c2_bm_bist:
     gds: ["pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_512x32_c2_bm_bist.gds"]
