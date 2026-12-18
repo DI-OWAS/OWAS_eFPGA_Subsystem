@@ -30,7 +30,7 @@ unset they behave as before.
 | `_common.py` | script paths, `PluginOdbpyStep` base class |
 | `grt.py` | global routing options; extends LibreLane's GRT steps |
 | `regions.py` | `Odb.AddPlacementRegions`, the `Regions.*` variants and their variables |
-| `macros.py` | `Odb.ConnectMacroRingStripes`, `Odb.RemoveMacroObstructions`, `Odb.RestoreMacroMasters`, `Odb.MacroClockPinFirst` |
+| `macros.py` | `Odb.ConnectMacroRingStripes`, `Odb.RemoveMacroObstructions`, `Odb.RestoreMacroMasters`, `OpenROAD.CheckPowerGrid`, `Odb.MacroClockPinFirst` |
 | `names.py` | `Odb.ShortenNames` |
 | `lib.py` | `Lib.CombinationalClockArcs`, `Lib.CornerLibraryNames` (edit the macro's own LIB views) |
 | `sta.py` | `OpenROAD.STAMidPNRAllCorners` |
@@ -317,6 +317,16 @@ their original master after the PDN and drops the stripped libraries:
 TritonRoute looks masters up by name and fails on a copy with fewer PG pin
 shapes (DRT-0405). The PDN wires stay. Insert it right after the PDN, e.g.
 `"+Odb.ConnectMacroRingStripes": Odb.RestoreMacroMasters`.
+
+`OpenROAD.CheckPowerGrid` runs `check_power_grid` on each power net after the
+restore and sets `design__power_grid_violation__count`, which
+`Checker.PowerGridViolations` gates on. The count from `OpenROAD.GeneratePDN`
+sees the stripped masters: a macro that connects only through the removed
+shapes (same-layer overlap with the top rows) shows as unconnected there. It
+counts one violation per report entry (LibreLane's GeneratePDN count sums string
+lengths with the report format of OpenROAD dcf3613) and fails if a net has
+neither violations nor the check's PSM-0040 pass message. Insert it right after
+the restore: `"+Odb.RestoreMacroMasters": OpenROAD.CheckPowerGrid`.
 
 `Odb.ConnectMacroRingStripes` (`MACRO_RING_STRIPE_CONNECT`: macro master ->
 options) connects top-level PDN stripes that end at a macro edge to the macro's

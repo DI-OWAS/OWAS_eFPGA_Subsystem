@@ -5,12 +5,18 @@ Macro-related steps: PDN stripes connected to macro rings, macro LEF edits
 read an edited copy of the macro's LEF from ``MACROS`` into its own library and
 recreate the instances with that master (scripts/odbpy/lef_utils.py).
 """
+import os
+from glob import glob
 from typing import Dict, List, Optional
 
+from librelane.common import aggregate_metrics
 from librelane.config import Variable
-from librelane.steps import Step
+from librelane.steps import OpenROADStep, Step, StepError
 
-from ._common import PluginOdbpyStep
+from ._common import PluginOdbpyStep, openroad_script
+
+# check_power_grid -error_file starts every violation with this line
+PSM_VIOLATION_PREFIX = "violation type: "
 
 remove_pg_pins_variable = Variable(
     "REMOVE_MACRO_PG_PINS",
@@ -111,6 +117,51 @@ class RestoreMacroMasters(PluginOdbpyStep):
     required_vars = ("REMOVE_MACRO_PG_PINS",)
 
     config_vars = [remove_pg_pins_variable]
+
+
+@Step.factory.register()
+class CheckPowerGrid(OpenROADStep):
+    """
+    Runs ``check_power_grid`` on every power net of the current ODB and sets
+    ``design__power_grid_violation__count`` (per net and total), the metric
+    Checker.PowerGridViolations gates on. OpenROAD.GeneratePDN sets it on the
+    stripped masters of ``REMOVE_MACRO_PG_PINS``, so a macro that connects only
+    through the removed shapes (TopMetal1 overlap) shows as unconnected there.
+    Insert it after Odb.RestoreMacroMasters, e.g.
+    ``"+Odb.RestoreMacroMasters": OpenROAD.CheckPowerGrid``. Counts one
+    violation per report entry: LibreLane's GeneratePDN count sums string
+    lengths with the report format of OpenROAD dcf3613.
+    """
+
+    id = "OpenROAD.CheckPowerGrid"
+    name = "Check Power Grid"
+    outputs = []
+
+    def get_script_path(self) -> str:
+        return openroad_script("check_power_grid.tcl")
+
+    def run(self, state_in, **kwargs):
+        views_updates, metrics_updates = super().run(state_in, **kwargs)
+        reports = glob(os.path.join(self.step_dir, "*-grid-errors.rpt"))
+        if not reports:
+            raise StepError(f"{self.id}: check_power_grid wrote no report in {self.step_dir}")
+        with open(self.get_log_path(), encoding="utf8") as f:
+            log = f.read()
+        for report in reports:
+            net = os.path.basename(report).split("-", maxsplit=1)[0]
+            # PSM-0025: no grid nodes on the net, the check itself cannot run
+            no_terminals = any(
+                alert.code == "PSM-0025" and alert.message.startswith(net) for alert in self.alerts or []
+            )
+            with open(report, encoding="utf8") as f:
+                count = sum(1 for line in f if line.startswith(PSM_VIOLATION_PREFIX))
+            # an empty report counts as clean only next to the check's own pass message
+            if count == 0 and not no_terminals and f"All shapes on net {net} are connected" not in log:
+                raise StepError(f"{self.id}: no violations and no PSM-0040 for {net}: the check did not run")
+            metrics_updates[f"design__power_grid_violation__count__net:{net}"] = max(count, int(no_terminals))
+        return views_updates, aggregate_metrics(
+            metrics_updates, {"design__power_grid_violation__count": (0, lambda x: sum(x))}
+        )
 
 
 @Step.factory.register()

@@ -18,6 +18,7 @@ meta:
     "-OpenROAD.RCX": Odb.ShortenNames
     "-Odb.AddPDNObstructions": Odb.RemoveMacroObstructions
     "-Odb.RemovePDNObstructions": Odb.RestoreMacroMasters
+    "+Odb.RestoreMacroMasters": OpenROAD.CheckPowerGrid
     "+OpenROAD.STAPostPNR": Lib.CornerLibraryNames
     "OpenROAD.STAMidPNR*": OpenROAD.STAMidPNRAllCorners
 
@@ -178,8 +179,8 @@ REMOVE_MACRO_OBSTRUCTIONS:
   psum_requant_container: [TopMetal1]
 # Both have TopMetal1 PG rows on the top grid rows: hidden, so the top grid runs over them (pdngen
 # stops short of macro PG shapes). The act banks connect by overlap only (no grid in pdn_cfg.tcl),
-# so the PDN step's PSM check flags their Metal4 PG pins as unconnected: expected, check the
-# connectivity after Odb.RestoreMacroMasters, which puts the pins back
+# so the PDN step's PSM check flags their Metal4 PG pins as unconnected: expected. OpenROAD.CheckPowerGrid
+# checks again after Odb.RestoreMacroMasters, which puts the pins back, and sets the gated metric
 REMOVE_MACRO_PG_PINS:
   psum_requant_container: [TopMetal1]
   act_bank_container: [TopMetal1]
