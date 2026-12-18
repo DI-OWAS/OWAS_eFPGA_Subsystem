@@ -67,12 +67,8 @@ PLACEMENT_REGIONS:
       - "fabric_inst.FrameAddressRegister*"
       - "fabric_inst.LongFrameStrobe*"
       - "axil_*"
-      - "efpga_com_*"
       - "efpga_config_*"
       - "efpga_fault_irq_o*"
-      - "bb_*"
-      - "sclk_*"
-      - "bitbang_*"
     late_port_margin: 50
     late_instances:
       - "input*"
