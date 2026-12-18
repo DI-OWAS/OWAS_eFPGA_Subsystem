@@ -46,13 +46,10 @@ PL_RESIZER_SETUP_MAX_BUFFER_PCT: 80
 PL_RESIZER_HOLD_MAX_BUFFER_PCT: 100
 GRT_RESIZER_HOLD_MAX_BUFFER_PCT: 100
 # The SRAM read data outputs (max cap 0.064 pF) drive port buffers on both the west and the
-# east edge (~280 um net); repair with a large cap margin (a wire length limit cannot be used:
-# it trips over the dont-touch hold chains, whose input nets are as long)
+# east edge (~280 um net); repair with a large cap margin
 RUN_POST_GRT_DESIGN_REPAIR: true
 DESIGN_REPAIR_MAX_CAP_PCT: 60
 GRT_DESIGN_REPAIR_MAX_CAP_PCT: 60
-# Keep the hold delay chains (MACROS/Cells/act_hold_delay.sv)
-RSZ_DONT_TOUCH_RX: "^u_hold_dly_"
 # The PDK default RCX rules are the sg13g2 file (7 layers): TopMetal1 gets its thin Metal5 tables
 RCX_RULESETS:
   "nom_*": dir::../rcx/sg13cmos5l.TYP.rules

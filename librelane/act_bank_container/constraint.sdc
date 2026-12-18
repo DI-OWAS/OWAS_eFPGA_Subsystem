@@ -56,7 +56,7 @@ if { [info exists ::env(OPENLANE_SDC_IDEAL_CLOCKS)] && $::env(OPENLANE_SDC_IDEAL
     set_propagated_clock [all_clocks]
 }
 
-# Hold margin at the SRAM inputs (driven by eFPGA registers on the same clock)
+# SRAM inputs (driven by eFPGA registers on the same clock): earliest change from the eFPGA model
 set sram_inputs [get_ports {act_addr[*] act_waddr[*] act_wdata[*] act_we act_re}]
-set_input_delay -min -1.0 -clock $clocks $sram_inputs
+source [file join [file dirname [info script]] act_input_min_delay.sdc]
 set_input_delay -max 2.0 -clock $clocks $sram_inputs
