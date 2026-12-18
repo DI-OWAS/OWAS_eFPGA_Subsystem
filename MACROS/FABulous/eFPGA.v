@@ -435,6 +435,13 @@ module eFPGA #(
     output          Tile_X3Y0_NPU_SWAP_WEIGHTS,
     output          Tile_X3Y0_NPU_PSUM_SKEW_EN,
     output          Tile_X3Y0_NPU_COMPUTE_BANK_SWAP,
+    output          Tile_X3Y0_NPU_ACT_UNSIGNED,
+    output          Tile_X3Y0_NPU_WEIGHT_UNSIGNED,
+    output          Tile_X3Y0_NPU_ACT_INT_FOUR_EN,
+    output          Tile_X3Y0_NPU_PSUM_IN_SHIFT0,
+    output          Tile_X3Y0_NPU_PSUM_IN_SHIFT1,
+    output          Tile_X3Y0_NPU_PSUM_RDATA_MODE0,
+    output          Tile_X3Y0_NPU_PSUM_RDATA_MODE1,
     input           Tile_X5Y0_NPU_RDATA0,
     input           Tile_X5Y0_NPU_RDATA1,
     input           Tile_X5Y0_NPU_RDATA2,
@@ -475,6 +482,7 @@ module eFPGA #(
     output          Tile_X5Y0_NPU_ADDR5,
     output          Tile_X5Y0_NPU_ADDR6,
     output          Tile_X5Y0_NPU_ADDR7,
+    output          Tile_X5Y0_NPU_ADDR8,
     output          Tile_X5Y0_NPU_WE0,
     output          Tile_X5Y0_NPU_WE1,
     output          Tile_X5Y0_NPU_WE2,
@@ -483,6 +491,7 @@ module eFPGA #(
     output          Tile_X5Y0_NPU_WE5,
     output          Tile_X5Y0_NPU_WE6,
     output          Tile_X5Y0_NPU_WE7,
+    output          Tile_X5Y0_NPU_RE,
     output          Tile_X5Y0_NPU_WDATA0,
     output          Tile_X5Y0_NPU_WDATA1,
     output          Tile_X5Y0_NPU_WDATA2,
@@ -558,6 +567,7 @@ module eFPGA #(
     output          Tile_X5Y17_NPU_ADDR5,
     output          Tile_X5Y17_NPU_ADDR6,
     output          Tile_X5Y17_NPU_ADDR7,
+    output          Tile_X5Y17_NPU_ADDR8,
     output          Tile_X5Y17_NPU_WE0,
     output          Tile_X5Y17_NPU_WE1,
     output          Tile_X5Y17_NPU_WE2,
@@ -566,6 +576,7 @@ module eFPGA #(
     output          Tile_X5Y17_NPU_WE5,
     output          Tile_X5Y17_NPU_WE6,
     output          Tile_X5Y17_NPU_WE7,
+    output          Tile_X5Y17_NPU_RE,
     output          Tile_X5Y17_NPU_WDATA0,
     output          Tile_X5Y17_NPU_WDATA1,
     output          Tile_X5Y17_NPU_WDATA2,
@@ -609,14 +620,6 @@ module eFPGA #(
     input           Tile_X10Y1_NPU_ACT_RDATA5,
     input           Tile_X10Y1_NPU_ACT_RDATA6,
     input           Tile_X10Y1_NPU_ACT_RDATA7,
-    input           Tile_X10Y1_NPU_OUT_ACT0,
-    input           Tile_X10Y1_NPU_OUT_ACT1,
-    input           Tile_X10Y1_NPU_OUT_ACT2,
-    input           Tile_X10Y1_NPU_OUT_ACT3,
-    input           Tile_X10Y1_NPU_OUT_ACT4,
-    input           Tile_X10Y1_NPU_OUT_ACT5,
-    input           Tile_X10Y1_NPU_OUT_ACT6,
-    input           Tile_X10Y1_NPU_OUT_ACT7,
     output          Tile_X10Y1_NPU_ACT_ADDR0,
     output          Tile_X10Y1_NPU_ACT_ADDR1,
     output          Tile_X10Y1_NPU_ACT_ADDR2,
@@ -626,6 +629,15 @@ module eFPGA #(
     output          Tile_X10Y1_NPU_ACT_ADDR6,
     output          Tile_X10Y1_NPU_ACT_ADDR7,
     output          Tile_X10Y1_NPU_ACT_ADDR8,
+    output          Tile_X10Y1_NPU_ACT_WADDR0,
+    output          Tile_X10Y1_NPU_ACT_WADDR1,
+    output          Tile_X10Y1_NPU_ACT_WADDR2,
+    output          Tile_X10Y1_NPU_ACT_WADDR3,
+    output          Tile_X10Y1_NPU_ACT_WADDR4,
+    output          Tile_X10Y1_NPU_ACT_WADDR5,
+    output          Tile_X10Y1_NPU_ACT_WADDR6,
+    output          Tile_X10Y1_NPU_ACT_WADDR7,
+    output          Tile_X10Y1_NPU_ACT_WADDR8,
     output          Tile_X10Y1_NPU_ACT_WDATA0,
     output          Tile_X10Y1_NPU_ACT_WDATA1,
     output          Tile_X10Y1_NPU_ACT_WDATA2,
@@ -635,6 +647,7 @@ module eFPGA #(
     output          Tile_X10Y1_NPU_ACT_WDATA6,
     output          Tile_X10Y1_NPU_ACT_WDATA7,
     output          Tile_X10Y1_NPU_ACT_WE,
+    output          Tile_X10Y1_NPU_ACT_RE,
     output          Tile_X10Y1_NPU_WEIGHT_IN0,
     output          Tile_X10Y1_NPU_WEIGHT_IN1,
     output          Tile_X10Y1_NPU_WEIGHT_IN2,
@@ -657,14 +670,6 @@ module eFPGA #(
     input           Tile_X10Y3_NPU_ACT_RDATA5,
     input           Tile_X10Y3_NPU_ACT_RDATA6,
     input           Tile_X10Y3_NPU_ACT_RDATA7,
-    input           Tile_X10Y3_NPU_OUT_ACT0,
-    input           Tile_X10Y3_NPU_OUT_ACT1,
-    input           Tile_X10Y3_NPU_OUT_ACT2,
-    input           Tile_X10Y3_NPU_OUT_ACT3,
-    input           Tile_X10Y3_NPU_OUT_ACT4,
-    input           Tile_X10Y3_NPU_OUT_ACT5,
-    input           Tile_X10Y3_NPU_OUT_ACT6,
-    input           Tile_X10Y3_NPU_OUT_ACT7,
     output          Tile_X10Y3_NPU_ACT_ADDR0,
     output          Tile_X10Y3_NPU_ACT_ADDR1,
     output          Tile_X10Y3_NPU_ACT_ADDR2,
@@ -674,6 +679,15 @@ module eFPGA #(
     output          Tile_X10Y3_NPU_ACT_ADDR6,
     output          Tile_X10Y3_NPU_ACT_ADDR7,
     output          Tile_X10Y3_NPU_ACT_ADDR8,
+    output          Tile_X10Y3_NPU_ACT_WADDR0,
+    output          Tile_X10Y3_NPU_ACT_WADDR1,
+    output          Tile_X10Y3_NPU_ACT_WADDR2,
+    output          Tile_X10Y3_NPU_ACT_WADDR3,
+    output          Tile_X10Y3_NPU_ACT_WADDR4,
+    output          Tile_X10Y3_NPU_ACT_WADDR5,
+    output          Tile_X10Y3_NPU_ACT_WADDR6,
+    output          Tile_X10Y3_NPU_ACT_WADDR7,
+    output          Tile_X10Y3_NPU_ACT_WADDR8,
     output          Tile_X10Y3_NPU_ACT_WDATA0,
     output          Tile_X10Y3_NPU_ACT_WDATA1,
     output          Tile_X10Y3_NPU_ACT_WDATA2,
@@ -683,6 +697,7 @@ module eFPGA #(
     output          Tile_X10Y3_NPU_ACT_WDATA6,
     output          Tile_X10Y3_NPU_ACT_WDATA7,
     output          Tile_X10Y3_NPU_ACT_WE,
+    output          Tile_X10Y3_NPU_ACT_RE,
     output          Tile_X10Y3_NPU_WEIGHT_IN0,
     output          Tile_X10Y3_NPU_WEIGHT_IN1,
     output          Tile_X10Y3_NPU_WEIGHT_IN2,
@@ -705,14 +720,6 @@ module eFPGA #(
     input           Tile_X10Y5_NPU_ACT_RDATA5,
     input           Tile_X10Y5_NPU_ACT_RDATA6,
     input           Tile_X10Y5_NPU_ACT_RDATA7,
-    input           Tile_X10Y5_NPU_OUT_ACT0,
-    input           Tile_X10Y5_NPU_OUT_ACT1,
-    input           Tile_X10Y5_NPU_OUT_ACT2,
-    input           Tile_X10Y5_NPU_OUT_ACT3,
-    input           Tile_X10Y5_NPU_OUT_ACT4,
-    input           Tile_X10Y5_NPU_OUT_ACT5,
-    input           Tile_X10Y5_NPU_OUT_ACT6,
-    input           Tile_X10Y5_NPU_OUT_ACT7,
     output          Tile_X10Y5_NPU_ACT_ADDR0,
     output          Tile_X10Y5_NPU_ACT_ADDR1,
     output          Tile_X10Y5_NPU_ACT_ADDR2,
@@ -722,6 +729,15 @@ module eFPGA #(
     output          Tile_X10Y5_NPU_ACT_ADDR6,
     output          Tile_X10Y5_NPU_ACT_ADDR7,
     output          Tile_X10Y5_NPU_ACT_ADDR8,
+    output          Tile_X10Y5_NPU_ACT_WADDR0,
+    output          Tile_X10Y5_NPU_ACT_WADDR1,
+    output          Tile_X10Y5_NPU_ACT_WADDR2,
+    output          Tile_X10Y5_NPU_ACT_WADDR3,
+    output          Tile_X10Y5_NPU_ACT_WADDR4,
+    output          Tile_X10Y5_NPU_ACT_WADDR5,
+    output          Tile_X10Y5_NPU_ACT_WADDR6,
+    output          Tile_X10Y5_NPU_ACT_WADDR7,
+    output          Tile_X10Y5_NPU_ACT_WADDR8,
     output          Tile_X10Y5_NPU_ACT_WDATA0,
     output          Tile_X10Y5_NPU_ACT_WDATA1,
     output          Tile_X10Y5_NPU_ACT_WDATA2,
@@ -731,6 +747,7 @@ module eFPGA #(
     output          Tile_X10Y5_NPU_ACT_WDATA6,
     output          Tile_X10Y5_NPU_ACT_WDATA7,
     output          Tile_X10Y5_NPU_ACT_WE,
+    output          Tile_X10Y5_NPU_ACT_RE,
     output          Tile_X10Y5_NPU_WEIGHT_IN0,
     output          Tile_X10Y5_NPU_WEIGHT_IN1,
     output          Tile_X10Y5_NPU_WEIGHT_IN2,
@@ -753,14 +770,6 @@ module eFPGA #(
     input           Tile_X10Y7_NPU_ACT_RDATA5,
     input           Tile_X10Y7_NPU_ACT_RDATA6,
     input           Tile_X10Y7_NPU_ACT_RDATA7,
-    input           Tile_X10Y7_NPU_OUT_ACT0,
-    input           Tile_X10Y7_NPU_OUT_ACT1,
-    input           Tile_X10Y7_NPU_OUT_ACT2,
-    input           Tile_X10Y7_NPU_OUT_ACT3,
-    input           Tile_X10Y7_NPU_OUT_ACT4,
-    input           Tile_X10Y7_NPU_OUT_ACT5,
-    input           Tile_X10Y7_NPU_OUT_ACT6,
-    input           Tile_X10Y7_NPU_OUT_ACT7,
     output          Tile_X10Y7_NPU_ACT_ADDR0,
     output          Tile_X10Y7_NPU_ACT_ADDR1,
     output          Tile_X10Y7_NPU_ACT_ADDR2,
@@ -770,6 +779,15 @@ module eFPGA #(
     output          Tile_X10Y7_NPU_ACT_ADDR6,
     output          Tile_X10Y7_NPU_ACT_ADDR7,
     output          Tile_X10Y7_NPU_ACT_ADDR8,
+    output          Tile_X10Y7_NPU_ACT_WADDR0,
+    output          Tile_X10Y7_NPU_ACT_WADDR1,
+    output          Tile_X10Y7_NPU_ACT_WADDR2,
+    output          Tile_X10Y7_NPU_ACT_WADDR3,
+    output          Tile_X10Y7_NPU_ACT_WADDR4,
+    output          Tile_X10Y7_NPU_ACT_WADDR5,
+    output          Tile_X10Y7_NPU_ACT_WADDR6,
+    output          Tile_X10Y7_NPU_ACT_WADDR7,
+    output          Tile_X10Y7_NPU_ACT_WADDR8,
     output          Tile_X10Y7_NPU_ACT_WDATA0,
     output          Tile_X10Y7_NPU_ACT_WDATA1,
     output          Tile_X10Y7_NPU_ACT_WDATA2,
@@ -779,6 +797,7 @@ module eFPGA #(
     output          Tile_X10Y7_NPU_ACT_WDATA6,
     output          Tile_X10Y7_NPU_ACT_WDATA7,
     output          Tile_X10Y7_NPU_ACT_WE,
+    output          Tile_X10Y7_NPU_ACT_RE,
     output          Tile_X10Y7_NPU_WEIGHT_IN0,
     output          Tile_X10Y7_NPU_WEIGHT_IN1,
     output          Tile_X10Y7_NPU_WEIGHT_IN2,
@@ -801,14 +820,6 @@ module eFPGA #(
     input           Tile_X10Y9_NPU_ACT_RDATA5,
     input           Tile_X10Y9_NPU_ACT_RDATA6,
     input           Tile_X10Y9_NPU_ACT_RDATA7,
-    input           Tile_X10Y9_NPU_OUT_ACT0,
-    input           Tile_X10Y9_NPU_OUT_ACT1,
-    input           Tile_X10Y9_NPU_OUT_ACT2,
-    input           Tile_X10Y9_NPU_OUT_ACT3,
-    input           Tile_X10Y9_NPU_OUT_ACT4,
-    input           Tile_X10Y9_NPU_OUT_ACT5,
-    input           Tile_X10Y9_NPU_OUT_ACT6,
-    input           Tile_X10Y9_NPU_OUT_ACT7,
     output          Tile_X10Y9_NPU_ACT_ADDR0,
     output          Tile_X10Y9_NPU_ACT_ADDR1,
     output          Tile_X10Y9_NPU_ACT_ADDR2,
@@ -818,6 +829,15 @@ module eFPGA #(
     output          Tile_X10Y9_NPU_ACT_ADDR6,
     output          Tile_X10Y9_NPU_ACT_ADDR7,
     output          Tile_X10Y9_NPU_ACT_ADDR8,
+    output          Tile_X10Y9_NPU_ACT_WADDR0,
+    output          Tile_X10Y9_NPU_ACT_WADDR1,
+    output          Tile_X10Y9_NPU_ACT_WADDR2,
+    output          Tile_X10Y9_NPU_ACT_WADDR3,
+    output          Tile_X10Y9_NPU_ACT_WADDR4,
+    output          Tile_X10Y9_NPU_ACT_WADDR5,
+    output          Tile_X10Y9_NPU_ACT_WADDR6,
+    output          Tile_X10Y9_NPU_ACT_WADDR7,
+    output          Tile_X10Y9_NPU_ACT_WADDR8,
     output          Tile_X10Y9_NPU_ACT_WDATA0,
     output          Tile_X10Y9_NPU_ACT_WDATA1,
     output          Tile_X10Y9_NPU_ACT_WDATA2,
@@ -827,6 +847,7 @@ module eFPGA #(
     output          Tile_X10Y9_NPU_ACT_WDATA6,
     output          Tile_X10Y9_NPU_ACT_WDATA7,
     output          Tile_X10Y9_NPU_ACT_WE,
+    output          Tile_X10Y9_NPU_ACT_RE,
     output          Tile_X10Y9_NPU_WEIGHT_IN0,
     output          Tile_X10Y9_NPU_WEIGHT_IN1,
     output          Tile_X10Y9_NPU_WEIGHT_IN2,
@@ -849,14 +870,6 @@ module eFPGA #(
     input           Tile_X10Y11_NPU_ACT_RDATA5,
     input           Tile_X10Y11_NPU_ACT_RDATA6,
     input           Tile_X10Y11_NPU_ACT_RDATA7,
-    input           Tile_X10Y11_NPU_OUT_ACT0,
-    input           Tile_X10Y11_NPU_OUT_ACT1,
-    input           Tile_X10Y11_NPU_OUT_ACT2,
-    input           Tile_X10Y11_NPU_OUT_ACT3,
-    input           Tile_X10Y11_NPU_OUT_ACT4,
-    input           Tile_X10Y11_NPU_OUT_ACT5,
-    input           Tile_X10Y11_NPU_OUT_ACT6,
-    input           Tile_X10Y11_NPU_OUT_ACT7,
     output          Tile_X10Y11_NPU_ACT_ADDR0,
     output          Tile_X10Y11_NPU_ACT_ADDR1,
     output          Tile_X10Y11_NPU_ACT_ADDR2,
@@ -866,6 +879,15 @@ module eFPGA #(
     output          Tile_X10Y11_NPU_ACT_ADDR6,
     output          Tile_X10Y11_NPU_ACT_ADDR7,
     output          Tile_X10Y11_NPU_ACT_ADDR8,
+    output          Tile_X10Y11_NPU_ACT_WADDR0,
+    output          Tile_X10Y11_NPU_ACT_WADDR1,
+    output          Tile_X10Y11_NPU_ACT_WADDR2,
+    output          Tile_X10Y11_NPU_ACT_WADDR3,
+    output          Tile_X10Y11_NPU_ACT_WADDR4,
+    output          Tile_X10Y11_NPU_ACT_WADDR5,
+    output          Tile_X10Y11_NPU_ACT_WADDR6,
+    output          Tile_X10Y11_NPU_ACT_WADDR7,
+    output          Tile_X10Y11_NPU_ACT_WADDR8,
     output          Tile_X10Y11_NPU_ACT_WDATA0,
     output          Tile_X10Y11_NPU_ACT_WDATA1,
     output          Tile_X10Y11_NPU_ACT_WDATA2,
@@ -875,6 +897,7 @@ module eFPGA #(
     output          Tile_X10Y11_NPU_ACT_WDATA6,
     output          Tile_X10Y11_NPU_ACT_WDATA7,
     output          Tile_X10Y11_NPU_ACT_WE,
+    output          Tile_X10Y11_NPU_ACT_RE,
     output          Tile_X10Y11_NPU_WEIGHT_IN0,
     output          Tile_X10Y11_NPU_WEIGHT_IN1,
     output          Tile_X10Y11_NPU_WEIGHT_IN2,
@@ -897,14 +920,6 @@ module eFPGA #(
     input           Tile_X10Y13_NPU_ACT_RDATA5,
     input           Tile_X10Y13_NPU_ACT_RDATA6,
     input           Tile_X10Y13_NPU_ACT_RDATA7,
-    input           Tile_X10Y13_NPU_OUT_ACT0,
-    input           Tile_X10Y13_NPU_OUT_ACT1,
-    input           Tile_X10Y13_NPU_OUT_ACT2,
-    input           Tile_X10Y13_NPU_OUT_ACT3,
-    input           Tile_X10Y13_NPU_OUT_ACT4,
-    input           Tile_X10Y13_NPU_OUT_ACT5,
-    input           Tile_X10Y13_NPU_OUT_ACT6,
-    input           Tile_X10Y13_NPU_OUT_ACT7,
     output          Tile_X10Y13_NPU_ACT_ADDR0,
     output          Tile_X10Y13_NPU_ACT_ADDR1,
     output          Tile_X10Y13_NPU_ACT_ADDR2,
@@ -914,6 +929,15 @@ module eFPGA #(
     output          Tile_X10Y13_NPU_ACT_ADDR6,
     output          Tile_X10Y13_NPU_ACT_ADDR7,
     output          Tile_X10Y13_NPU_ACT_ADDR8,
+    output          Tile_X10Y13_NPU_ACT_WADDR0,
+    output          Tile_X10Y13_NPU_ACT_WADDR1,
+    output          Tile_X10Y13_NPU_ACT_WADDR2,
+    output          Tile_X10Y13_NPU_ACT_WADDR3,
+    output          Tile_X10Y13_NPU_ACT_WADDR4,
+    output          Tile_X10Y13_NPU_ACT_WADDR5,
+    output          Tile_X10Y13_NPU_ACT_WADDR6,
+    output          Tile_X10Y13_NPU_ACT_WADDR7,
+    output          Tile_X10Y13_NPU_ACT_WADDR8,
     output          Tile_X10Y13_NPU_ACT_WDATA0,
     output          Tile_X10Y13_NPU_ACT_WDATA1,
     output          Tile_X10Y13_NPU_ACT_WDATA2,
@@ -923,6 +947,7 @@ module eFPGA #(
     output          Tile_X10Y13_NPU_ACT_WDATA6,
     output          Tile_X10Y13_NPU_ACT_WDATA7,
     output          Tile_X10Y13_NPU_ACT_WE,
+    output          Tile_X10Y13_NPU_ACT_RE,
     output          Tile_X10Y13_NPU_WEIGHT_IN0,
     output          Tile_X10Y13_NPU_WEIGHT_IN1,
     output          Tile_X10Y13_NPU_WEIGHT_IN2,
@@ -945,14 +970,6 @@ module eFPGA #(
     input           Tile_X10Y15_NPU_ACT_RDATA5,
     input           Tile_X10Y15_NPU_ACT_RDATA6,
     input           Tile_X10Y15_NPU_ACT_RDATA7,
-    input           Tile_X10Y15_NPU_OUT_ACT0,
-    input           Tile_X10Y15_NPU_OUT_ACT1,
-    input           Tile_X10Y15_NPU_OUT_ACT2,
-    input           Tile_X10Y15_NPU_OUT_ACT3,
-    input           Tile_X10Y15_NPU_OUT_ACT4,
-    input           Tile_X10Y15_NPU_OUT_ACT5,
-    input           Tile_X10Y15_NPU_OUT_ACT6,
-    input           Tile_X10Y15_NPU_OUT_ACT7,
     output          Tile_X10Y15_NPU_ACT_ADDR0,
     output          Tile_X10Y15_NPU_ACT_ADDR1,
     output          Tile_X10Y15_NPU_ACT_ADDR2,
@@ -962,6 +979,15 @@ module eFPGA #(
     output          Tile_X10Y15_NPU_ACT_ADDR6,
     output          Tile_X10Y15_NPU_ACT_ADDR7,
     output          Tile_X10Y15_NPU_ACT_ADDR8,
+    output          Tile_X10Y15_NPU_ACT_WADDR0,
+    output          Tile_X10Y15_NPU_ACT_WADDR1,
+    output          Tile_X10Y15_NPU_ACT_WADDR2,
+    output          Tile_X10Y15_NPU_ACT_WADDR3,
+    output          Tile_X10Y15_NPU_ACT_WADDR4,
+    output          Tile_X10Y15_NPU_ACT_WADDR5,
+    output          Tile_X10Y15_NPU_ACT_WADDR6,
+    output          Tile_X10Y15_NPU_ACT_WADDR7,
+    output          Tile_X10Y15_NPU_ACT_WADDR8,
     output          Tile_X10Y15_NPU_ACT_WDATA0,
     output          Tile_X10Y15_NPU_ACT_WDATA1,
     output          Tile_X10Y15_NPU_ACT_WDATA2,
@@ -971,6 +997,7 @@ module eFPGA #(
     output          Tile_X10Y15_NPU_ACT_WDATA6,
     output          Tile_X10Y15_NPU_ACT_WDATA7,
     output          Tile_X10Y15_NPU_ACT_WE,
+    output          Tile_X10Y15_NPU_ACT_RE,
     output          Tile_X10Y15_NPU_WEIGHT_IN0,
     output          Tile_X10Y15_NPU_WEIGHT_IN1,
     output          Tile_X10Y15_NPU_WEIGHT_IN2,
@@ -1263,6 +1290,13 @@ module eFPGA #(
     assign Tile_X3Y0_NPU_SWAP_WEIGHTS      = 1'b0;
     assign Tile_X3Y0_NPU_PSUM_SKEW_EN      = 1'b0;
     assign Tile_X3Y0_NPU_COMPUTE_BANK_SWAP = 1'b0;
+    assign Tile_X3Y0_NPU_ACT_UNSIGNED      = 1'b0;
+    assign Tile_X3Y0_NPU_WEIGHT_UNSIGNED   = 1'b0;
+    assign Tile_X3Y0_NPU_ACT_INT_FOUR_EN   = 1'b0;
+    assign Tile_X3Y0_NPU_PSUM_IN_SHIFT0    = 1'b0;
+    assign Tile_X3Y0_NPU_PSUM_IN_SHIFT1    = 1'b0;
+    assign Tile_X3Y0_NPU_PSUM_RDATA_MODE0  = 1'b0;
+    assign Tile_X3Y0_NPU_PSUM_RDATA_MODE1  = 1'b0;
     assign Tile_X5Y0_NPU_ADDR0             = 1'b0;
     assign Tile_X5Y0_NPU_ADDR1             = 1'b0;
     assign Tile_X5Y0_NPU_ADDR2             = 1'b0;
@@ -1271,6 +1305,7 @@ module eFPGA #(
     assign Tile_X5Y0_NPU_ADDR5             = 1'b0;
     assign Tile_X5Y0_NPU_ADDR6             = 1'b0;
     assign Tile_X5Y0_NPU_ADDR7             = 1'b0;
+    assign Tile_X5Y0_NPU_ADDR8             = 1'b0;
     assign Tile_X5Y0_NPU_WE0               = 1'b0;
     assign Tile_X5Y0_NPU_WE1               = 1'b0;
     assign Tile_X5Y0_NPU_WE2               = 1'b0;
@@ -1279,6 +1314,7 @@ module eFPGA #(
     assign Tile_X5Y0_NPU_WE5               = 1'b0;
     assign Tile_X5Y0_NPU_WE6               = 1'b0;
     assign Tile_X5Y0_NPU_WE7               = 1'b0;
+    assign Tile_X5Y0_NPU_RE                = 1'b0;
     assign Tile_X5Y0_NPU_WDATA0            = 1'b0;
     assign Tile_X5Y0_NPU_WDATA1            = 1'b0;
     assign Tile_X5Y0_NPU_WDATA2            = 1'b0;
@@ -1322,6 +1358,7 @@ module eFPGA #(
     assign Tile_X5Y17_NPU_ADDR5            = 1'b0;
     assign Tile_X5Y17_NPU_ADDR6            = 1'b0;
     assign Tile_X5Y17_NPU_ADDR7            = 1'b0;
+    assign Tile_X5Y17_NPU_ADDR8            = 1'b0;
     assign Tile_X5Y17_NPU_WE0              = 1'b0;
     assign Tile_X5Y17_NPU_WE1              = 1'b0;
     assign Tile_X5Y17_NPU_WE2              = 1'b0;
@@ -1330,6 +1367,7 @@ module eFPGA #(
     assign Tile_X5Y17_NPU_WE5              = 1'b0;
     assign Tile_X5Y17_NPU_WE6              = 1'b0;
     assign Tile_X5Y17_NPU_WE7              = 1'b0;
+    assign Tile_X5Y17_NPU_RE               = 1'b0;
     assign Tile_X5Y17_NPU_WDATA0           = 1'b0;
     assign Tile_X5Y17_NPU_WDATA1           = 1'b0;
     assign Tile_X5Y17_NPU_WDATA2           = 1'b0;
@@ -1374,6 +1412,15 @@ module eFPGA #(
     assign Tile_X10Y1_NPU_ACT_ADDR6        = 1'b0;
     assign Tile_X10Y1_NPU_ACT_ADDR7        = 1'b0;
     assign Tile_X10Y1_NPU_ACT_ADDR8        = 1'b0;
+    assign Tile_X10Y1_NPU_ACT_WADDR0       = 1'b0;
+    assign Tile_X10Y1_NPU_ACT_WADDR1       = 1'b0;
+    assign Tile_X10Y1_NPU_ACT_WADDR2       = 1'b0;
+    assign Tile_X10Y1_NPU_ACT_WADDR3       = 1'b0;
+    assign Tile_X10Y1_NPU_ACT_WADDR4       = 1'b0;
+    assign Tile_X10Y1_NPU_ACT_WADDR5       = 1'b0;
+    assign Tile_X10Y1_NPU_ACT_WADDR6       = 1'b0;
+    assign Tile_X10Y1_NPU_ACT_WADDR7       = 1'b0;
+    assign Tile_X10Y1_NPU_ACT_WADDR8       = 1'b0;
     assign Tile_X10Y1_NPU_ACT_WDATA0       = 1'b0;
     assign Tile_X10Y1_NPU_ACT_WDATA1       = 1'b0;
     assign Tile_X10Y1_NPU_ACT_WDATA2       = 1'b0;
@@ -1383,6 +1430,7 @@ module eFPGA #(
     assign Tile_X10Y1_NPU_ACT_WDATA6       = 1'b0;
     assign Tile_X10Y1_NPU_ACT_WDATA7       = 1'b0;
     assign Tile_X10Y1_NPU_ACT_WE           = 1'b0;
+    assign Tile_X10Y1_NPU_ACT_RE           = 1'b0;
     assign Tile_X10Y1_NPU_WEIGHT_IN0       = 1'b0;
     assign Tile_X10Y1_NPU_WEIGHT_IN1       = 1'b0;
     assign Tile_X10Y1_NPU_WEIGHT_IN2       = 1'b0;
@@ -1406,6 +1454,15 @@ module eFPGA #(
     assign Tile_X10Y3_NPU_ACT_ADDR6        = 1'b0;
     assign Tile_X10Y3_NPU_ACT_ADDR7        = 1'b0;
     assign Tile_X10Y3_NPU_ACT_ADDR8        = 1'b0;
+    assign Tile_X10Y3_NPU_ACT_WADDR0       = 1'b0;
+    assign Tile_X10Y3_NPU_ACT_WADDR1       = 1'b0;
+    assign Tile_X10Y3_NPU_ACT_WADDR2       = 1'b0;
+    assign Tile_X10Y3_NPU_ACT_WADDR3       = 1'b0;
+    assign Tile_X10Y3_NPU_ACT_WADDR4       = 1'b0;
+    assign Tile_X10Y3_NPU_ACT_WADDR5       = 1'b0;
+    assign Tile_X10Y3_NPU_ACT_WADDR6       = 1'b0;
+    assign Tile_X10Y3_NPU_ACT_WADDR7       = 1'b0;
+    assign Tile_X10Y3_NPU_ACT_WADDR8       = 1'b0;
     assign Tile_X10Y3_NPU_ACT_WDATA0       = 1'b0;
     assign Tile_X10Y3_NPU_ACT_WDATA1       = 1'b0;
     assign Tile_X10Y3_NPU_ACT_WDATA2       = 1'b0;
@@ -1415,6 +1472,7 @@ module eFPGA #(
     assign Tile_X10Y3_NPU_ACT_WDATA6       = 1'b0;
     assign Tile_X10Y3_NPU_ACT_WDATA7       = 1'b0;
     assign Tile_X10Y3_NPU_ACT_WE           = 1'b0;
+    assign Tile_X10Y3_NPU_ACT_RE           = 1'b0;
     assign Tile_X10Y3_NPU_WEIGHT_IN0       = 1'b0;
     assign Tile_X10Y3_NPU_WEIGHT_IN1       = 1'b0;
     assign Tile_X10Y3_NPU_WEIGHT_IN2       = 1'b0;
@@ -1438,6 +1496,15 @@ module eFPGA #(
     assign Tile_X10Y5_NPU_ACT_ADDR6        = 1'b0;
     assign Tile_X10Y5_NPU_ACT_ADDR7        = 1'b0;
     assign Tile_X10Y5_NPU_ACT_ADDR8        = 1'b0;
+    assign Tile_X10Y5_NPU_ACT_WADDR0       = 1'b0;
+    assign Tile_X10Y5_NPU_ACT_WADDR1       = 1'b0;
+    assign Tile_X10Y5_NPU_ACT_WADDR2       = 1'b0;
+    assign Tile_X10Y5_NPU_ACT_WADDR3       = 1'b0;
+    assign Tile_X10Y5_NPU_ACT_WADDR4       = 1'b0;
+    assign Tile_X10Y5_NPU_ACT_WADDR5       = 1'b0;
+    assign Tile_X10Y5_NPU_ACT_WADDR6       = 1'b0;
+    assign Tile_X10Y5_NPU_ACT_WADDR7       = 1'b0;
+    assign Tile_X10Y5_NPU_ACT_WADDR8       = 1'b0;
     assign Tile_X10Y5_NPU_ACT_WDATA0       = 1'b0;
     assign Tile_X10Y5_NPU_ACT_WDATA1       = 1'b0;
     assign Tile_X10Y5_NPU_ACT_WDATA2       = 1'b0;
@@ -1447,6 +1514,7 @@ module eFPGA #(
     assign Tile_X10Y5_NPU_ACT_WDATA6       = 1'b0;
     assign Tile_X10Y5_NPU_ACT_WDATA7       = 1'b0;
     assign Tile_X10Y5_NPU_ACT_WE           = 1'b0;
+    assign Tile_X10Y5_NPU_ACT_RE           = 1'b0;
     assign Tile_X10Y5_NPU_WEIGHT_IN0       = 1'b0;
     assign Tile_X10Y5_NPU_WEIGHT_IN1       = 1'b0;
     assign Tile_X10Y5_NPU_WEIGHT_IN2       = 1'b0;
@@ -1470,6 +1538,15 @@ module eFPGA #(
     assign Tile_X10Y7_NPU_ACT_ADDR6        = 1'b0;
     assign Tile_X10Y7_NPU_ACT_ADDR7        = 1'b0;
     assign Tile_X10Y7_NPU_ACT_ADDR8        = 1'b0;
+    assign Tile_X10Y7_NPU_ACT_WADDR0       = 1'b0;
+    assign Tile_X10Y7_NPU_ACT_WADDR1       = 1'b0;
+    assign Tile_X10Y7_NPU_ACT_WADDR2       = 1'b0;
+    assign Tile_X10Y7_NPU_ACT_WADDR3       = 1'b0;
+    assign Tile_X10Y7_NPU_ACT_WADDR4       = 1'b0;
+    assign Tile_X10Y7_NPU_ACT_WADDR5       = 1'b0;
+    assign Tile_X10Y7_NPU_ACT_WADDR6       = 1'b0;
+    assign Tile_X10Y7_NPU_ACT_WADDR7       = 1'b0;
+    assign Tile_X10Y7_NPU_ACT_WADDR8       = 1'b0;
     assign Tile_X10Y7_NPU_ACT_WDATA0       = 1'b0;
     assign Tile_X10Y7_NPU_ACT_WDATA1       = 1'b0;
     assign Tile_X10Y7_NPU_ACT_WDATA2       = 1'b0;
@@ -1479,6 +1556,7 @@ module eFPGA #(
     assign Tile_X10Y7_NPU_ACT_WDATA6       = 1'b0;
     assign Tile_X10Y7_NPU_ACT_WDATA7       = 1'b0;
     assign Tile_X10Y7_NPU_ACT_WE           = 1'b0;
+    assign Tile_X10Y7_NPU_ACT_RE           = 1'b0;
     assign Tile_X10Y7_NPU_WEIGHT_IN0       = 1'b0;
     assign Tile_X10Y7_NPU_WEIGHT_IN1       = 1'b0;
     assign Tile_X10Y7_NPU_WEIGHT_IN2       = 1'b0;
@@ -1502,6 +1580,15 @@ module eFPGA #(
     assign Tile_X10Y9_NPU_ACT_ADDR6        = 1'b0;
     assign Tile_X10Y9_NPU_ACT_ADDR7        = 1'b0;
     assign Tile_X10Y9_NPU_ACT_ADDR8        = 1'b0;
+    assign Tile_X10Y9_NPU_ACT_WADDR0       = 1'b0;
+    assign Tile_X10Y9_NPU_ACT_WADDR1       = 1'b0;
+    assign Tile_X10Y9_NPU_ACT_WADDR2       = 1'b0;
+    assign Tile_X10Y9_NPU_ACT_WADDR3       = 1'b0;
+    assign Tile_X10Y9_NPU_ACT_WADDR4       = 1'b0;
+    assign Tile_X10Y9_NPU_ACT_WADDR5       = 1'b0;
+    assign Tile_X10Y9_NPU_ACT_WADDR6       = 1'b0;
+    assign Tile_X10Y9_NPU_ACT_WADDR7       = 1'b0;
+    assign Tile_X10Y9_NPU_ACT_WADDR8       = 1'b0;
     assign Tile_X10Y9_NPU_ACT_WDATA0       = 1'b0;
     assign Tile_X10Y9_NPU_ACT_WDATA1       = 1'b0;
     assign Tile_X10Y9_NPU_ACT_WDATA2       = 1'b0;
@@ -1511,6 +1598,7 @@ module eFPGA #(
     assign Tile_X10Y9_NPU_ACT_WDATA6       = 1'b0;
     assign Tile_X10Y9_NPU_ACT_WDATA7       = 1'b0;
     assign Tile_X10Y9_NPU_ACT_WE           = 1'b0;
+    assign Tile_X10Y9_NPU_ACT_RE           = 1'b0;
     assign Tile_X10Y9_NPU_WEIGHT_IN0       = 1'b0;
     assign Tile_X10Y9_NPU_WEIGHT_IN1       = 1'b0;
     assign Tile_X10Y9_NPU_WEIGHT_IN2       = 1'b0;
@@ -1534,6 +1622,15 @@ module eFPGA #(
     assign Tile_X10Y11_NPU_ACT_ADDR6       = 1'b0;
     assign Tile_X10Y11_NPU_ACT_ADDR7       = 1'b0;
     assign Tile_X10Y11_NPU_ACT_ADDR8       = 1'b0;
+    assign Tile_X10Y11_NPU_ACT_WADDR0      = 1'b0;
+    assign Tile_X10Y11_NPU_ACT_WADDR1      = 1'b0;
+    assign Tile_X10Y11_NPU_ACT_WADDR2      = 1'b0;
+    assign Tile_X10Y11_NPU_ACT_WADDR3      = 1'b0;
+    assign Tile_X10Y11_NPU_ACT_WADDR4      = 1'b0;
+    assign Tile_X10Y11_NPU_ACT_WADDR5      = 1'b0;
+    assign Tile_X10Y11_NPU_ACT_WADDR6      = 1'b0;
+    assign Tile_X10Y11_NPU_ACT_WADDR7      = 1'b0;
+    assign Tile_X10Y11_NPU_ACT_WADDR8      = 1'b0;
     assign Tile_X10Y11_NPU_ACT_WDATA0      = 1'b0;
     assign Tile_X10Y11_NPU_ACT_WDATA1      = 1'b0;
     assign Tile_X10Y11_NPU_ACT_WDATA2      = 1'b0;
@@ -1543,6 +1640,7 @@ module eFPGA #(
     assign Tile_X10Y11_NPU_ACT_WDATA6      = 1'b0;
     assign Tile_X10Y11_NPU_ACT_WDATA7      = 1'b0;
     assign Tile_X10Y11_NPU_ACT_WE          = 1'b0;
+    assign Tile_X10Y11_NPU_ACT_RE          = 1'b0;
     assign Tile_X10Y11_NPU_WEIGHT_IN0      = 1'b0;
     assign Tile_X10Y11_NPU_WEIGHT_IN1      = 1'b0;
     assign Tile_X10Y11_NPU_WEIGHT_IN2      = 1'b0;
@@ -1566,6 +1664,15 @@ module eFPGA #(
     assign Tile_X10Y13_NPU_ACT_ADDR6       = 1'b0;
     assign Tile_X10Y13_NPU_ACT_ADDR7       = 1'b0;
     assign Tile_X10Y13_NPU_ACT_ADDR8       = 1'b0;
+    assign Tile_X10Y13_NPU_ACT_WADDR0      = 1'b0;
+    assign Tile_X10Y13_NPU_ACT_WADDR1      = 1'b0;
+    assign Tile_X10Y13_NPU_ACT_WADDR2      = 1'b0;
+    assign Tile_X10Y13_NPU_ACT_WADDR3      = 1'b0;
+    assign Tile_X10Y13_NPU_ACT_WADDR4      = 1'b0;
+    assign Tile_X10Y13_NPU_ACT_WADDR5      = 1'b0;
+    assign Tile_X10Y13_NPU_ACT_WADDR6      = 1'b0;
+    assign Tile_X10Y13_NPU_ACT_WADDR7      = 1'b0;
+    assign Tile_X10Y13_NPU_ACT_WADDR8      = 1'b0;
     assign Tile_X10Y13_NPU_ACT_WDATA0      = 1'b0;
     assign Tile_X10Y13_NPU_ACT_WDATA1      = 1'b0;
     assign Tile_X10Y13_NPU_ACT_WDATA2      = 1'b0;
@@ -1575,6 +1682,7 @@ module eFPGA #(
     assign Tile_X10Y13_NPU_ACT_WDATA6      = 1'b0;
     assign Tile_X10Y13_NPU_ACT_WDATA7      = 1'b0;
     assign Tile_X10Y13_NPU_ACT_WE          = 1'b0;
+    assign Tile_X10Y13_NPU_ACT_RE          = 1'b0;
     assign Tile_X10Y13_NPU_WEIGHT_IN0      = 1'b0;
     assign Tile_X10Y13_NPU_WEIGHT_IN1      = 1'b0;
     assign Tile_X10Y13_NPU_WEIGHT_IN2      = 1'b0;
@@ -1598,6 +1706,15 @@ module eFPGA #(
     assign Tile_X10Y15_NPU_ACT_ADDR6       = 1'b0;
     assign Tile_X10Y15_NPU_ACT_ADDR7       = 1'b0;
     assign Tile_X10Y15_NPU_ACT_ADDR8       = 1'b0;
+    assign Tile_X10Y15_NPU_ACT_WADDR0      = 1'b0;
+    assign Tile_X10Y15_NPU_ACT_WADDR1      = 1'b0;
+    assign Tile_X10Y15_NPU_ACT_WADDR2      = 1'b0;
+    assign Tile_X10Y15_NPU_ACT_WADDR3      = 1'b0;
+    assign Tile_X10Y15_NPU_ACT_WADDR4      = 1'b0;
+    assign Tile_X10Y15_NPU_ACT_WADDR5      = 1'b0;
+    assign Tile_X10Y15_NPU_ACT_WADDR6      = 1'b0;
+    assign Tile_X10Y15_NPU_ACT_WADDR7      = 1'b0;
+    assign Tile_X10Y15_NPU_ACT_WADDR8      = 1'b0;
     assign Tile_X10Y15_NPU_ACT_WDATA0      = 1'b0;
     assign Tile_X10Y15_NPU_ACT_WDATA1      = 1'b0;
     assign Tile_X10Y15_NPU_ACT_WDATA2      = 1'b0;
@@ -1607,6 +1724,7 @@ module eFPGA #(
     assign Tile_X10Y15_NPU_ACT_WDATA6      = 1'b0;
     assign Tile_X10Y15_NPU_ACT_WDATA7      = 1'b0;
     assign Tile_X10Y15_NPU_ACT_WE          = 1'b0;
+    assign Tile_X10Y15_NPU_ACT_RE          = 1'b0;
     assign Tile_X10Y15_NPU_WEIGHT_IN0      = 1'b0;
     assign Tile_X10Y15_NPU_WEIGHT_IN1      = 1'b0;
     assign Tile_X10Y15_NPU_WEIGHT_IN2      = 1'b0;
