@@ -1,9 +1,9 @@
 `timescale 1ns / 1ps
 
 /* ===============================================================================================
- * Hold delay at the activation SRAM inputs (behavioral / FPGA version)
- * Plain feedthrough. The ASIC flow of the act_bank_container macro uses
- * MACROS/Cells/act_hold_delay.sv instead, which inserts the delay-cell chains.
+ * Hold delay at the activation SRAM inputs: plain feedthrough in all flows.
+ * The ASIC act_bank_container closes hold at the SRAM inputs through its SDC
+ * (librelane/act_bank_container/act_input_min_delay.sdc), not with delay cells.
  * =============================================================================================== */
 
 module act_hold_delay #(

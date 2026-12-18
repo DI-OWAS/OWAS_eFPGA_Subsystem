@@ -6,7 +6,7 @@ module act_bank_container #(
     parameter int ACT_WORDS        = ACT_DUAL_PORT ? 512 : 1024,
     parameter int WEIGHT_WIDTH     = 8,
     parameter int XBAR_SEL_WIDTH   = 4,
-    // Delay cells per SRAM input bit (ASIC act_hold_delay only)
+    // Unused: act_hold_delay is a feedthrough in all flows
     parameter int HOLD_DLY_STAGES  = 12,
 
     localparam int ACT_ADDR_WIDTH  = $clog2(ACT_WORDS)
@@ -36,9 +36,8 @@ module act_bank_container #(
 
     // -------------------------------------------------------------------------
     // Hold delay at the SRAM inputs.
-    // In the ASIC flow of this container, act_hold_delay (MACROS/Cells) inserts
-    // delay-cell chains for hold closure at the eFPGA interface; in all other
-    // flows it is a wire feedthrough.
+    // act_hold_delay is a wire feedthrough in all flows; the ASIC macro closes
+    // hold at the eFPGA interface through its SDC (act_input_min_delay.sdc).
     // -------------------------------------------------------------------------
     wire                               sram_we;
     wire                               sram_re;
