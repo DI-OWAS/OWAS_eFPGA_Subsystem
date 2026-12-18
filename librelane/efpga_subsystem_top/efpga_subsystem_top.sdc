@@ -71,22 +71,6 @@ set_timing_derate -late [expr 1+[expr $::env(TIME_DERATING_CONSTRAINT) / 100.0]]
 set OWAS_INSTANCE fabric_inst.eFPGA_inst
 source [file join [file dirname [info script]] eFPGA_interface eFPGA_interface.sdc]
 
-# PMP base/limit registers and their cfg bits -> eFPGA pins: no hold check. They are only
-# writable while the AXI decoupler isolates the slot (efpga_manager.sv), so they never change
-# during an access to the fabric. Setup stays timed; the dynamic PMP flags are not excluded
-set pmp_static_regs {}
-foreach c [get_cells -quiet {efpga_connector_inst.manager_inst.gen_pmp.pmp_*_addr_reg* efpga_connector_inst.slot_gen*pmp_checks_4k*}] {
-    set n [get_full_name $c]
-    if {[regexp {gen_pmp\.pmp_(base|limit)_addr_reg(\\?\[[0-9]+\\?\])+_sg13cmos5l_dfrbpq_[0-9]+_Q$} $n] ||
-        [regexp {pmp_checks_4k\\?\[[0-9]+\\?\]\.(read_en|write_en|req_priv|req_sec)_sg13cmos5l_dfrbpq_[0-9]+_Q$} $n]} {
-        lappend pmp_static_regs $c
-    }
-}
-puts "\[INFO\] PMP static regs excluded from hold into the eFPGA: [llength $pmp_static_regs] (expect 88)"
-if { [llength $pmp_static_regs] > 0 } {
-    set_false_path -hold -from $pmp_static_regs -to [get_pins fabric_inst.eFPGA_inst/*]
-}
-
 if { [info exists ::env(OPENLANE_SDC_IDEAL_CLOCKS)] && $::env(OPENLANE_SDC_IDEAL_CLOCKS) } {
     unset_propagated_clock [all_clocks]
 } else {
