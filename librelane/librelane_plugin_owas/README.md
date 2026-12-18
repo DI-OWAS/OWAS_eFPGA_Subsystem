@@ -34,6 +34,7 @@ unset they behave as before.
 | `names.py` | `Odb.ShortenNames` |
 | `lib.py` | `Lib.CombinationalClockArcs`, `Lib.CornerLibraryNames` (edit the macro's own LIB views) |
 | `sta.py` | `OpenROAD.STAMidPNRAllCorners` |
+| `clockfeed.py` | `Odb.PlaceClockFeedthrough` |
 | `rcx.py` | stops `OpenROAD.RCX` when a rules file's `LayerCount` differs from the tech LEF routing layers |
 | `scripts/odbpy/` | scripts run by `openroad -python` (`lef_utils.py`: shared LEF/master helpers) |
 | `scripts/openroad/` | Tcl run or sourced by `openroad`; `regions_wrap.tcl` is the entry script of the `Regions.*` variants |
@@ -268,6 +269,18 @@ it after the design in every corner, and tools that load several corners side
 by side tell libraries apart by that name. Insert it after STA and after any
 other LIB edit: `"+OpenROAD.STAPostPNR": Lib.CornerLibraryNames`, or
 `"+Lib.CombinationalClockArcs": Lib.CornerLibraryNames`.
+
+## Clock feed-through buffer placement
+
+`Odb.PlaceClockFeedthrough` (`CLOCK_FEEDTHROUGH_PORTS`: `[<clock input>, <clock
+output>]`) finds the one std cell on the input clock net whose output reaches the
+output clock port, directly or through one port buffer. It moves that cell to the
+nearest free row site next to the input or the output port
+(`CLOCK_FEEDTHROUGH_NEAR`: `in` or `out`) and sets dont_touch, so global placement
+cannot stretch the clock feed-through across the macro.
+`CLOCK_FEEDTHROUGH_PORT_BUFFER_MASTER` also swaps the master of the buffer that
+drives the output port (dont_touch). Insert it before detailed placement:
+`"+OpenROAD.RepairDesignPostGPL": Odb.PlaceClockFeedthrough`.
 
 ## Clock pin first (CTS latency balancing)
 

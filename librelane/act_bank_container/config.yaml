@@ -6,6 +6,7 @@ meta:
     OpenROAD.CTS: null
     "+OpenROAD.STAPostPNR": Lib.CombinationalClockArcs
     "+Lib.CombinationalClockArcs": Lib.CornerLibraryNames
+    "+OpenROAD.RepairDesignPostGPL": Odb.PlaceClockFeedthrough
 
 DESIGN_NAME: act_bank_container
 
@@ -20,7 +21,8 @@ SIGNOFF_SDC_FILE: dir::constraint.sdc
 FALLBACK_SDC: dir::constraint.sdc
 IO_PIN_ORDER_CFG: dir::pin_order.cfg
 # West pins on the NPU_SLICE east pins (abutment): pin_template.def from the combo NPU_SLICE IO placement
-# (gen_act_v2_pins.py), east pins as placed by pin_order.cfg
+# (gen_act_v2_pins.py); east pins moved onto the right edge in the bottom band (y 21.00-38.64, pitch 0.84,
+# same order)
 FP_DEF_TEMPLATE: dir::pin_template.def
 PDN_EXTEND_TO: boundary
 PDN_CFG: dir::pdn_cfg.tcl
@@ -40,6 +42,11 @@ GRT_RESIZER_HOLD_SLACK_MARGIN: 0.15
 # clk_o is clk_i buffered: model it as a combinational arc so the top's clk_i
 # propagates through it (no generated clock on clk_o in the top SDC)
 LIB_COMBINATIONAL_CLOCK_ARCS: ["clk_i->clk_o"]
+# Feed-through buffer of clk_i -> clk_o (as synthesized) next to the clk_o pin and a strong clk_o port buffer,
+# both dont_touch: keeps the clk_i -> clk_o delay short (NPU flops on clk_o see it as clock skew)
+CLOCK_FEEDTHROUGH_PORTS: [clk_i, clk_o]
+CLOCK_FEEDTHROUGH_NEAR: out
+CLOCK_FEEDTHROUGH_PORT_BUFFER_MASTER: sg13cmos5l_buf_8
 # NOTE: Use these if the setup timing is violated in the typical corner
 PL_RESIZER_SETUP_SLACK_MARGIN: 2.5
 PL_RESIZER_SETUP_MAX_BUFFER_PCT: 80
@@ -69,8 +76,9 @@ ERROR_ON_DISCONNECTED_PINS: False
 FP_SIZING: absolute
 SYNTH_STRATEGY: "AREA 2"
 
-# 2P_512x8 (261.17 x 219.77) at the 1P margins: left 17.5, right 20.7, bottom 43.90, top 14.62
-DIE_AREA: [0, 0, 299.37, 278.29]
+# 2P_512x8 (261.17 x 219.77) at x 17.5 (left strip: W pin escape), top 1.0 below the die edge, no right
+# strip (die = SRAM + PDN halo on the site grid); the bottom band holds the pin escape, the logic and the E pins
+DIE_AREA: [0, 0, 280.8, 278.29]
 PL_TARGET_DENSITY_PCT: 60
 GRT_ALLOW_CONGESTION: true
 
@@ -95,17 +103,17 @@ BOTTOM_MARGIN_MULT: 3
 # 2 (not 3): the core then ends at 158.76 (39 rows), so the last VSS TopMetal1 row (155.78)
 # lies inside the core and pdngen draws it
 TOP_MARGIN_MULT: 2
-RIGHT_MARGIN_MULT: 18
+RIGHT_MARGIN_MULT: 1
 LEFT_MARGIN_MULT: 18
 
 RT_MAX_LAYER: Metal4
 ROUTING_OBSTRUCTIONS:
-  - [Metal4, 17.5, 43.90, 278.67, 263.67]
-  - [Metal2, 17.5, 44.90, 278.67, 263.67]
+  - [Metal4, 17.5, 57.52, 278.67, 277.29]
+  - [Metal2, 17.5, 58.52, 278.67, 277.29]
 
 FP_OBSTRUCTIONS:
-  - [8.64, 42.90, 17.5, 264.37]
-  - [278.67, 42.90, 290.29, 264.37]
+  - [8.64, 56.52, 17.5, 277.99]
+  - [278.67, 56.52, 280.8, 277.99]
 GRT_ADJUSTMENT: 0.15
 VDD_NETS:
 - VDD
@@ -136,5 +144,5 @@ MACROS:
         - pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_2P_512x8_c2_bm_bist_slow_1p08V_125C.lib
     instances:
       act_sram_inst.gen_ihp_2p_512x8.u_sram_2p_512x8:
-        location: [17.5, 43.90]
+        location: [17.5, 57.52]
         orientation: N
