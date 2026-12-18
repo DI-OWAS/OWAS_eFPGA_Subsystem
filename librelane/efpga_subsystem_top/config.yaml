@@ -53,10 +53,11 @@ FP_SIZING: absolute
 DIE_AREA: [0, 0, 4000, 3940.66]
 PL_TARGET_DENSITY_PCT: 50
 PL_MAX_PHI_COEFFICIENT: 1.03
-# Placement fences (plugin): west_io = the strip between the west pins and the eFPGA (its AXI and
-# FrameData pins face west), npu_east = everything east of the eFPGA up to the core edge
+# Placement fences (plugin): axi_cfg_west = AXI and fabric config logic west of the eFPGA (its AXI and
+# FrameData pins face west), laneN = psum requant lane N in front of psum container N (its only bank_A_rdata
+# reader), npu_east = the rest of the NPU east of the eFPGA
 PLACEMENT_REGIONS:
-  west_io:
+  axi_cfg_west:
     instances:
       - "efpga_connector_inst.*"
       - "m_axi_*"
@@ -75,17 +76,60 @@ PLACEMENT_REGIONS:
       - "output*"
       - "efpga_subsystem_top*"
     # Ends 10.4 um before the eFPGA west edge (x 239.28)
+    # No gpl_max_density: GPL counts its partial blockage as fixed area in every other region (diverges)
     area: [5.76, 15.12, 228.88, 3923.92]
     utilization: 50
-    gpl_max_density: 80
     dpl_padding: 4
     absorb_margin: 25
-  npu_east:
+  lane0:
+    # Lanes: 168 um band west of the psum stack (x 3534.24), split near the container edges;
+    # at 124.8 um they exceeded the 50 % target density and GPL diverged
     instances:
-      - "npu_inst.*"
+      - "npu_inst.npu_compute_core.gen_requant_lanes\\[[]0\\[]].*"
+    area: [3366.24, 15.12, 3534.24, 506.52]
+    utilization: 70
+  lane1:
+    instances:
+      - "npu_inst.npu_compute_core.gen_requant_lanes\\[[]1\\[]].*"
+    area: [3366.24, 506.52, 3534.24, 967.68]
+    utilization: 70
+  lane2:
+    instances:
+      - "npu_inst.npu_compute_core.gen_requant_lanes\\[[]2\\[]].*"
+    area: [3366.24, 967.68, 3534.24, 1428.84]
+    utilization: 70
+  lane3:
+    instances:
+      - "npu_inst.npu_compute_core.gen_requant_lanes\\[[]3\\[]].*"
+    area: [3366.24, 1428.84, 3534.24, 1890.0]
+    utilization: 70
+  lane4:
+    instances:
+      - "npu_inst.npu_compute_core.gen_requant_lanes\\[[]4\\[]].*"
+    area: [3366.24, 1890.0, 3534.24, 2347.38]
+    utilization: 70
+  lane5:
+    instances:
+      - "npu_inst.npu_compute_core.gen_requant_lanes\\[[]5\\[]].*"
+    area: [3366.24, 2347.38, 3534.24, 2808.54]
+    utilization: 70
+  lane6:
+    instances:
+      - "npu_inst.npu_compute_core.gen_requant_lanes\\[[]6\\[]].*"
+    area: [3366.24, 2808.54, 3534.24, 3269.7]
+    utilization: 70
+  lane7:
+    instances:
+      - "npu_inst.npu_compute_core.gen_requant_lanes\\[[]7\\[]].*"
+    area: [3366.24, 3269.7, 3534.24, 3923.64]
+    utilization: 70
+  npu_east:
+    # All NPU cells but the lanes: npu_inst has only npu_compute_core cells, no other child starts with g
+    instances:
+      - "npu_inst.npu_compute_core.[!g]*"
       - "fabric_inst.NPU_*"
     # Starts at the act bank east edge: no NPU cells in the act column (banks and gaps)
-    area: [2974.17, 15.12, 3994.08, 3923.92]
+    area: [2974.17, 15.12, 3366.24, 3923.92]
     utilization: 70
 ROUTING_OBSTRUCTIONS:
   # eFPGA (239.28, 88.18, 2435.52 x 3777.48, no halo): its Metal4 OBS leaves 1.42 um slits filled by PG
