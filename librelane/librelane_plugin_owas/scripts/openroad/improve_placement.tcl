@@ -232,6 +232,8 @@ if { [info commands __regions_dpo_inner_detailed_placement] eq "" } {
         if { ![info exists ::regions_dpo_done] } {
             set ::regions_dpo_done 1
             regions_improve_placement $::env(_REGIONS_DPO_SEED)
+            # DPO ignores cell padding (seen: a wire buffer inside its neighbour's padding, DPL-0033): legalize again
+            set result [uplevel 1 [list __regions_dpo_inner_detailed_placement {*}$args]]
         }
         return $result
     }
