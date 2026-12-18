@@ -12,14 +12,6 @@ set_propagated_clock [get_clocks {clk_i}]
 ###############################################################################
 # Environment
 ###############################################################################
-set_load -pin_load 0.0060 [get_ports {act_out[7]}]
-set_load -pin_load 0.0060 [get_ports {act_out[6]}]
-set_load -pin_load 0.0060 [get_ports {act_out[5]}]
-set_load -pin_load 0.0060 [get_ports {act_out[4]}]
-set_load -pin_load 0.0060 [get_ports {act_out[3]}]
-set_load -pin_load 0.0060 [get_ports {act_out[2]}]
-set_load -pin_load 0.0060 [get_ports {act_out[1]}]
-set_load -pin_load 0.0060 [get_ports {act_out[0]}]
 set_load -pin_load 0.0060 [get_ports {bank_A_rdata[31]}]
 set_load -pin_load 0.0060 [get_ports {bank_A_rdata[30]}]
 set_load -pin_load 0.0060 [get_ports {bank_A_rdata[29]}]

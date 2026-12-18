@@ -5,17 +5,15 @@ module psum_requant_container(
   inout VSS,
 `endif
   input clk_i,
-  input rst_n,
-  input psum_lut_en,
-  input[7:0] bank_A_addr,
+  input[8:0] bank_A_addr,
   input bank_A_we,
+  input bank_A_re,
   input[31:0] bank_A_wdata,
   output[31:0] bank_A_rdata,
-  input[7:0] bank_B_addr,
+  input[8:0] bank_B_addr,
   input bank_B_we,
+  input bank_B_re,
   input[31:0] bank_B_wdata,
-  output[31:0] bank_B_rdata,
-  input[29:0] quant_cfg,
-  output[7:0] act_out
+  output[31:0] bank_B_rdata
 );
 endmodule

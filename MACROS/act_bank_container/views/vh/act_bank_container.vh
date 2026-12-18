@@ -6,18 +6,18 @@ module act_bank_container(
 `endif
   input clk_i,
   input act_we,
+  input act_re,
   input[8:0] act_addr,
+  input[8:0] act_waddr,
   input[7:0] act_wdata,
   output[7:0] act_rdata_west,
   input[7:0] weight_in_west,
   input weight_shift_en_west,
   input[3:0] xbar_sel_west,
-  output[7:0] out_act_west,
   output clk_o,
   output[7:0] act_rdata_east,
   output[7:0] weight_in_east,
   output weight_shift_en_east,
-  output[3:0] xbar_sel_east,
-  input[7:0] out_act_east
+  output[3:0] xbar_sel_east
 );
 endmodule
