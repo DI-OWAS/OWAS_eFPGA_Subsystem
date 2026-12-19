@@ -13,6 +13,11 @@ if { [info exists ::env(REGIONS_DIAG_TCL)] } {
 if { [info exists ::env(_REGIONS_HOLD_REPEATS)] || [info exists ::env(_REGIONS_HOLD_SETUP_MARGIN)] } {
     source $::env(_REGIONS_HOLD_REPEAT_TCL)
 }
+# Optional setup repair after the post-CTS hold repair (POSTCTS_SETUP_REPAIR_AFTER_HOLD, only
+# passed to Regions.ResizerTimingPostCTS), see setup_after_hold.tcl. Wraps the hold_repeat wrapper.
+if { [info exists ::env(_REGIONS_SETUP_AFTER_HOLD)] } {
+    source $::env(_REGIONS_SETUP_AFTER_HOLD_TCL)
+}
 # Optional improve_placement after legalization (DPL_IMPROVE_PLACEMENT_SEED, only passed to
 # Regions.DetailedPlacement), see improve_placement.tcl. Wraps the detailed_placement hook above.
 if { [info exists ::env(_REGIONS_DPO_SEED)] } {

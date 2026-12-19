@@ -206,6 +206,16 @@ the hold repair; the setup repair keeps it. A hold buffer only goes where that
 much setup slack remains, so logic shared by hold-critical and setup-critical
 paths can stay unrepaired with a large margin.
 
+## Setup repair after the post-CTS hold repair
+
+`POSTCTS_SETUP_REPAIR_AFTER_HOLD` (bool, default false, declared on
+`Regions.ResizerTimingPostCTS` only) makes `regions_wrap.tcl` source
+`setup_after_hold.tcl`. After the step's hold repair it legalizes, re-estimates
+the parasitics, then runs the step's setup repair and hold repair once more
+(`[INFO] setup_after_hold:` lines in the log), as if the step ran twice.
+LibreLane repairs setup only before hold, so paths that the hold buffers push
+past the setup limit stay unrepaired. Needs `PL_RESIZER_FIX_HOLD_FIRST` off.
+
 ## Second post-GRT design repair
 
 `GRT_DESIGN_REPAIR_SECOND_PASS` (bool, default false, declared on

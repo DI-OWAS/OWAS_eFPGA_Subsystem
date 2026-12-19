@@ -141,6 +141,17 @@ grt_hold_setup_variable = Variable(
     units="ns",
 )
 
+# Read by setup_after_hold.tcl. Only the Regions.ResizerTimingPostCTS variant declares it.
+setup_after_hold_variable = Variable(
+    "POSTCTS_SETUP_REPAIR_AFTER_HOLD",
+    bool,
+    "Regions.ResizerTimingPostCTS legalizes after its hold repair, then runs its setup "
+    "repair and hold repair once more (setup_after_hold.tcl), as if the step ran twice. "
+    "Repairs setup paths that the hold buffers pushed past the limit. Unset: setup "
+    "repair only before hold repair, as in LibreLane.",
+    default=False,
+)
+
 # Read by improve_placement.tcl; only the Regions.DetailedPlacement variant declares it.
 dpo_seed_variable = Variable(
     "DPL_IMPROVE_PLACEMENT_SEED",
@@ -204,6 +215,15 @@ class _WithRegions:
         hold_setup = self.config.get("GRT_HOLD_REPAIR_SETUP_MARGIN")
         if hold_setup is not None and self.id == "Regions.ResizerTimingPostGRT":
             env["_REGIONS_HOLD_SETUP_MARGIN"] = str(hold_setup)
+        setup_after_hold = self.config.get("POSTCTS_SETUP_REPAIR_AFTER_HOLD")
+        if setup_after_hold and self.id == "Regions.ResizerTimingPostCTS":
+            if self.config["PL_RESIZER_FIX_HOLD_FIRST"]:
+                raise ValueError(
+                    "POSTCTS_SETUP_REPAIR_AFTER_HOLD needs PL_RESIZER_FIX_HOLD_FIRST off: "
+                    "the hook repeats the setup repair after the hold repair"
+                )
+            env["_REGIONS_SETUP_AFTER_HOLD"] = "1"
+            env["_REGIONS_SETUP_AFTER_HOLD_TCL"] = openroad_script("setup_after_hold.tcl")
         dpo_seed = self.config.get("DPL_IMPROVE_PLACEMENT_SEED")
         if dpo_seed is not None and self.id == "Regions.DetailedPlacement":
             env["_REGIONS_DPO_SEED"] = str(dpo_seed)
@@ -248,6 +268,7 @@ for _base_id in (
                 "config_vars": _Base.config_vars
                 + [regions_variable, hold_repeat_variable, max_displacement_variable]
                 + ([grt_hold_setup_variable] if _name == "ResizerTimingPostGRT" else [])
+                + ([setup_after_hold_variable] if _name == "ResizerTimingPostCTS" else [])
                 + ([dpo_seed_variable] if _name == "DetailedPlacement" else [])
                 + ([cts_root_pins_variable] if _name == "CTS" else [])
                 + ([repair_second_pass_variable] if _name == "RepairDesignPostGRT" else []),
