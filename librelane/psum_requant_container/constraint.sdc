@@ -56,3 +56,6 @@ if { [info exists ::env(OPENLANE_SDC_IDEAL_CLOCKS)] && $::env(OPENLANE_SDC_IDEAL
     set_propagated_clock [all_clocks]
 }
 
+
+# Port delays from the top-level STA context, so internal input and output paths get timed
+source [file join [file dirname [info script]] psum_io_delay.sdc]
