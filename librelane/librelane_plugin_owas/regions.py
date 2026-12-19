@@ -52,7 +52,7 @@ class PlacementRegion:
         is legalized next to its pin instead of being pulled into the region.
         Default: off (every match joins).
     :param absorb_margin: Distance (µm). Before each legalization in the
-        ``Regions.*`` steps, cells the resizer/CTS inserted (flat names like
+        ``Regions.*`` steps, cells the resizer/CTS inserted (names like
         ``hold12``, ``clkbuf_1_0__f_clk``) that sit outside every region but
         within this distance of this one join it if at least one neighbor is in
         it and none is in another group; they are then moved just inside the

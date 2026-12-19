@@ -117,7 +117,7 @@ each legalization, every movable ungrouped cell located inside a region joins
 that region's group if at least one neighbor is in the group and none is in a
 different group. Ungrouped neighbors and port connections are allowed, so
 buffer chains, port buffers and nets leaving the region are covered. Cells the
-resizer/CTS created (flat names matching `::regions_new_cell_regexp`, a tunable
+resizer/CTS created (names matching `::regions_new_cell_regexp`, a tunable
 at the top of `regions_dpl_hook.tcl`; recheck it for another OpenROAD version)
 join the region they sit in regardless of their neighbors. Other cells with no neighbor in the region
 (e.g. logic gpl dropped there) stay outsiders and are moved out; see
