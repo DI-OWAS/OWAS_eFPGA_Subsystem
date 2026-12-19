@@ -167,6 +167,13 @@ def zero_rc_dnets(spef: str, nets: Mapping[str, List[Tuple[str, ...]]]) -> Tuple
     return "\n".join(parts) + "\n", added, unloaded
 
 
+def spef_view(spefs: Mapping[str, object], rc: str) -> str:
+    """The SPEF view a state keys ``rc`` (OpenROAD.RCX keys its views by the RCX_RULESETS keys, e.g. ``nom_*``)."""
+    if rc not in spefs:
+        raise StepException(f"No SPEF keyed '{rc}' in the input state (keys: {sorted(spefs)}). Set HIER_MODEL_RC to one.")
+    return str(spefs[rc])
+
+
 @Step.factory.register()
 class HierarchicalModel(Step):
     """
@@ -205,8 +212,8 @@ class HierarchicalModel(Step):
         Variable(
             "HIER_MODEL_RC",
             str,
-            "RC corner of the SPEF view the model is timed with.",
-            default="nom",
+            "State key of the SPEF view the model is timed with: an RCX_RULESETS key.",
+            default="nom_*",
         ),
         Variable(
             "HIER_MODEL_CHILD_SDC",
@@ -286,8 +293,7 @@ class HierarchicalModel(Step):
         netlist = str(state_in[DesignFormat.NETLIST])
         spefs = state_in[DesignFormat.SPEF] or {}
         rc = self.config["HIER_MODEL_RC"]
-        if rc not in spefs:
-            raise StepException(f"No '{rc}' SPEF in the input state (has {sorted(spefs)}).")
+        spef_in = spef_view(spefs, rc)
         macros = self.config["MACROS"] or {}
         child_sdc = self.config["HIER_MODEL_CHILD_SDC"] or {}
         unknown = sorted(set(child_sdc) - set(macros))
@@ -308,7 +314,7 @@ class HierarchicalModel(Step):
             HM_LIBS=" ".join(libs[first_view] + list(macro_libs[first_view].values())),
             HM_NETLIST=netlist,
             HM_TOP=top,
-            HM_SPEF=str(spefs[rc]),
+            HM_SPEF=spef_in,
             HM_CLOCKS=" ".join(clocks),
             HM_MACRO_CELLS=" ".join(macros),
             HM_OUT=str(inventory),
@@ -336,10 +342,10 @@ class HierarchicalModel(Step):
         if wired:
             raise StepException(f"{len(wired)} routed nets have no D_NET in the SPEF, e.g. {sorted(wired)[:5]}.")
         try:
-            text, added, unloaded = zero_rc_dnets(Path(str(spefs[rc])).read_text(), nets)
+            text, added, unloaded = zero_rc_dnets(Path(spef_in).read_text(), nets)
         except ValueError as e:
             raise StepException(str(e)) from e
-        spef = step / f"{top}.{rc}.abutted.spef"
+        spef = step / f"{Path(spef_in).stem}.abutted.spef"
         spef.write_text(text)
         info(
             f"{added} abutted nets (no DEF wiring) annotated with zero RC; {unloaded} unannotated nets "
