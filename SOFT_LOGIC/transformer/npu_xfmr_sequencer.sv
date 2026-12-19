@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/transformer/npu_xfmr_sequencer.sv
 // Module: npu_xfmr_sequencer
-// Project: CrocoScale SoC — PSUM-Subpaged (32x64) Transformer & LLM Sequencer
+// Project: OWAS SoC — PSUM-Subpaged (32x64) Transformer & LLM Sequencer
 //
 // Description:
 //   Top-level zero-soft-RAM soft-logic controller for high-efficiency general
@@ -87,12 +87,13 @@ module npu_xfmr_sequencer #(
     // Crossbar Selection per Systolic Row
     output logic [ARRAY_HEIGHT-1:0][3:0]                 crossbar_sel_o,
 
-    // Activation SRAM Memory Interfaces & Requantized Output Stream
+    // Activation SRAM Memory Interfaces (2P 512x8)
     output logic [ARRAY_HEIGHT-1:0][8:0]                 act_sram_addr_o,
+    output logic [ARRAY_HEIGHT-1:0][8:0]                 act_sram_waddr_o,
     output logic [ARRAY_HEIGHT-1:0]                      act_sram_we_o,
+    output logic [ARRAY_HEIGHT-1:0]                      act_sram_re_o,
     output logic [ARRAY_HEIGHT-1:0][ACTIVATION_WIDTH-1:0] act_sram_wdata_o,
     input  wire  [ARRAY_HEIGHT-1:0][ACTIVATION_WIDTH-1:0] act_sram_rdata_i,
-    input  wire  [ARRAY_WIDTH-1:0][ACTIVATION_WIDTH-1:0]  out_act_i,
 
     // Systolic Weight Shift Chain, Wavefront Swap & Quantizer Shift Chain
     output logic signed [ARRAY_HEIGHT-1:0][WEIGHT_WIDTH-1:0] weight_shift_in_o,
@@ -101,13 +102,15 @@ module npu_xfmr_sequencer #(
     output logic [29:0]                                  quant_shift_in_o,
     output logic                                         quant_shift_en_o,
 
-    // PSUM Bank A/B Memory Interfaces
-    output logic [7:0]                                   psum_A_addr_o,
+    // PSUM Bank A/B Memory Interfaces (512x32, requantized drain on rdata in mode 2'b11)
+    output logic [8:0]                                   psum_A_addr_o,
     output logic [ARRAY_WIDTH-1:0]                       psum_A_we_o,
     output logic signed [PSUM_WIDTH-1:0]                 psum_A_wdata_o,
-    output logic [7:0]                                   psum_B_addr_o,
+    input  wire  signed [PSUM_WIDTH-1:0]                 psum_A_rdata_i,
+    output logic [8:0]                                   psum_B_addr_o,
     output logic [ARRAY_WIDTH-1:0]                       psum_B_we_o,
-    output logic signed [PSUM_WIDTH-1:0]                 psum_B_wdata_o
+    output logic signed [PSUM_WIDTH-1:0]                 psum_B_wdata_o,
+    input  wire  signed [PSUM_WIDTH-1:0]                 psum_B_rdata_i
 );
 
     localparam logic [2:0] SEQ_COMPUTE = 3'd2;
@@ -179,15 +182,17 @@ module npu_xfmr_sequencer #(
     wire signed [PSUM_WIDTH-1:0] bias_wdata;
     wire [2:0]                   bias_blk;
     wire [ARRAY_WIDTH-1:0]       bias_we;
-    wire [7:0]                   lut_addr;
-    wire [7:0]                   lut_wdata;
+    wire [5:0]                   lut_addr;
     wire                         lut_we;
+    wire [ARRAY_WIDTH-1:0][ACTIVATION_WIDTH-1:0] out_act = {psum_A_rdata_i, psum_B_rdata_i};
 
     assign swap_weights_o      = swap_weights;
     assign array_en_o          = (state == SEQ_COMPUTE);
     assign psum_systolic_en_o  = (state == SEQ_COMPUTE);
     assign psum_skew_en_o      = (state == SEQ_COMPUTE);
     assign compute_bank_swap_o = (state == SEQ_COMPUTE) ? swap_val : 1'b0;
+    assign act_sram_waddr_o    = {ARRAY_HEIGHT{dma_act_addr}};
+    assign act_sram_re_o       = {ARRAY_HEIGHT{array_en_o}};
 
     // AXI4-Lite Control & Status Registers
     npu_xfmr_axil_csr #(
@@ -350,7 +355,6 @@ module npu_xfmr_sequencer #(
         .bias_blk_o       (bias_blk),
         .bias_we_o        (bias_we),
         .lut_addr_o       (lut_addr),
-        .lut_wdata_o      (lut_wdata),
         .lut_we_o         (lut_we)
     );
 
@@ -368,7 +372,6 @@ module npu_xfmr_sequencer #(
         .cfg_k_valid_i        (cfg_k_valid),
         .valid_m_i            (valid_m),
         .dma_act_we_i         (dma_act_we),
-        .dma_act_addr_i       (dma_act_addr),
         .crossbar_sel_o       (crossbar_sel_o),
         .comp_act_we_o        (act_sram_we_o),
         .comp_act_addr_o      (act_sram_addr_o)
@@ -391,7 +394,6 @@ module npu_xfmr_sequencer #(
         .bias_blk_i           (bias_blk),
         .bias_we_i            (bias_we),
         .lut_addr_i           (lut_addr),
-        .lut_wdata_i          (lut_wdata),
         .lut_we_i             (lut_we),
         .swap_val_o           (swap_val),
         .psum_lut_en_o        (psum_lut_en_o),
@@ -433,7 +435,7 @@ module npu_xfmr_sequencer #(
         .auto_n_blks_m1_o   (auto_n_blks_m1),
         .drain_psum_addr_o  (drain_psum_addr),
         .blk_wb_done_o      (blk_wb_done),
-        .out_act_i          (out_act_i),
+        .out_act_i          (out_act),
         .m_axi_awaddr       (m_axi_awaddr),
         .m_axi_awlen        (m_axi_awlen),
         .m_axi_awvalid      (m_axi_awvalid),

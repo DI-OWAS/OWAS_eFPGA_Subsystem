@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/transformer/npu_xfmr_psum.sv
 // Module: npu_xfmr_psum
-// Project: CrocoScale SoC — Sub-Paged (32x64) PSUM & LUT Scheduler
+// Project: OWAS SoC — Sub-Paged (32x64) PSUM & LUT Scheduler
 //
 // Description:
 //   Manages dual ping-pong PSUM SRAM banks (A and B) sub-paged into 8 output
@@ -31,17 +31,16 @@ module npu_xfmr_psum #(
     input  wire signed [PSUM_WIDTH-1:0]      bias_wdata_i,
     input  wire                        [2:0] bias_blk_i,
     input  wire        [ARRAY_WIDTH-1:0]     bias_we_i,
-    input  wire                        [7:0] lut_addr_i,
-    input  wire                        [7:0] lut_wdata_i,
+    input  wire                        [5:0] lut_addr_i,
     input  wire                              lut_we_i,
 
     // Outputs to Hardened NPU PSUM & Mode Pins
     output logic                             swap_val_o,
     output logic                             psum_lut_en_o,
-    output logic       [7:0]                 psum_A_addr_o,
+    output logic       [8:0]                 psum_A_addr_o,
     output logic       [ARRAY_WIDTH-1:0]     psum_A_we_o,
     output logic signed [PSUM_WIDTH-1:0]     psum_A_wdata_o,
-    output logic       [7:0]                 psum_B_addr_o,
+    output logic       [8:0]                 psum_B_addr_o,
     output logic       [ARRAY_WIDTH-1:0]     psum_B_we_o,
     output logic signed [PSUM_WIDTH-1:0]     psum_B_wdata_o
 );
@@ -59,7 +58,7 @@ module npu_xfmr_psum #(
 
     always_comb begin
         psum_A_wdata_o = bias_wdata_i;
-        psum_B_wdata_o = (state_i == SEQ_LUT_LOAD) ? $signed({24'd0, lut_wdata_i}) : bias_wdata_i;
+        psum_B_wdata_o = bias_wdata_i;
     end
 
     wire       need_stagger_ramp = (cur_nb_i == 3'd0) || prev_subblk_drained_i;
@@ -78,13 +77,14 @@ module npu_xfmr_psum #(
 
     wire [7:0] bias_addr         = {bias_blk_i, 5'd0};
 
-    assign psum_A_addr_o = (state_i == SEQ_PRELOAD) ? bias_addr :
-                           (state_i == SEQ_DRAIN)   ? drain_psum_addr_i :
-                           (state_i == SEQ_COMPUTE) ? (swap_val ? comp_wr_addr : comp_rd_addr) : 8'h00;
+    // Symmetric V2 systolic routing: Port A is always systolic read, Port B is always systolic write
+    assign psum_A_addr_o = (state_i == SEQ_PRELOAD) ? {1'b0, bias_addr}         :
+                           (state_i == SEQ_DRAIN)   ? {1'b0, drain_psum_addr_i} :
+                           (state_i == SEQ_COMPUTE) ? {1'b0, comp_rd_addr}      : 9'd0;
 
-    assign psum_B_addr_o = (state_i == SEQ_PRELOAD)  ? bias_addr :
-                           (state_i == SEQ_LUT_LOAD) ? lut_addr_i :
-                           (state_i == SEQ_COMPUTE)  ? (swap_val ? comp_rd_addr : comp_wr_addr) : 8'h00;
+    assign psum_B_addr_o = (state_i == SEQ_PRELOAD)  ? {1'b0, bias_addr}    :
+                           (state_i == SEQ_LUT_LOAD) ? {3'b111, lut_addr_i} :
+                           (state_i == SEQ_COMPUTE)  ? {1'b0, comp_wr_addr} : 9'd0;
 
     for (genvar gc = 0; gc < ARRAY_WIDTH; gc++) begin : gen_psum_we
         wire [5:0] col_start = 6'd9 + 6'(gc);
@@ -93,12 +93,11 @@ module npu_xfmr_psum #(
                                (!need_stagger_ramp || (sub_step_i >= col_start)) &&
                                (sub_step_i < col_end);
 
-        assign psum_A_we_o[gc] = (state_i == SEQ_PRELOAD && !swap_val) ? bias_we_i[gc] :
-                                 (swap_val ? wr_en_gc : 1'b0);
+        assign psum_A_we_o[gc] = (state_i == SEQ_PRELOAD && !swap_val) ? bias_we_i[gc] : 1'b0;
 
-        assign psum_B_we_o[gc] = (state_i == SEQ_LUT_LOAD)            ? lut_we_i :
+        assign psum_B_we_o[gc] = (state_i == SEQ_LUT_LOAD)            ? lut_we_i      :
                                  (state_i == SEQ_PRELOAD && swap_val) ? bias_we_i[gc] :
-                                 (!swap_val ? wr_en_gc : 1'b0);
+                                 wr_en_gc;
     end
 
 endmodule

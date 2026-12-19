@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CrocoScale SoC — Transformer & Sub-Paged GEMM Golden Reference Generator
+DI-OWAS SoC — Transformer & Sub-Paged GEMM Golden Reference Generator
 
 Generates bit-exact reference datasets for the PSUM-subpaged (32x64)
 Transformer & GEMM soft-logic controller:
@@ -80,7 +80,7 @@ def export_flat_mem(filename, tensor, hex_digits):
 
 
 print("=======================================================================")
-print(" >>> CrocoScale SoC: Transformer & Sub-Paged GEMM Dataset Generator <<<")
+print(" >>> DI-OWAS SoC: Transformer & Sub-Paged GEMM Dataset Generator <<<")
 print("=======================================================================")
 
 # -----------------------------------------------------------------------------

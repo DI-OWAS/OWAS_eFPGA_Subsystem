@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CrocoScale SoC — SoftLogic Unified Functional Reference Generator
+DI-OWAS SoC — SoftLogic Unified Functional Reference Generator
 - Generates comprehensive datasets for 1x1 and 3x3 multi-tile halo convolutions using PyTorch.
 - Evaluates 4 AXI DMA output drain modes (Linear, Mish LUT, MaxPool, Mish+MaxPool)
   from a single consistent network forward pass per layer.
@@ -47,7 +47,7 @@ def export_flat_mem(filename, tensor, hex_digits):
     print(f"  [EXPORT] {filename:<32} | Shape: {str(list(tensor.shape)):<18} | Elements: {len(flat_data):>8}")
 
 print("=======================================================================")
-print(" >>> CrocoScale SoC: Unified SoftLogic Functional Dataset Generator <<<")
+print(" >>> DI-OWAS SoC: Unified SoftLogic Functional Dataset Generator <<<")
 print("=======================================================================")
 
 # =============================================================================

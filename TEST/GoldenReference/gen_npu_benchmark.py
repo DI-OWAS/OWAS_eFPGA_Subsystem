@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CrocoScale SoC — NPU Performance Benchmark Reference Generator: 3x3 Im2Col + MaxPool2D
+DI-OWAS SoC — NPU Performance Benchmark Reference Generator: 3x3 Im2Col + MaxPool2D
 - Evaluates 48x48 Feature Map, Cin=128, Cout=32 (100% Hardware Grid Aligned).
 - Adds standard Keras MaxPool2D layer (2x2, stride 2).
 - Zero custom math: Standard Keras layers and TFLite INT8 post-training quantization.
@@ -23,7 +23,7 @@ CONV_H, CONV_W = 48, 48
 Cin, Cout      = 128, 32
 
 print("=======================================================================")
-print(" >>> CrocoScale SoC: 3x3 Benchmark Generator (Conv2D + MaxPool2D) <<<")
+print(" >>> DI-OWAS SoC: 3x3 Benchmark Generator (Conv2D + MaxPool2D) <<<")
 print("=======================================================================")
 
 # Build aligned Keras model: Conv2D followed by MaxPool2D

@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/flex/npu_flex_fsm.sv
 // Module: npu_flex_fsm
-// Project: CrocoScale SoC — 8-Bank (4x2) 3x3 Soft-Logic Central FSM
+// Project: OWAS SoC — 8-Bank (4x2) 3x3 Soft-Logic Central FSM
 //
 // Description:
 //   Controls the execution states (IDLE, PRELOAD, COMPUTE, LUT_LOAD, DRAIN,
@@ -49,7 +49,7 @@ module npu_flex_fsm #(
     localparam logic [2:0] SEQ_LUT_LOAD = 3'd3;
     localparam logic [2:0] SEQ_DRAIN    = 3'd4;
 
-    localparam logic [10:0] LUT_LIMIT = 11'd255;
+    localparam logic [10:0] LUT_LIMIT = 11'd63;
 
     logic [2:0] state_reg;
 

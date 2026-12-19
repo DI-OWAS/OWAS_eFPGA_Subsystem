@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CrocoScale SoC — Pretrained LLM Prompt Preprocessor (1_prepare_prompt.py)
+DI-OWAS SoC — Pretrained LLM Prompt Preprocessor (1_prepare_prompt.py)
 
 Tokenizes any user question using the pretrained Veyra2-Mango-15M-Instruct
 digit-aware ByteLevel BPE vocabulary (8,192 tokens) and formats it with the
@@ -188,7 +188,7 @@ def format_chatml(user_prompt: str, custom_system: str = "") -> str:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Prepare tokenized ChatML prompt for CrocoScale Pretrained LLM Demo.")
+    parser = argparse.ArgumentParser(description="Prepare tokenized ChatML prompt for DI-OWAS Pretrained LLM Demo.")
     parser.add_argument("--prompt", type=str, default=DEFAULT_USER_PROMPT, help="User question / chat message.")
     parser.add_argument("--system", type=str, default="", help="Optional extra system instruction.")
     parser.add_argument("--max-new-tokens", type=int, default=24, help="Maximum assistant reply tokens to generate.")
@@ -219,7 +219,7 @@ def main():
         json.dump(payload, f, indent=2)
 
     print("=======================================================================")
-    print(" >>> CrocoScale SoC: ChatML Prompt Prepared (1_prepare_prompt.py) <<<")
+    print(" >>> DI-OWAS SoC: ChatML Prompt Prepared (1_prepare_prompt.py) <<<")
     print("=======================================================================")
     print(f"  User Prompt    : {args.prompt.strip()}")
     print(f"  Prompt Tokens  : {len(prompt_ids)} BPE tokens")

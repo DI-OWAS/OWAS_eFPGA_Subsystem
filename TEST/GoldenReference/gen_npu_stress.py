@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CrocoScale SoC — 5-Layer Chained Weird-Dimension Network Golden Generator
+DI-OWAS SoC — 5-Layer Chained Weird-Dimension Network Golden Generator
 Generates an end-to-end 5-layer heterogeneous CNN (alternating 3x3 and 1x1
 convolutions, odd/even pass counts, multi-group Cout=16 concatenation,
 channel slicing, and all 4 drain modes: Linear, Mish LUT, MaxPool, Mish+MaxPool)
@@ -87,7 +87,7 @@ def export_flat_mem(filename, tensor, hex_digits):
     print(f"  [EXPORT] {filename:<24} | Shape: {str(list(tensor.shape)):<18} | Elems: {len(flat_data):>6} | Range: [{vmin:>4}, {vmax:>4}] | NonZero: {nz:>6}")
 
 print("=======================================================================")
-print(" >>> CrocoScale SoC: 5-Layer Chained Weird-Dimension Stress Net     <<<")
+print(" >>> DI-OWAS SoC: 5-Layer Chained Weird-Dimension Stress Net     <<<")
 print("=======================================================================")
 
 # -----------------------------------------------------------------------------

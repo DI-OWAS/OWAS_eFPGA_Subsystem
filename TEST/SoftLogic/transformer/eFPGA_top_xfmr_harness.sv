@@ -1,7 +1,7 @@
 // =============================================================================
 // File: TEST/SoftLogic/transformer/eFPGA_top_xfmr_harness.sv
 // Module: eFPGA_top
-// Project: CrocoScale SoC — Filelist-Swappable eFPGA_top Wrapper for Transformer
+// Project: OWAS SoC — Filelist-Swappable eFPGA_top Wrapper for Transformer
 //
 // Description:
 //   Drop-in simulation replacement for FABulous eFPGA_top that instantiates the
@@ -210,22 +210,23 @@ module eFPGA_top #(
     wire                                             fab_npu_swap_weights;
     wire        [29:0]                               fab_npu_quant_shift_in;
     wire                                             fab_npu_quant_shift_en;
-    wire        [7:0]                                fab_psum_A_addr;
+    wire        [8:0]                                fab_psum_A_addr;
     wire        [ARRAY_WIDTH-1:0]                    fab_psum_A_we;
     wire signed [PSUM_WIDTH-1:0]                     fab_psum_A_wdata;
     wire signed [PSUM_WIDTH-1:0]                     fab_psum_A_rdata;
-    wire        [7:0]                                fab_psum_B_addr;
+    wire        [8:0]                                fab_psum_B_addr;
     wire        [ARRAY_WIDTH-1:0]                    fab_psum_B_we;
     wire signed [PSUM_WIDTH-1:0]                     fab_psum_B_wdata;
     wire signed [PSUM_WIDTH-1:0]                     fab_psum_B_rdata;
     wire        [ARRAY_HEIGHT-1:0]                   fab_ext_act_sram_we;
+    wire        [ARRAY_HEIGHT-1:0]                   fab_ext_act_sram_re;
     wire        [ARRAY_HEIGHT-1:0][8:0]              fab_ext_act_sram_addr;
+    wire        [ARRAY_HEIGHT-1:0][8:0]              fab_ext_act_sram_waddr;
     wire        [ARRAY_HEIGHT-1:0][8:0]              npu_ext_act_sram_addr_w;
     wire        [ARRAY_HEIGHT-1:0][8:0]              npu_ext_act_sram_waddr_w;
     wire        [8:0]                                npu_psum_A_addr_w, npu_psum_B_addr_w;
     wire        [ARRAY_HEIGHT-1:0][ACTIVATION_WIDTH-1:0] fab_ext_act_sram_wdata;
     wire        [ARRAY_HEIGHT-1:0][ACTIVATION_WIDTH-1:0] fab_act_sram_rdata;
-    wire        [ARRAY_WIDTH-1:0][ACTIVATION_WIDTH-1:0]  fab_out_act = '0;
     wire        [3:0]                                fab_usr_irq;
     wire        [3:0]                                fab_slot_soft_rst_n;
 
@@ -237,7 +238,7 @@ module eFPGA_top #(
     endgenerate
     assign NPU_ADDR = {npu_psum_A_addr_w, npu_psum_B_addr_w};
 
-    wire unused_rdata_ok = &{1'b0, fab_psum_A_rdata, fab_psum_B_rdata, fab_slot_soft_rst_n[3:1]};
+    wire unused_rdata_ok = &{1'b0, fab_slot_soft_rst_n[3:1]};
 
     // Physical Perimeter BEL Boundary Harness
     efpga_boundary_harness #(
@@ -247,7 +248,9 @@ module eFPGA_top #(
         .WEIGHT_WIDTH    (WEIGHT_WIDTH),
         .PSUM_WIDTH      (PSUM_WIDTH),
         .CFG_AXI_M       (12'hF3E),
-        .CFG_NPU_CTRL    (12'h000),
+        .CFG_ACCUM_A     (12'hC00),
+        .CFG_ACCUM_B     (12'hC00),
+        .CFG_NPU_CTRL    (12'h704),
         .CFG_DEBUG       (24'h00_0004)
     ) u_boundary_harness (
         .clk_i                   (CLK),
@@ -418,23 +421,23 @@ module eFPGA_top #(
         .fab_npu_weight_unsigned (1'b0),
         .fab_npu_act_int4_en     (1'b0),
         .fab_npu_psum_in_shift   (2'b00),
-        .fab_npu_psum_rdata_mode (2'b00),
+        .fab_npu_psum_rdata_mode (2'b11),
         .fab_crossbar_sel        (fab_crossbar_sel),
         .fab_weight_shift_in     (fab_weight_shift_in),
         .fab_weight_shift_en     (fab_weight_shift_en),
         .fab_ext_act_sram_we     (fab_ext_act_sram_we),
-        .fab_ext_act_sram_re     ({ARRAY_HEIGHT{1'b1}}),
+        .fab_ext_act_sram_re     (fab_ext_act_sram_re),
         .fab_ext_act_sram_addr   (fab_ext_act_sram_addr),
-        .fab_ext_act_sram_waddr  (fab_ext_act_sram_addr),
+        .fab_ext_act_sram_waddr  (fab_ext_act_sram_waddr),
         .fab_ext_act_sram_wdata  (fab_ext_act_sram_wdata),
         .fab_act_sram_rdata      (fab_act_sram_rdata),
-        .fab_psum_A_addr         ({1'b0, fab_psum_A_addr}),
+        .fab_psum_A_addr         (fab_psum_A_addr),
         .fab_psum_A_we           (fab_psum_A_we),
         .fab_psum_A_re           (1'b1),
         .fab_psum_A_wdata        (fab_psum_A_wdata),
         .fab_psum_A_read_bank_sel(3'd0),
         .fab_psum_A_rdata        (fab_psum_A_rdata),
-        .fab_psum_B_addr         ({1'b0, fab_psum_B_addr}),
+        .fab_psum_B_addr         (fab_psum_B_addr),
         .fab_psum_B_we           (fab_psum_B_we),
         .fab_psum_B_re           (1'b1),
         .fab_psum_B_wdata        (fab_psum_B_wdata),
@@ -505,10 +508,11 @@ module eFPGA_top #(
         .compute_bank_swap_o  (fab_npu_compute_bank_swap),
         .crossbar_sel_o       (fab_crossbar_sel),
         .act_sram_addr_o      (fab_ext_act_sram_addr),
+        .act_sram_waddr_o     (fab_ext_act_sram_waddr),
         .act_sram_we_o        (fab_ext_act_sram_we),
+        .act_sram_re_o        (fab_ext_act_sram_re),
         .act_sram_wdata_o     (fab_ext_act_sram_wdata),
         .act_sram_rdata_i     (fab_act_sram_rdata),
-        .out_act_i            (fab_out_act),
         .weight_shift_in_o    (fab_weight_shift_in),
         .weight_shift_en_o    (fab_weight_shift_en),
         .swap_weights_o       (fab_npu_swap_weights),
@@ -517,9 +521,11 @@ module eFPGA_top #(
         .psum_A_addr_o        (fab_psum_A_addr),
         .psum_A_we_o          (fab_psum_A_we),
         .psum_A_wdata_o       (fab_psum_A_wdata),
+        .psum_A_rdata_i       (fab_psum_A_rdata),
         .psum_B_addr_o        (fab_psum_B_addr),
         .psum_B_we_o          (fab_psum_B_we),
-        .psum_B_wdata_o       (fab_psum_B_wdata)
+        .psum_B_wdata_o       (fab_psum_B_wdata),
+        .psum_B_rdata_i       (fab_psum_B_rdata)
     );
 
 endmodule

@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/flex/npu_flex_sequencer.sv
 // Module: npu_flex_sequencer
-// Project: CrocoScale SoC — 8-Bank (4x2) Dual-Mode (3x3 & 1x1) Soft-Logic Controller
+// Project: OWAS SoC — 8-Bank (4x2) Dual-Mode (3x3 & 1x1) Soft-Logic Controller
 //
 // Description:
 //   Top-level 8-bank (4x2) dual-mode (3x3 & 1x1) convolution soft-logic controller
@@ -101,12 +101,13 @@ module npu_flex_sequencer #(
     // Crossbar Selection per Systolic Row
     output logic [ARRAY_HEIGHT-1:0][3:0]                 crossbar_sel_o,
 
-    // Activation SRAM Memory Interfaces & Requantized Output Input
+    // Activation SRAM Memory Interfaces (2P 512x8)
     output logic [ARRAY_HEIGHT-1:0][8:0]                 act_sram_addr_o,
+    output logic [ARRAY_HEIGHT-1:0][8:0]                 act_sram_waddr_o,
     output logic [ARRAY_HEIGHT-1:0]                      act_sram_we_o,
+    output logic [ARRAY_HEIGHT-1:0]                      act_sram_re_o,
     output logic [ARRAY_HEIGHT-1:0][ACTIVATION_WIDTH-1:0] act_sram_wdata_o,
     input  wire  [ARRAY_HEIGHT-1:0][ACTIVATION_WIDTH-1:0] act_sram_rdata_i,
-    input  wire  [ARRAY_WIDTH-1:0][ACTIVATION_WIDTH-1:0]  out_act_i,
 
     // Systolic Weight Pre-Shift, Swap & Quant Config Timing
     output logic signed [ARRAY_HEIGHT-1:0][WEIGHT_WIDTH-1:0] weight_shift_in_o,
@@ -115,13 +116,15 @@ module npu_flex_sequencer #(
     output logic [29:0]                                  quant_shift_in_o,
     output logic                                         quant_shift_en_o,
 
-    // PSUM Bank A/B Memory Interfaces
-    output logic [7:0]                                   psum_A_addr_o,
+    // PSUM Bank A/B Memory Interfaces (512x32, requantized drain on rdata in mode 2'b11)
+    output logic [8:0]                                   psum_A_addr_o,
     output logic [ARRAY_WIDTH-1:0]                       psum_A_we_o,
     output logic signed [PSUM_WIDTH-1:0]                 psum_A_wdata_o,
-    output logic [7:0]                                   psum_B_addr_o,
+    input  wire  signed [PSUM_WIDTH-1:0]                 psum_A_rdata_i,
+    output logic [8:0]                                   psum_B_addr_o,
     output logic [ARRAY_WIDTH-1:0]                       psum_B_we_o,
-    output logic signed [PSUM_WIDTH-1:0]                 psum_B_wdata_o
+    output logic signed [PSUM_WIDTH-1:0]                 psum_B_wdata_o,
+    input  wire  signed [PSUM_WIDTH-1:0]                 psum_B_rdata_i
 );
 
     localparam logic [2:0] SEQ_COMPUTE = 3'd2;
@@ -177,8 +180,8 @@ module npu_flex_sequencer #(
 
     wire signed [PSUM_WIDTH-1:0]  bias_wdata;
     wire [ARRAY_WIDTH-1:0]        bias_we;
-    wire [7:0]                    lut_wdata;
     wire                          lut_we;
+    wire [ARRAY_WIDTH-1:0][ACTIVATION_WIDTH-1:0] out_act = {psum_A_rdata_i, psum_B_rdata_i};
 
     // -------------------------------------------------------------------------
     // Shared Read/Write Geometry Shifter, 23-Bit Channel Address & Row Bounds
@@ -253,13 +256,16 @@ module npu_flex_sequencer #(
     assign shared_row_lt_h[2] = gy_lt_hi || (gy_eq_hi && (h_eff[1:0] == 2'd3));
     assign shared_row_lt_h[3] = gy_lt_hi;
 
-    assign array_en_o            = (state == SEQ_COMPUTE);
+    // Keep clk_compute running during skewed drain so compute_core_top's pipe_A_addr shifts across columns
+    assign array_en_o            = (state == SEQ_COMPUTE) || (state == SEQ_DRAIN);
     assign psum_systolic_en_o    = (state == SEQ_COMPUTE);
     assign psum_skew_en_o        = (state == SEQ_COMPUTE) || (state == SEQ_DRAIN);
     assign compute_bank_swap_o   = (state == SEQ_COMPUTE) ? swap_val : 1'b0;
 
     assign act_sram_we_o         = (state == SEQ_DRAIN) ? drain_act_we    : dma_we;
+    assign act_sram_re_o         = ~act_sram_we_o;
     assign act_sram_addr_o       = (state == SEQ_DRAIN) ? drain_act_addr  : comp_act_addr;
+    assign act_sram_waddr_o      = act_sram_addr_o;
     assign act_sram_wdata_o      = (state == SEQ_DRAIN) ? drain_act_wdata : dma_wdata;
 
     // 1. AXI4-Lite Control & Status Register File
@@ -406,7 +412,6 @@ module npu_flex_sequencer #(
         .quant_shift_en_o       (quant_shift_en_o),
         .bias_wdata_o           (bias_wdata),
         .bias_we_o              (bias_we),
-        .lut_wdata_o            (lut_wdata),
         .lut_we_o               (lut_we)
     );
 
@@ -430,7 +435,6 @@ module npu_flex_sequencer #(
         .prev_pass_drained_i(prev_pass_drained),
         .bias_wdata_i       (bias_wdata),
         .bias_we_i          (bias_we),
-        .lut_wdata_i        (lut_wdata),
         .lut_we_i           (lut_we),
         .swap_val_o         (swap_val),
         .psum_lut_en_o      (psum_lut_en_o),
@@ -489,7 +493,7 @@ module npu_flex_sequencer #(
         .wb_ch_init_o            (wb_ch_init),
         .wb_ch_adv_o             (wb_ch_adv),
         .writer_done_o           (writer_done),
-        .out_act_i               (out_act_i),
+        .out_act_i               (out_act),
         .act_sram_rdata_i        (act_sram_rdata_i),
         .drain_act_we_o          (drain_act_we),
         .drain_act_addr_o        (drain_act_addr),

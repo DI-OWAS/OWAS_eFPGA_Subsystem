@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/flex/npu_flex_axi_writer.sv
 // Module: npu_flex_axi_writer
-// Project: CrocoScale SoC — 8-Bank (4x2) Skewed Drain & AXI4 Burst Write Engine
+// Project: DI-OWAS SoC — 8-Bank (4x2) Skewed Drain & AXI4 Burst Write Engine
 //
 // Description:
 //   Two-phase high-throughput drain and writeback engine that outputs

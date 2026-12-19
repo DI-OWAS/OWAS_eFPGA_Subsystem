@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/flex/npu_flex_axil_csr.sv
 // Module: npu_flex_axil_csr
-// Project: CrocoScale SoC — 8-Bank (4x2) eFPGA NPU Control & Status Registers
+// Project: DI-OWAS SoC — 8-Bank (4x2) eFPGA NPU Control & Status Registers
 //
 // Description:
 //   Ultra-lean write-only AXI4-Lite Slave MMIO register block for the 8-bank

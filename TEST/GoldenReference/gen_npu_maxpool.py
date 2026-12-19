@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 NPU Golden Reference Generator: Inline 2x2 Max Pooling (Stride 2)
-Project: CrocoScale SoC
+Project: DI-OWAS SoC
 
 Generates reference test vectors for:
 1. Linear INT8 Activations -> 2x2 MaxPool (Stride 2) -> 8x8x8 Output Tensor

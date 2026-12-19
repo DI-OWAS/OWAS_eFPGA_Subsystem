@@ -1,7 +1,7 @@
 // =============================================================================
 // File: TEST/SoftLogic/transformer/system/tb_npu_xfmr_gpt_chat.sv
 // Module: tb_npu_xfmr_gpt_chat
-// Project: CrocoScale SoC -- Pretrained 15.7M LLM Chatbot System Verification
+// Project: DI-OWAS SoC -- Pretrained 15.7M LLM Chatbot System Verification
 //
 // Description:
 //   End-to-end unpruned 8-layer pretrained Llama chatbot inference testbench
@@ -1791,7 +1791,7 @@ module tb_npu_xfmr_gpt_chat;
         int prompt_len, gold_gen_len, max_new_tokens, cur_len, actual_gen_cnt;
 
         $display("\n=========================================================================================");
-        $display("   CrocoScale SoC -- PRETRAINED 15.7M LLM CHATBOT SUITE (VEYRA2-MANGO-15M-INSTRUCT, W8A8)");
+        $display("   DI-OWAS SoC -- PRETRAINED 15.7M LLM CHATBOT SUITE (VEYRA2-MANGO-15M-INSTRUCT, W8A8)");
         $display("=========================================================================================");
 
         resolve_mem_dir("gpt_meta.mem", mem_dir);

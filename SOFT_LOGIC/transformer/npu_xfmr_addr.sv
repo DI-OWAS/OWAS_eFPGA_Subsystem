@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/transformer/npu_xfmr_addr.sv
 // Module: npu_xfmr_addr
-// Project: CrocoScale SoC — Transformer & Sub-Paged GEMM Activation Address Driver
+// Project: OWAS SoC — Transformer & Sub-Paged GEMM Activation Address Driver
 //
 // Description:
 //   Drives the 8 Activation SRAM bank read/write ports and the 8x8 crossbar
@@ -27,9 +27,8 @@ module npu_xfmr_addr #(
     input  wire [10:0] cfg_k_valid_i,
     input  wire [5:0]  valid_m_i,
 
-    // Preload Write Port from AXI Reader
+    // Preload Write Enable from AXI Reader
     input  wire [7:0]      dma_act_we_i,
-    input  wire [8:0]      dma_act_addr_i,
 
     // Outputs to Hardened NPU Activation SRAMs & Crossbar
     output logic [ARRAY_HEIGHT-1:0][3:0] crossbar_sel_o,
@@ -68,7 +67,7 @@ module npu_xfmr_addr #(
 
             crossbar_sel_o[r]  = row_valid ? 4'(r) : 4'b1000;
             comp_act_we_o[r]   = (state_i == SEQ_COMPUTE) ? 1'b0 : dma_act_we_i[r];
-            comp_act_addr_o[r] = (state_i == SEQ_COMPUTE) ? sram_comp_addr : dma_act_addr_i;
+            comp_act_addr_o[r] = sram_comp_addr;
         end
     end
 

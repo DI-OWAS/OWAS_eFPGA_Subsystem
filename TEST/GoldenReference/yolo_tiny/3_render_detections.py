@@ -355,7 +355,7 @@ def main():
     gold_mem_default = os.path.join(base_dir, "yolo_l9_out_axi.mem")
     default_mem = hw_mem_default if os.path.isfile(hw_mem_default) else gold_mem_default
 
-    parser = argparse.ArgumentParser(description="Step 3: Render CrocoScale NPU Tiny-YOLOv2 (13x13x125) detections & statistics.")
+    parser = argparse.ArgumentParser(description="Step 3: Render DI-OWAS NPU Tiny-YOLOv2 (13x13x125) detections & statistics.")
     parser.add_argument("--mem", default=default_mem,
                         help="Path to Layer 9 packed AXI4 output .mem file (defaults to yolo_l9_hw_out_axi.mem if present, else yolo_l9_out_axi.mem)")
     parser.add_argument("--rgb", default=os.path.join(base_dir, "input_416x416.rgb"),

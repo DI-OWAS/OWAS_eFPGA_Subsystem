@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CrocoScale SoC — Pretrained 15.7M LLM Chat Transcript & Dashboard Renderer (3_render_chat_transcript.py)
+DI-OWAS SoC — Pretrained 15.7M LLM Chat Transcript & Dashboard Renderer (3_render_chat_transcript.py)
 
 Decodes the hardware-generated token IDs and final-step 8,192-vocab INT8 logits
 dumped by tb_npu_xfmr_gpt_chat.sv (or falls back to the golden reference vectors),
@@ -158,7 +158,7 @@ def main():
     top5 = np.argsort(-probs)[:5]
 
     print("=========================================================================================")
-    print(f"   CROCOSCALE NPU — PRETRAINED 15.7M LLM CHAT TRANSCRIPT ({'RTL HARDWARE' if using_hw else 'GOLDEN REF'})")
+    print(f"   DI-OWAS NPU — PRETRAINED 15.7M LLM CHAT TRANSCRIPT ({'RTL HARDWARE' if using_hw else 'GOLDEN REF'})")
     print("=========================================================================================")
     print(f"  Model        : Veyra2-Mango-15M-Instruct (8L, d=384, GQA 6Q/2KV, SwiGLU 1024, V=8192)")
     print(f"  Prompt       : {prompt_meta['user_prompt']} ({prompt_len} ChatML BPE tokens)")
@@ -177,7 +177,7 @@ def main():
     img[0:58, :] = [26, 36, 54]
     img[58:60, :] = [0, 210, 140]
 
-    draw_text(img, 24, 20, "CROCOSCALE SOC  |  15.7M PRETRAINED LLM ON 8X8 NPU (W8A8)", [0, 230, 150], scale=2)
+    draw_text(img, 24, 20, "DI-OWAS SOC  |  15.7M PRETRAINED LLM ON 8X8 NPU (W8A8)", [0, 230, 150], scale=2)
     draw_text(img, 24, 78, "MODEL: VEYRA2-MANGO-15M-INSTRUCT  (15.0 MB INT8 WEIGHTS IN 24 MB RAM)", [160, 185, 215], scale=2)
 
     # User bubble

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CrocoScale SoC — Pretrained 15.7M LLM Golden Reference & AXI4 .mem Generator (2_generate_chat_mem.py)
+DI-OWAS SoC — Pretrained 15.7M LLM Golden Reference & AXI4 .mem Generator (2_generate_chat_mem.py)
 
 Loads pretrained Veyra2-Mango-15M-Instruct (Apache-2.0, 8 Llama Decoder Layers,
 d_model=384, GQA 6Q/2KV, head_dim=64, SwiGLU d_ffn=1024, vocab=8192), applies
@@ -664,7 +664,7 @@ def run_bit_exact_chatbot(qm: dict, prompt_ids: list, max_new_tokens: int) -> di
 
 def main():
     print("=======================================================================")
-    print(" >>> CrocoScale SoC: 15.7M LLM AXI4 .mem Generator (2_generate_chat_mem.py) <<<")
+    print(" >>> DI-OWAS SoC: 15.7M LLM AXI4 .mem Generator (2_generate_chat_mem.py) <<<")
     print("=======================================================================")
 
     cfg_path = prep_mod.ensure_model_file(MODEL_DIR, "config.json")

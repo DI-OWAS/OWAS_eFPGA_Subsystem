@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/flex/npu_flex_psum.sv
 // Module: npu_flex_psum
-// Project: CrocoScale SoC — 8-Bank (4x2) PSUM Accumulation & Drain Scheduler
+// Project: OWAS SoC — 8-Bank (4x2) PSUM Accumulation & Drain Scheduler
 //
 // Description:
 //   Manages dual ping-pong PSUM SRAM banks (A and B). Schedules AXI bias preload
@@ -33,15 +33,14 @@ module npu_flex_psum #(
     // AXI Reader Bias & LUT Write Inputs
     input  wire signed [PSUM_WIDTH-1:0]      bias_wdata_i,
     input  wire        [ARRAY_WIDTH-1:0]     bias_we_i,
-    input  wire        [7:0]                 lut_wdata_i,
     input  wire                              lut_we_i,
 
     output logic                             swap_val_o,
     output logic                             psum_lut_en_o,
-    output logic       [7:0]                 psum_A_addr_o,
+    output logic       [8:0]                 psum_A_addr_o,
     output logic       [ARRAY_WIDTH-1:0]     psum_A_we_o,
     output logic signed [PSUM_WIDTH-1:0]     psum_A_wdata_o,
-    output logic       [7:0]                 psum_B_addr_o,
+    output logic       [8:0]                 psum_B_addr_o,
     output logic       [ARRAY_WIDTH-1:0]     psum_B_we_o,
     output logic signed [PSUM_WIDTH-1:0]     psum_B_wdata_o
 );
@@ -62,7 +61,7 @@ module npu_flex_psum #(
 
     always_comb begin
         psum_A_wdata_o = bias_wdata_i;
-        psum_B_wdata_o = $signed({bias_wdata_i[31:8], lut_wdata_i});
+        psum_B_wdata_o = bias_wdata_i;
     end
 
     // Skewed drain address generator:
@@ -91,26 +90,26 @@ module npu_flex_psum #(
     wire [7:0] rd_addr    = (hold_bias_addr || k_cnt_i[8]) ? 8'h00 : k_cnt_i[7:0];
     wire [7:0] wr_addr    = k_m9[8] ? 8'h00 : k_m9[7:0];
 
-    assign psum_A_addr_o = (state_i == SEQ_DRAIN)   ? drain_addr :
-                           (state_i == SEQ_COMPUTE) ? (swap_val ? wr_addr : rd_addr) : 8'h00;
+    // Symmetric V2 systolic routing: Port A is always systolic read, Port B is always systolic write
+    assign psum_A_addr_o = (state_i == SEQ_DRAIN)   ? {1'b0, drain_addr} :
+                           (state_i == SEQ_COMPUTE) ? {1'b0, rd_addr}    : 9'd0;
 
-    assign psum_B_addr_o = (state_i == SEQ_LUT_LOAD) ? d_idx :
-                           (state_i == SEQ_COMPUTE)  ? (swap_val ? rd_addr : wr_addr) : 8'h00;
+    assign psum_B_addr_o = (state_i == SEQ_LUT_LOAD) ? {3'b111, d_idx[5:0]} :
+                           (state_i == SEQ_COMPUTE)  ? {1'b0, wr_addr}      : 9'd0;
 
     wire clr_en_base = (state_i == SEQ_COMPUTE) && !hold_bias_addr && !prev_pass_drained_i && (k_cnt_i[8:3] == 6'd0);
 
     // Write enables across ARRAY_WIDTH columns
     for (genvar gc = 0; gc < ARRAY_WIDTH; gc++) begin : gen_psum_we
-        wire borrow_gc = (k_m9[2:0] < 3'(gc));
-        wire wr_in_win = (state_i == SEQ_COMPUTE) && !(borrow_gc ? k_m9_hi_m1 : k_m9[8]);
+        wire borrow_gc  = (k_m9[2:0] < 3'(gc));
+        wire wr_in_win  = (state_i == SEQ_COMPUTE) && !(borrow_gc ? k_m9_hi_m1 : k_m9[8]);
         wire clr_in_win = clr_en_base && (k_cnt_i[2:0] < 3'(gc));
 
-        assign psum_A_we_o[gc] = (state_i == SEQ_PRELOAD && !swap_val) ? bias_we_i[gc] :
-                                 (!swap_val ? clr_in_win : wr_in_win);
+        assign psum_A_we_o[gc] = (state_i == SEQ_PRELOAD && !swap_val) ? bias_we_i[gc] : 1'b0;
 
-        assign psum_B_we_o[gc] = (state_i == SEQ_LUT_LOAD)            ? lut_we_i :
+        assign psum_B_we_o[gc] = (state_i == SEQ_LUT_LOAD)            ? lut_we_i      :
                                  (state_i == SEQ_PRELOAD && swap_val) ? bias_we_i[gc] :
-                                 (swap_val ? clr_in_win : wr_in_win);
+                                 (wr_in_win || clr_in_win);
     end
 
 endmodule

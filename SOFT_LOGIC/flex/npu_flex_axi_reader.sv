@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/flex/npu_flex_axi_reader.sv
 // Module: npu_flex_axi_reader
-// Project: CrocoScale SoC — 8-Bank (4x2) AXI4 Read Engine & Staging Controller
+// Project: OWAS SoC — 8-Bank (4x2) AXI4 Read Engine & Staging Controller
 //
 // Description:
 //   Fetches biases, quantizer configurations, systolic weights, non-linear LUT
@@ -86,7 +86,6 @@ module npu_flex_axi_reader #(
     output logic                                         quant_shift_en_o,
     output logic signed [PSUM_WIDTH-1:0]                 bias_wdata_o,
     output logic [ARRAY_WIDTH-1:0]                       bias_we_o,
-    output logic [7:0]                                   lut_wdata_o,
     output logic                                         lut_we_o
 );
 
@@ -248,14 +247,6 @@ module npu_flex_axi_reader #(
         end
     end
 
-    always_comb begin
-        case (drain_cnt_i[1:0])
-            2'd0: lut_wdata_o = m_axi_rdata[7:0];
-            2'd1: lut_wdata_o = m_axi_rdata[15:8];
-            2'd2: lut_wdata_o = m_axi_rdata[23:16];
-            2'd3: lut_wdata_o = m_axi_rdata[31:24];
-        endcase
-    end
     assign lut_we_o = (rd_state == RD_LUT_R) && m_axi_rvalid;
 
     // -------------------------------------------------------------------------
@@ -295,7 +286,7 @@ module npu_flex_axi_reader #(
             RD_QUANT_R:  m_axi_rready = 1'b1;
             RD_ACT_R:    m_axi_rready = !is_zero_beat && (mode_1x1_i ? (byte_sub_1x1 == 2'd3) : can_accept_strip_beat);
             RD_WEIGHT_R: m_axi_rready = can_shift_weight;
-            RD_LUT_R:    m_axi_rready = (drain_cnt_i[1:0] == 2'd3);
+            RD_LUT_R:    m_axi_rready = 1'b1;
             default:     m_axi_rready = 1'b0;
         endcase
     end
@@ -458,7 +449,7 @@ module npu_flex_axi_reader #(
                     end
 
                     RD_LUT_R: begin
-                        if (m_axi_rvalid && drain_cnt_i == 11'd255) begin
+                        if (m_axi_rvalid && drain_cnt_i == 11'd63) begin
                             rd_state <= RD_IDLE;
                         end
                     end

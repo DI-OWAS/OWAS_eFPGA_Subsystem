@@ -1,10 +1,10 @@
 // =============================================================================
 // File: TEST/SoftLogic/common/efpga_boundary_harness.sv
 // Module: efpga_boundary_harness
-// Project: CrocoScale SoC -- eFPGA Perimeter BEL Boundary Test Harness
+// Project: DI-OWAS SoC -- eFPGA Perimeter BEL Boundary Test Harness
 //
 // Description:
-//   Instantiates the exact physical boundary BELs of the CrocoScale 9x16 eFPGA
+//   Instantiates the exact physical boundary BELs of the OWAS 9x16 eFPGA
 //   fabric without any internal logic, multiplexers, or artificial zero-padding.
 //   Serves as a transparent, cycle-accurate physical perimeter model:
 //

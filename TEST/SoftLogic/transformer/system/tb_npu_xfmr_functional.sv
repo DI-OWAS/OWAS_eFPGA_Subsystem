@@ -1,7 +1,7 @@
 // =============================================================================
 // File: TEST/SoftLogic/transformer/system/tb_npu_xfmr_functional.sv
 // Module: tb_npu_xfmr_functional
-// Project: CrocoScale SoC — Transformer & Sub-Paged GEMM System Verification
+// Project: OWAS SoC — Transformer & Sub-Paged GEMM System Verification
 //
 // Description:
 //   End-to-end AXI-only functional verification suite for npu_xfmr_sequencer
@@ -178,19 +178,20 @@ module tb_npu_xfmr_functional;
     wire                                                 fab_npu_swap_weights;
     wire        [29:0]                                   fab_npu_quant_shift_in;
     wire                                                 fab_npu_quant_shift_en;
-    wire        [7:0]                                    fab_psum_A_addr;
+    wire        [8:0]                                    fab_psum_A_addr;
     wire        [ARRAY_WIDTH-1:0]                        fab_psum_A_we;
     wire signed [PSUM_WIDTH-1:0]                         fab_psum_A_wdata;
     wire signed [PSUM_WIDTH-1:0]                         fab_psum_A_rdata;
-    wire        [7:0]                                    fab_psum_B_addr;
+    wire        [8:0]                                    fab_psum_B_addr;
     wire        [ARRAY_WIDTH-1:0]                        fab_psum_B_we;
     wire signed [PSUM_WIDTH-1:0]                         fab_psum_B_wdata;
     wire signed [PSUM_WIDTH-1:0]                         fab_psum_B_rdata;
     wire        [ARRAY_HEIGHT-1:0]                       fab_ext_act_sram_we;
+    wire        [ARRAY_HEIGHT-1:0]                       fab_ext_act_sram_re;
     wire        [ARRAY_HEIGHT-1:0][8:0]                  fab_ext_act_sram_addr;
+    wire        [ARRAY_HEIGHT-1:0][8:0]                  fab_ext_act_sram_waddr;
     wire        [ARRAY_HEIGHT-1:0][ACTIVATION_WIDTH-1:0] fab_ext_act_sram_wdata;
     wire        [ARRAY_HEIGHT-1:0][ACTIVATION_WIDTH-1:0] fab_act_sram_rdata;
-    wire        [ARRAY_WIDTH-1:0][ACTIVATION_WIDTH-1:0]  fab_out_act = '0;
     wire        [3:0]                                    fab_slot_soft_rst_n;
 
     // Idle-only read-only PSUM diagnostic peek mux (identical to tb_npu_flex_functional)
@@ -198,7 +199,7 @@ module tb_npu_xfmr_functional;
     logic [7:0] tb_peek_addr;
     logic [2:0] tb_peek_bank;
 
-    wire [7:0]  mux_psum_A_addr = tb_peek_en ? tb_peek_addr : fab_psum_A_addr;
+    wire [8:0]  mux_psum_A_addr = tb_peek_en ? {1'b0, tb_peek_addr} : fab_psum_A_addr;
     wire [2:0]  mux_psum_A_bank = tb_peek_en ? tb_peek_bank : 3'd0;
 
     // NPU-Facing Harness Wires
@@ -317,7 +318,9 @@ module tb_npu_xfmr_functional;
         .WEIGHT_WIDTH    (WEIGHT_WIDTH),
         .PSUM_WIDTH      (PSUM_WIDTH),
         .CFG_AXI_M       (12'hF3E),
-        .CFG_NPU_CTRL    (12'h000),
+        .CFG_ACCUM_A     (12'hC00),
+        .CFG_ACCUM_B     (12'hC00),
+        .CFG_NPU_CTRL    (12'h004),
         .CFG_DEBUG       (24'h00_0004)
     ) harness_inst (
         .clk_i                   (clk),
@@ -474,23 +477,23 @@ module tb_npu_xfmr_functional;
         .fab_npu_weight_unsigned (1'b0),
         .fab_npu_act_int4_en     (1'b0),
         .fab_npu_psum_in_shift   (2'b00),
-        .fab_npu_psum_rdata_mode (2'b00),
+        .fab_npu_psum_rdata_mode (tb_peek_en ? 2'b00 : 2'b11),
         .fab_crossbar_sel        (fab_crossbar_sel),
         .fab_weight_shift_in     (fab_weight_shift_in),
         .fab_weight_shift_en     (fab_weight_shift_en),
         .fab_ext_act_sram_we     (fab_ext_act_sram_we),
-        .fab_ext_act_sram_re     ({ARRAY_HEIGHT{1'b1}}),
+        .fab_ext_act_sram_re     (fab_ext_act_sram_re),
         .fab_ext_act_sram_addr   (fab_ext_act_sram_addr),
-        .fab_ext_act_sram_waddr  (fab_ext_act_sram_addr),
+        .fab_ext_act_sram_waddr  (fab_ext_act_sram_waddr),
         .fab_ext_act_sram_wdata  (fab_ext_act_sram_wdata),
         .fab_act_sram_rdata      (fab_act_sram_rdata),
-        .fab_psum_A_addr         ({1'b0, mux_psum_A_addr}),
+        .fab_psum_A_addr         (mux_psum_A_addr),
         .fab_psum_A_we           (fab_psum_A_we),
         .fab_psum_A_re           (1'b1),
         .fab_psum_A_wdata        (fab_psum_A_wdata),
         .fab_psum_A_read_bank_sel(mux_psum_A_bank),
         .fab_psum_A_rdata        (fab_psum_A_rdata),
-        .fab_psum_B_addr         ({1'b0, fab_psum_B_addr}),
+        .fab_psum_B_addr         (fab_psum_B_addr),
         .fab_psum_B_we           (fab_psum_B_we),
         .fab_psum_B_re           (1'b1),
         .fab_psum_B_wdata        (fab_psum_B_wdata),
@@ -560,10 +563,11 @@ module tb_npu_xfmr_functional;
         .compute_bank_swap_o(fab_npu_compute_bank_swap),
         .crossbar_sel_o     (fab_crossbar_sel),
         .act_sram_addr_o    (fab_ext_act_sram_addr),
+        .act_sram_waddr_o   (fab_ext_act_sram_waddr),
         .act_sram_we_o      (fab_ext_act_sram_we),
+        .act_sram_re_o      (fab_ext_act_sram_re),
         .act_sram_wdata_o   (fab_ext_act_sram_wdata),
         .act_sram_rdata_i   (fab_act_sram_rdata),
-        .out_act_i          (fab_out_act),
         .weight_shift_in_o  (fab_weight_shift_in),
         .weight_shift_en_o  (fab_weight_shift_en),
         .swap_weights_o     (fab_npu_swap_weights),
@@ -572,9 +576,11 @@ module tb_npu_xfmr_functional;
         .psum_A_addr_o      (fab_psum_A_addr),
         .psum_A_we_o        (fab_psum_A_we),
         .psum_A_wdata_o     (fab_psum_A_wdata),
+        .psum_A_rdata_i     (fab_psum_A_rdata),
         .psum_B_addr_o      (fab_psum_B_addr),
         .psum_B_we_o        (fab_psum_B_we),
-        .psum_B_wdata_o     (fab_psum_B_wdata)
+        .psum_B_wdata_o     (fab_psum_B_wdata),
+        .psum_B_rdata_i     (fab_psum_B_rdata)
     );
 
     // Unmodified Hardened NPU Complex
@@ -895,7 +901,7 @@ module tb_npu_xfmr_functional;
         prof_active  = 1'b0;
 
         $display("\n=========================================================================================");
-        $display("   CrocoScale SoC — PSUM-SUBPAGED TRANSFORMER & GEMM SOFT-LOGIC VERIFICATION SUITE      ");
+        $display("   OWAS SoC — PSUM-SUBPAGED TRANSFORMER & GEMM SOFT-LOGIC VERIFICATION SUITE      ");
         $display("=========================================================================================");
 
         resolve_mem_dir("xfmr_lut_gelu.mem", mem_dir);

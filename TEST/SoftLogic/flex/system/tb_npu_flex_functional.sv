@@ -1,7 +1,7 @@
 // =============================================================================
 // File: TEST/SoftLogic/flex/system/tb_npu_flex_functional.sv
 // Module: tb_npu_flex_functional
-// Project: CrocoScale SoC — 8-Bank (4x2) 3x3 & 1x1 Soft-Logic Functional Suite
+// Project: OWAS SoC — 8-Bank (4x2) 3x3 & 1x1 Soft-Logic Functional Suite
 //
 // Description:
 //   End-to-end functional verification testbench for the 8-bank (4x2) dual-mode
@@ -177,19 +177,20 @@ module tb_npu_flex_functional;
     wire                                             fab_npu_swap_weights;
     wire        [29:0]                               fab_npu_quant_shift_in;
     wire                                             fab_npu_quant_shift_en;
-    wire        [7:0]                                fab_psum_A_addr;
+    wire        [8:0]                                fab_psum_A_addr;
     wire        [ARRAY_WIDTH-1:0]                    fab_psum_A_we;
     wire signed [PSUM_WIDTH-1:0]                     fab_psum_A_wdata;
     wire signed [PSUM_WIDTH-1:0]                     fab_psum_A_rdata;
-    wire        [7:0]                                fab_psum_B_addr;
+    wire        [8:0]                                fab_psum_B_addr;
     wire        [ARRAY_WIDTH-1:0]                    fab_psum_B_we;
     wire signed [PSUM_WIDTH-1:0]                     fab_psum_B_wdata;
     wire signed [PSUM_WIDTH-1:0]                     fab_psum_B_rdata;
     wire        [ARRAY_HEIGHT-1:0]                   fab_ext_act_sram_we;
+    wire        [ARRAY_HEIGHT-1:0]                   fab_ext_act_sram_re;
     wire        [ARRAY_HEIGHT-1:0][8:0]              fab_ext_act_sram_addr;
+    wire        [ARRAY_HEIGHT-1:0][8:0]              fab_ext_act_sram_waddr;
     wire        [ARRAY_HEIGHT-1:0][ACTIVATION_WIDTH-1:0] fab_ext_act_sram_wdata;
     wire        [ARRAY_HEIGHT-1:0][ACTIVATION_WIDTH-1:0] fab_act_sram_rdata;
-    wire        [ARRAY_WIDTH-1:0][ACTIVATION_WIDTH-1:0]  fab_out_act = '0;
     wire        [3:0]                                fab_slot_soft_rst_n;
 
     // Testbench PSUM Readback Override Signals (for Raw 32-bit PSUM Inspection)
@@ -197,7 +198,7 @@ module tb_npu_flex_functional;
     logic [7:0] tb_peek_addr;
     logic [2:0] tb_peek_bank;
 
-    wire [7:0]  mux_psum_A_addr = tb_peek_en ? tb_peek_addr : fab_psum_A_addr;
+    wire [8:0]  mux_psum_A_addr = tb_peek_en ? {1'b0, tb_peek_addr} : fab_psum_A_addr;
     wire [2:0]  mux_psum_A_bank = tb_peek_en ? tb_peek_bank : 3'd0;
 
     // NPU-Facing Harness Signals (Boundary Harness <-> npu_wrapper)
@@ -298,7 +299,9 @@ module tb_npu_flex_functional;
         .WEIGHT_WIDTH    (WEIGHT_WIDTH),
         .PSUM_WIDTH      (PSUM_WIDTH),
         .CFG_AXI_M       (12'hF3E),
-        .CFG_NPU_CTRL    (12'h000),
+        .CFG_ACCUM_A     (12'hC00),
+        .CFG_ACCUM_B     (12'hC00),
+        .CFG_NPU_CTRL    (12'h004),
         .CFG_DEBUG       (24'h00_0004)
     ) harness_inst (
         .clk_i                   (clk),
@@ -468,23 +471,23 @@ module tb_npu_flex_functional;
         .fab_npu_weight_unsigned (1'b0),
         .fab_npu_act_int4_en     (1'b0),
         .fab_npu_psum_in_shift   (2'b00),
-        .fab_npu_psum_rdata_mode (2'b00),
+        .fab_npu_psum_rdata_mode (tb_peek_en ? 2'b00 : 2'b11),
         .fab_crossbar_sel        (fab_crossbar_sel),
         .fab_weight_shift_in     (fab_weight_shift_in),
         .fab_weight_shift_en     (fab_weight_shift_en),
         .fab_ext_act_sram_we     (fab_ext_act_sram_we),
-        .fab_ext_act_sram_re     ({ARRAY_HEIGHT{1'b1}}),
+        .fab_ext_act_sram_re     (fab_ext_act_sram_re),
         .fab_ext_act_sram_addr   (fab_ext_act_sram_addr),
-        .fab_ext_act_sram_waddr  (fab_ext_act_sram_addr),
+        .fab_ext_act_sram_waddr  (fab_ext_act_sram_waddr),
         .fab_ext_act_sram_wdata  (fab_ext_act_sram_wdata),
         .fab_act_sram_rdata      (fab_act_sram_rdata),
-        .fab_psum_A_addr         ({1'b0, mux_psum_A_addr}),
+        .fab_psum_A_addr         (mux_psum_A_addr),
         .fab_psum_A_we           (fab_psum_A_we),
         .fab_psum_A_re           (1'b1),
         .fab_psum_A_wdata        (fab_psum_A_wdata),
         .fab_psum_A_read_bank_sel(mux_psum_A_bank),
         .fab_psum_A_rdata        (fab_psum_A_rdata),
-        .fab_psum_B_addr         ({1'b0, fab_psum_B_addr}),
+        .fab_psum_B_addr         (fab_psum_B_addr),
         .fab_psum_B_we           (fab_psum_B_we),
         .fab_psum_B_re           (1'b1),
         .fab_psum_B_wdata        (fab_psum_B_wdata),
@@ -562,10 +565,11 @@ module tb_npu_flex_functional;
         .compute_bank_swap_o  (fab_npu_compute_bank_swap),
         .crossbar_sel_o       (fab_crossbar_sel),
         .act_sram_addr_o      (fab_ext_act_sram_addr),
+        .act_sram_waddr_o     (fab_ext_act_sram_waddr),
         .act_sram_we_o        (fab_ext_act_sram_we),
+        .act_sram_re_o        (fab_ext_act_sram_re),
         .act_sram_wdata_o     (fab_ext_act_sram_wdata),
         .act_sram_rdata_i     (fab_act_sram_rdata),
-        .out_act_i            (fab_out_act),
         .weight_shift_in_o    (fab_weight_shift_in),
         .weight_shift_en_o    (fab_weight_shift_en),
         .swap_weights_o       (fab_npu_swap_weights),
@@ -574,9 +578,11 @@ module tb_npu_flex_functional;
         .psum_A_addr_o        (fab_psum_A_addr),
         .psum_A_we_o          (fab_psum_A_we),
         .psum_A_wdata_o       (fab_psum_A_wdata),
+        .psum_A_rdata_i       (fab_psum_A_rdata),
         .psum_B_addr_o        (fab_psum_B_addr),
         .psum_B_we_o          (fab_psum_B_we),
-        .psum_B_wdata_o       (fab_psum_B_wdata)
+        .psum_B_wdata_o       (fab_psum_B_wdata),
+        .psum_B_rdata_i       (fab_psum_B_rdata)
     );
 
     // =========================================================================
@@ -855,7 +861,7 @@ module tb_npu_flex_functional;
         int arb_errors;
 
         $display("\n=========================================================================================");
-        $display("   CrocoScale SoC — 8-BANK (4x2) 3x3 SOFTLOGIC + AXI-LITE CSR + AXI4 READER SUITE        ");
+        $display("   OWAS SoC — 8-BANK (4x2) 3x3 SOFTLOGIC + AXI-LITE CSR + AXI4 READER SUITE        ");
         $display("=========================================================================================");
 
         resolve_mem_dir("func_3x3_act.mem", mem_dir);
@@ -1005,7 +1011,7 @@ module tb_npu_flex_functional;
                     exp_a  = gold_modeA[flat_idx];
                     got_a  = read_ram_strip_byte(OUT_MODE_A_BASE, CONV_H, CONV_W, ch, y_glob, x_glob);
                     diff_a = (got_a > exp_a) ? (got_a - exp_a) : (exp_a - got_a);
-                    if (diff_a == 0) exact_a++; else if (diff_a <= 1) tol_a++; else begin
+                    if (!$isunknown(got_a) && diff_a == 0) exact_a++; else if (!$isunknown(got_a) && diff_a <= 1) tol_a++; else begin
                         if (err_a < 5)
                             $display("     [ERR MODE A] Y=%0d X=%0d C=%0d | Exp: %0d | Got: %0d", y_glob, x_glob, ch, exp_a, got_a);
                         err_a++;
@@ -1014,7 +1020,7 @@ module tb_npu_flex_functional;
                     exp_b  = gold_modeB[flat_idx];
                     got_b  = read_ram_strip_byte(OUT_MODE_B_BASE, CONV_H, CONV_W, ch, y_glob, x_glob);
                     diff_b = (got_b > exp_b) ? (got_b - exp_b) : (exp_b - got_b);
-                    if (diff_b == 0) exact_b++; else if (diff_b <= 1) tol_b++; else begin
+                    if (!$isunknown(got_b) && diff_b == 0) exact_b++; else if (!$isunknown(got_b) && diff_b <= 1) tol_b++; else begin
                         if (err_b < 5)
                             $display("     [ERR MODE B] Y=%0d X=%0d C=%0d | Exp: %0d | Got: %0d", y_glob, x_glob, ch, exp_b, got_b);
                         err_b++;
@@ -1035,7 +1041,7 @@ module tb_npu_flex_functional;
                     exp_c  = gold_modeC[flat_idx];
                     got_c  = read_ram_strip_byte(OUT_MODE_C_BASE, POOL_H, POOL_W, ch, y_glob, x_glob);
                     diff_c = (got_c > exp_c) ? (got_c - exp_c) : (exp_c - got_c);
-                    if (diff_c == 0) exact_c++; else if (diff_c <= 1) tol_c++; else begin
+                    if (!$isunknown(got_c) && diff_c == 0) exact_c++; else if (!$isunknown(got_c) && diff_c <= 1) tol_c++; else begin
                         if (err_c < 5)
                             $display("     [ERR MODE C] Y=%0d X=%0d C=%0d | Exp: %0d | Got: %0d", y_glob, x_glob, ch, exp_c, got_c);
                         err_c++;
@@ -1044,7 +1050,7 @@ module tb_npu_flex_functional;
                     exp_d  = gold_modeD[flat_idx];
                     got_d  = read_ram_strip_byte(OUT_MODE_D_BASE, POOL_H, POOL_W, ch, y_glob, x_glob);
                     diff_d = (got_d > exp_d) ? (got_d - exp_d) : (exp_d - got_d);
-                    if (diff_d == 0) exact_d++; else if (diff_d <= 1) tol_d++; else begin
+                    if (!$isunknown(got_d) && diff_d == 0) exact_d++; else if (!$isunknown(got_d) && diff_d <= 1) tol_d++; else begin
                         if (err_d < 5)
                             $display("     [ERR MODE D] Y=%0d X=%0d C=%0d | Exp: %0d | Got: %0d", y_glob, x_glob, ch, exp_d, got_d);
                         err_d++;

@@ -1,7 +1,7 @@
 // =============================================================================
 // File: TEST/SoftLogic/flex/system/tb_npu_flex_yolo_tiny.sv
 // Module: tb_npu_flex_yolo_tiny
-// Project: CrocoScale SoC — Full Unpruned 9-Layer Tiny-YOLOv2 Object Detection Suite
+// Project: DI-OWAS SoC — Full Unpruned 9-Layer Tiny-YOLOv2 Object Detection Suite
 //
 // Description:
 //   End-to-end 100% full, unpruned 9-layer Pascal VOC Tiny-YOLOv2 (20-class)
@@ -1192,7 +1192,7 @@ module tb_npu_flex_yolo_tiny;
         int err_l1, err_l2, err_l3, err_l4, err_l5, err_l6, err_l7, err_l8, err_l9;
 
         $display("\n=========================================================================================");
-        $display("   CrocoScale SoC — FULL UNPRUNED 9-LAYER TINY-YOLOv2 (416x416) OBJECT DETECTION SUITE   ");
+        $display("   DI-OWAS SoC — FULL UNPRUNED 9-LAYER TINY-YOLOv2 (416x416) OBJECT DETECTION SUITE   ");
         $display("=========================================================================================");
 
         resolve_mem_dir("yolo_l1_in_axi.mem", mem_dir);

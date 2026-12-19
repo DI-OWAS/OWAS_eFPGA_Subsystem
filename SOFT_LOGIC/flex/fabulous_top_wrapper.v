@@ -1,6 +1,6 @@
 `default_nettype none
 
-// CrocoScale 16x9 fabric-facing wrapper for the dual-mode (3x3 & 1x1) flex NPU controller.
+// OWAS 9x16 fabric-facing wrapper for the dual-mode (3x3 & 1x1) flex NPU controller.
 module fabulous_top_wrapper;
 
     wire clk_i;
@@ -56,17 +56,20 @@ module fabulous_top_wrapper;
     wire npu_swap_weights;
     wire [29:0] npu_quant_shift_in;
     wire npu_quant_shift_en;
-    wire [7:0] npu_psum_A_addr;
+    wire [8:0] npu_psum_A_addr;
     wire [7:0] npu_psum_A_we;
     wire [31:0] npu_psum_A_wdata;
-    wire [7:0] npu_psum_B_addr;
+    wire [31:0] npu_psum_A_rdata;
+    wire [8:0] npu_psum_B_addr;
     wire [7:0] npu_psum_B_we;
     wire [31:0] npu_psum_B_wdata;
+    wire [31:0] npu_psum_B_rdata;
     wire [7:0] npu_ext_act_sram_we;
+    wire [7:0] npu_ext_act_sram_re;
     wire [71:0] npu_ext_act_sram_addr;
+    wire [71:0] npu_ext_act_sram_waddr;
     wire [63:0] npu_ext_act_sram_wdata;
     wire [63:0] npu_act_sram_rdata;
-    wire [63:0] npu_out_act;
     wire [3:0] efpga_usr_irq_o;
 
     (* keep *) Global_Clock global_clock (.CLK(clk_i));
@@ -122,10 +125,11 @@ module fabulous_top_wrapper;
         .compute_bank_swap_o(npu_compute_bank_swap),
         .crossbar_sel_o(npu_crossbar_sel),
         .act_sram_addr_o(npu_ext_act_sram_addr),
+        .act_sram_waddr_o(npu_ext_act_sram_waddr),
         .act_sram_we_o(npu_ext_act_sram_we),
+        .act_sram_re_o(npu_ext_act_sram_re),
         .act_sram_wdata_o(npu_ext_act_sram_wdata),
         .act_sram_rdata_i(npu_act_sram_rdata),
-        .out_act_i(npu_out_act),
         .weight_shift_in_o(npu_weight_shift_in),
         .weight_shift_en_o(npu_weight_shift_en),
         .swap_weights_o(npu_swap_weights),
@@ -134,13 +138,15 @@ module fabulous_top_wrapper;
         .psum_A_addr_o(npu_psum_A_addr),
         .psum_A_we_o(npu_psum_A_we),
         .psum_A_wdata_o(npu_psum_A_wdata),
+        .psum_A_rdata_i(npu_psum_A_rdata),
         .psum_B_addr_o(npu_psum_B_addr),
         .psum_B_we_o(npu_psum_B_we),
-        .psum_B_wdata_o(npu_psum_B_wdata)
+        .psum_B_wdata_o(npu_psum_B_wdata),
+        .psum_B_rdata_i(npu_psum_B_rdata)
     );
 
     (* keep, BEL = "X0Y16.A" *)
-    AXIL_S_BEL croco_X0Y16_A (
+    AXIL_S_BEL owas_X0Y16_A (
         .FAB_AWADDR0(s_axil_awaddr[0]),
         .FAB_AWADDR1(s_axil_awaddr[1]),
         .FAB_AWADDR2(s_axil_awaddr[2]),
@@ -264,7 +270,7 @@ module fabulous_top_wrapper;
         .TIE_OFF_ARBURST(1'b1),
         .TIE_OFF_ARLOCK(1'b1),
         .TIE_OFF_ARCACHE(1'b1)
-    ) croco_X0Y10_A (
+    ) owas_X0Y10_A (
         .FAB_AWADDR0(m_axi_awaddr[0]),
         .FAB_AWADDR1(m_axi_awaddr[1]),
         .FAB_AWADDR2(m_axi_awaddr[2]),
@@ -428,7 +434,15 @@ module fabulous_top_wrapper;
     );
 
     (* keep, BEL = "X4Y0.A" *)
-    NPU_CTRL_CFG_BEL croco_X4Y0_A (
+    NPU_CTRL_CFG_BEL #(
+        .STATIC_MODE_EN(1'b1),
+        .STATIC_ACT_UNSIGNED(1'b0),
+        .STATIC_WEIGHT_UNSIGNED(1'b0),
+        .STATIC_ACT_INT_FOUR_EN(1'b0),
+        .STATIC_PSUM_IN_SHIFT(2'b00),
+        .STATIC_RDATA_MODE_EN(1'b1),
+        .STATIC_RDATA_MODE(2'b11)
+    ) owas_X4Y0_A (
         .FAB_ARRAY_EN(npu_array_en),
         .FAB_PSUM_SYSTOLIC_EN(npu_psum_systolic_en),
         .FAB_PSUM_SKEW_EN(npu_psum_skew_en),
@@ -469,7 +483,10 @@ module fabulous_top_wrapper;
     );
 
     (* keep, BEL = "X9Y0.A" *)
-    NPU_ACCUM_SRAM_BEL croco_X9Y0_A (
+    NPU_ACCUM_SRAM_BEL #(
+        .STATIC_RE_EN(1'b1),
+        .STATIC_RE_VAL(1'b1)
+    ) owas_X9Y0_A (
         .FAB_ADDR0(npu_psum_A_addr[0]),
         .FAB_ADDR1(npu_psum_A_addr[1]),
         .FAB_ADDR2(npu_psum_A_addr[2]),
@@ -478,6 +495,7 @@ module fabulous_top_wrapper;
         .FAB_ADDR5(npu_psum_A_addr[5]),
         .FAB_ADDR6(npu_psum_A_addr[6]),
         .FAB_ADDR7(npu_psum_A_addr[7]),
+        .FAB_ADDR8(npu_psum_A_addr[8]),
         .FAB_WE0(npu_psum_A_we[0]),
         .FAB_WE1(npu_psum_A_we[1]),
         .FAB_WE2(npu_psum_A_we[2]),
@@ -517,11 +535,46 @@ module fabulous_top_wrapper;
         .FAB_WDATA28(npu_psum_A_wdata[28]),
         .FAB_WDATA29(npu_psum_A_wdata[29]),
         .FAB_WDATA30(npu_psum_A_wdata[30]),
-        .FAB_WDATA31(npu_psum_A_wdata[31])
+        .FAB_WDATA31(npu_psum_A_wdata[31]),
+        .FAB_RDATA0(npu_psum_A_rdata[0]),
+        .FAB_RDATA1(npu_psum_A_rdata[1]),
+        .FAB_RDATA2(npu_psum_A_rdata[2]),
+        .FAB_RDATA3(npu_psum_A_rdata[3]),
+        .FAB_RDATA4(npu_psum_A_rdata[4]),
+        .FAB_RDATA5(npu_psum_A_rdata[5]),
+        .FAB_RDATA6(npu_psum_A_rdata[6]),
+        .FAB_RDATA7(npu_psum_A_rdata[7]),
+        .FAB_RDATA8(npu_psum_A_rdata[8]),
+        .FAB_RDATA9(npu_psum_A_rdata[9]),
+        .FAB_RDATA10(npu_psum_A_rdata[10]),
+        .FAB_RDATA11(npu_psum_A_rdata[11]),
+        .FAB_RDATA12(npu_psum_A_rdata[12]),
+        .FAB_RDATA13(npu_psum_A_rdata[13]),
+        .FAB_RDATA14(npu_psum_A_rdata[14]),
+        .FAB_RDATA15(npu_psum_A_rdata[15]),
+        .FAB_RDATA16(npu_psum_A_rdata[16]),
+        .FAB_RDATA17(npu_psum_A_rdata[17]),
+        .FAB_RDATA18(npu_psum_A_rdata[18]),
+        .FAB_RDATA19(npu_psum_A_rdata[19]),
+        .FAB_RDATA20(npu_psum_A_rdata[20]),
+        .FAB_RDATA21(npu_psum_A_rdata[21]),
+        .FAB_RDATA22(npu_psum_A_rdata[22]),
+        .FAB_RDATA23(npu_psum_A_rdata[23]),
+        .FAB_RDATA24(npu_psum_A_rdata[24]),
+        .FAB_RDATA25(npu_psum_A_rdata[25]),
+        .FAB_RDATA26(npu_psum_A_rdata[26]),
+        .FAB_RDATA27(npu_psum_A_rdata[27]),
+        .FAB_RDATA28(npu_psum_A_rdata[28]),
+        .FAB_RDATA29(npu_psum_A_rdata[29]),
+        .FAB_RDATA30(npu_psum_A_rdata[30]),
+        .FAB_RDATA31(npu_psum_A_rdata[31])
     );
 
     (* keep, BEL = "X9Y17.A" *)
-    NPU_ACCUM_SRAM_BEL croco_X9Y17_A (
+    NPU_ACCUM_SRAM_BEL #(
+        .STATIC_RE_EN(1'b1),
+        .STATIC_RE_VAL(1'b1)
+    ) owas_X9Y17_A (
         .FAB_ADDR0(npu_psum_B_addr[0]),
         .FAB_ADDR1(npu_psum_B_addr[1]),
         .FAB_ADDR2(npu_psum_B_addr[2]),
@@ -530,6 +583,7 @@ module fabulous_top_wrapper;
         .FAB_ADDR5(npu_psum_B_addr[5]),
         .FAB_ADDR6(npu_psum_B_addr[6]),
         .FAB_ADDR7(npu_psum_B_addr[7]),
+        .FAB_ADDR8(npu_psum_B_addr[8]),
         .FAB_WE0(npu_psum_B_we[0]),
         .FAB_WE1(npu_psum_B_we[1]),
         .FAB_WE2(npu_psum_B_we[2]),
@@ -569,12 +623,44 @@ module fabulous_top_wrapper;
         .FAB_WDATA28(npu_psum_B_wdata[28]),
         .FAB_WDATA29(npu_psum_B_wdata[29]),
         .FAB_WDATA30(npu_psum_B_wdata[30]),
-        .FAB_WDATA31(npu_psum_B_wdata[31])
+        .FAB_WDATA31(npu_psum_B_wdata[31]),
+        .FAB_RDATA0(npu_psum_B_rdata[0]),
+        .FAB_RDATA1(npu_psum_B_rdata[1]),
+        .FAB_RDATA2(npu_psum_B_rdata[2]),
+        .FAB_RDATA3(npu_psum_B_rdata[3]),
+        .FAB_RDATA4(npu_psum_B_rdata[4]),
+        .FAB_RDATA5(npu_psum_B_rdata[5]),
+        .FAB_RDATA6(npu_psum_B_rdata[6]),
+        .FAB_RDATA7(npu_psum_B_rdata[7]),
+        .FAB_RDATA8(npu_psum_B_rdata[8]),
+        .FAB_RDATA9(npu_psum_B_rdata[9]),
+        .FAB_RDATA10(npu_psum_B_rdata[10]),
+        .FAB_RDATA11(npu_psum_B_rdata[11]),
+        .FAB_RDATA12(npu_psum_B_rdata[12]),
+        .FAB_RDATA13(npu_psum_B_rdata[13]),
+        .FAB_RDATA14(npu_psum_B_rdata[14]),
+        .FAB_RDATA15(npu_psum_B_rdata[15]),
+        .FAB_RDATA16(npu_psum_B_rdata[16]),
+        .FAB_RDATA17(npu_psum_B_rdata[17]),
+        .FAB_RDATA18(npu_psum_B_rdata[18]),
+        .FAB_RDATA19(npu_psum_B_rdata[19]),
+        .FAB_RDATA20(npu_psum_B_rdata[20]),
+        .FAB_RDATA21(npu_psum_B_rdata[21]),
+        .FAB_RDATA22(npu_psum_B_rdata[22]),
+        .FAB_RDATA23(npu_psum_B_rdata[23]),
+        .FAB_RDATA24(npu_psum_B_rdata[24]),
+        .FAB_RDATA25(npu_psum_B_rdata[25]),
+        .FAB_RDATA26(npu_psum_B_rdata[26]),
+        .FAB_RDATA27(npu_psum_B_rdata[27]),
+        .FAB_RDATA28(npu_psum_B_rdata[28]),
+        .FAB_RDATA29(npu_psum_B_rdata[29]),
+        .FAB_RDATA30(npu_psum_B_rdata[30]),
+        .FAB_RDATA31(npu_psum_B_rdata[31])
     );
 
     // Slice 0 is at Y16; slice 7 is at Y2. Bus slices follow that order.
     (* keep, BEL = "X10Y16.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y16_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y16_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[0]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[1]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[2]),
@@ -584,6 +670,15 @@ module fabulous_top_wrapper;
         .FAB_ACT_ADDR6(npu_ext_act_sram_addr[6]),
         .FAB_ACT_ADDR7(npu_ext_act_sram_addr[7]),
         .FAB_ACT_ADDR8(npu_ext_act_sram_addr[8]),
+        .FAB_ACT_WADDR0(npu_ext_act_sram_waddr[0]),
+        .FAB_ACT_WADDR1(npu_ext_act_sram_waddr[1]),
+        .FAB_ACT_WADDR2(npu_ext_act_sram_waddr[2]),
+        .FAB_ACT_WADDR3(npu_ext_act_sram_waddr[3]),
+        .FAB_ACT_WADDR4(npu_ext_act_sram_waddr[4]),
+        .FAB_ACT_WADDR5(npu_ext_act_sram_waddr[5]),
+        .FAB_ACT_WADDR6(npu_ext_act_sram_waddr[6]),
+        .FAB_ACT_WADDR7(npu_ext_act_sram_waddr[7]),
+        .FAB_ACT_WADDR8(npu_ext_act_sram_waddr[8]),
         .FAB_ACT_WDATA0(npu_ext_act_sram_wdata[0]),
         .FAB_ACT_WDATA1(npu_ext_act_sram_wdata[1]),
         .FAB_ACT_WDATA2(npu_ext_act_sram_wdata[2]),
@@ -612,20 +707,13 @@ module fabulous_top_wrapper;
         .FAB_XBAR_SEL1(npu_crossbar_sel[1]),
         .FAB_XBAR_SEL2(npu_crossbar_sel[2]),
         .FAB_XBAR_SEL3(npu_crossbar_sel[3]),
-        .FAB_OUT_ACT0(npu_out_act[0]),
-        .FAB_OUT_ACT1(npu_out_act[1]),
-        .FAB_OUT_ACT2(npu_out_act[2]),
-        .FAB_OUT_ACT3(npu_out_act[3]),
-        .FAB_OUT_ACT4(npu_out_act[4]),
-        .FAB_OUT_ACT5(npu_out_act[5]),
-        .FAB_OUT_ACT6(npu_out_act[6]),
-        .FAB_OUT_ACT7(npu_out_act[7]),
         .FAB_ACT_WE(npu_ext_act_sram_we[0]),
+        .FAB_ACT_RE(npu_ext_act_sram_re[0]),
         .FAB_WEIGHT_SHIFT_EN(npu_weight_shift_en[0])
     );
 
     (* keep, BEL = "X10Y14.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y14_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y14_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[9]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[10]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[11]),
@@ -635,6 +723,15 @@ module fabulous_top_wrapper;
         .FAB_ACT_ADDR6(npu_ext_act_sram_addr[15]),
         .FAB_ACT_ADDR7(npu_ext_act_sram_addr[16]),
         .FAB_ACT_ADDR8(npu_ext_act_sram_addr[17]),
+        .FAB_ACT_WADDR0(npu_ext_act_sram_waddr[9]),
+        .FAB_ACT_WADDR1(npu_ext_act_sram_waddr[10]),
+        .FAB_ACT_WADDR2(npu_ext_act_sram_waddr[11]),
+        .FAB_ACT_WADDR3(npu_ext_act_sram_waddr[12]),
+        .FAB_ACT_WADDR4(npu_ext_act_sram_waddr[13]),
+        .FAB_ACT_WADDR5(npu_ext_act_sram_waddr[14]),
+        .FAB_ACT_WADDR6(npu_ext_act_sram_waddr[15]),
+        .FAB_ACT_WADDR7(npu_ext_act_sram_waddr[16]),
+        .FAB_ACT_WADDR8(npu_ext_act_sram_waddr[17]),
         .FAB_ACT_WDATA0(npu_ext_act_sram_wdata[8]),
         .FAB_ACT_WDATA1(npu_ext_act_sram_wdata[9]),
         .FAB_ACT_WDATA2(npu_ext_act_sram_wdata[10]),
@@ -663,20 +760,13 @@ module fabulous_top_wrapper;
         .FAB_XBAR_SEL1(npu_crossbar_sel[5]),
         .FAB_XBAR_SEL2(npu_crossbar_sel[6]),
         .FAB_XBAR_SEL3(npu_crossbar_sel[7]),
-        .FAB_OUT_ACT0(npu_out_act[8]),
-        .FAB_OUT_ACT1(npu_out_act[9]),
-        .FAB_OUT_ACT2(npu_out_act[10]),
-        .FAB_OUT_ACT3(npu_out_act[11]),
-        .FAB_OUT_ACT4(npu_out_act[12]),
-        .FAB_OUT_ACT5(npu_out_act[13]),
-        .FAB_OUT_ACT6(npu_out_act[14]),
-        .FAB_OUT_ACT7(npu_out_act[15]),
         .FAB_ACT_WE(npu_ext_act_sram_we[1]),
+        .FAB_ACT_RE(npu_ext_act_sram_re[1]),
         .FAB_WEIGHT_SHIFT_EN(npu_weight_shift_en[1])
     );
 
     (* keep, BEL = "X10Y12.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y12_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y12_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[18]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[19]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[20]),
@@ -686,6 +776,15 @@ module fabulous_top_wrapper;
         .FAB_ACT_ADDR6(npu_ext_act_sram_addr[24]),
         .FAB_ACT_ADDR7(npu_ext_act_sram_addr[25]),
         .FAB_ACT_ADDR8(npu_ext_act_sram_addr[26]),
+        .FAB_ACT_WADDR0(npu_ext_act_sram_waddr[18]),
+        .FAB_ACT_WADDR1(npu_ext_act_sram_waddr[19]),
+        .FAB_ACT_WADDR2(npu_ext_act_sram_waddr[20]),
+        .FAB_ACT_WADDR3(npu_ext_act_sram_waddr[21]),
+        .FAB_ACT_WADDR4(npu_ext_act_sram_waddr[22]),
+        .FAB_ACT_WADDR5(npu_ext_act_sram_waddr[23]),
+        .FAB_ACT_WADDR6(npu_ext_act_sram_waddr[24]),
+        .FAB_ACT_WADDR7(npu_ext_act_sram_waddr[25]),
+        .FAB_ACT_WADDR8(npu_ext_act_sram_waddr[26]),
         .FAB_ACT_WDATA0(npu_ext_act_sram_wdata[16]),
         .FAB_ACT_WDATA1(npu_ext_act_sram_wdata[17]),
         .FAB_ACT_WDATA2(npu_ext_act_sram_wdata[18]),
@@ -714,20 +813,13 @@ module fabulous_top_wrapper;
         .FAB_XBAR_SEL1(npu_crossbar_sel[9]),
         .FAB_XBAR_SEL2(npu_crossbar_sel[10]),
         .FAB_XBAR_SEL3(npu_crossbar_sel[11]),
-        .FAB_OUT_ACT0(npu_out_act[16]),
-        .FAB_OUT_ACT1(npu_out_act[17]),
-        .FAB_OUT_ACT2(npu_out_act[18]),
-        .FAB_OUT_ACT3(npu_out_act[19]),
-        .FAB_OUT_ACT4(npu_out_act[20]),
-        .FAB_OUT_ACT5(npu_out_act[21]),
-        .FAB_OUT_ACT6(npu_out_act[22]),
-        .FAB_OUT_ACT7(npu_out_act[23]),
         .FAB_ACT_WE(npu_ext_act_sram_we[2]),
+        .FAB_ACT_RE(npu_ext_act_sram_re[2]),
         .FAB_WEIGHT_SHIFT_EN(npu_weight_shift_en[2])
     );
 
     (* keep, BEL = "X10Y10.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y10_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y10_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[27]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[28]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[29]),
@@ -737,6 +829,15 @@ module fabulous_top_wrapper;
         .FAB_ACT_ADDR6(npu_ext_act_sram_addr[33]),
         .FAB_ACT_ADDR7(npu_ext_act_sram_addr[34]),
         .FAB_ACT_ADDR8(npu_ext_act_sram_addr[35]),
+        .FAB_ACT_WADDR0(npu_ext_act_sram_waddr[27]),
+        .FAB_ACT_WADDR1(npu_ext_act_sram_waddr[28]),
+        .FAB_ACT_WADDR2(npu_ext_act_sram_waddr[29]),
+        .FAB_ACT_WADDR3(npu_ext_act_sram_waddr[30]),
+        .FAB_ACT_WADDR4(npu_ext_act_sram_waddr[31]),
+        .FAB_ACT_WADDR5(npu_ext_act_sram_waddr[32]),
+        .FAB_ACT_WADDR6(npu_ext_act_sram_waddr[33]),
+        .FAB_ACT_WADDR7(npu_ext_act_sram_waddr[34]),
+        .FAB_ACT_WADDR8(npu_ext_act_sram_waddr[35]),
         .FAB_ACT_WDATA0(npu_ext_act_sram_wdata[24]),
         .FAB_ACT_WDATA1(npu_ext_act_sram_wdata[25]),
         .FAB_ACT_WDATA2(npu_ext_act_sram_wdata[26]),
@@ -765,20 +866,13 @@ module fabulous_top_wrapper;
         .FAB_XBAR_SEL1(npu_crossbar_sel[13]),
         .FAB_XBAR_SEL2(npu_crossbar_sel[14]),
         .FAB_XBAR_SEL3(npu_crossbar_sel[15]),
-        .FAB_OUT_ACT0(npu_out_act[24]),
-        .FAB_OUT_ACT1(npu_out_act[25]),
-        .FAB_OUT_ACT2(npu_out_act[26]),
-        .FAB_OUT_ACT3(npu_out_act[27]),
-        .FAB_OUT_ACT4(npu_out_act[28]),
-        .FAB_OUT_ACT5(npu_out_act[29]),
-        .FAB_OUT_ACT6(npu_out_act[30]),
-        .FAB_OUT_ACT7(npu_out_act[31]),
         .FAB_ACT_WE(npu_ext_act_sram_we[3]),
+        .FAB_ACT_RE(npu_ext_act_sram_re[3]),
         .FAB_WEIGHT_SHIFT_EN(npu_weight_shift_en[3])
     );
 
     (* keep, BEL = "X10Y8.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y8_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y8_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[36]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[37]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[38]),
@@ -788,6 +882,15 @@ module fabulous_top_wrapper;
         .FAB_ACT_ADDR6(npu_ext_act_sram_addr[42]),
         .FAB_ACT_ADDR7(npu_ext_act_sram_addr[43]),
         .FAB_ACT_ADDR8(npu_ext_act_sram_addr[44]),
+        .FAB_ACT_WADDR0(npu_ext_act_sram_waddr[36]),
+        .FAB_ACT_WADDR1(npu_ext_act_sram_waddr[37]),
+        .FAB_ACT_WADDR2(npu_ext_act_sram_waddr[38]),
+        .FAB_ACT_WADDR3(npu_ext_act_sram_waddr[39]),
+        .FAB_ACT_WADDR4(npu_ext_act_sram_waddr[40]),
+        .FAB_ACT_WADDR5(npu_ext_act_sram_waddr[41]),
+        .FAB_ACT_WADDR6(npu_ext_act_sram_waddr[42]),
+        .FAB_ACT_WADDR7(npu_ext_act_sram_waddr[43]),
+        .FAB_ACT_WADDR8(npu_ext_act_sram_waddr[44]),
         .FAB_ACT_WDATA0(npu_ext_act_sram_wdata[32]),
         .FAB_ACT_WDATA1(npu_ext_act_sram_wdata[33]),
         .FAB_ACT_WDATA2(npu_ext_act_sram_wdata[34]),
@@ -816,20 +919,13 @@ module fabulous_top_wrapper;
         .FAB_XBAR_SEL1(npu_crossbar_sel[17]),
         .FAB_XBAR_SEL2(npu_crossbar_sel[18]),
         .FAB_XBAR_SEL3(npu_crossbar_sel[19]),
-        .FAB_OUT_ACT0(npu_out_act[32]),
-        .FAB_OUT_ACT1(npu_out_act[33]),
-        .FAB_OUT_ACT2(npu_out_act[34]),
-        .FAB_OUT_ACT3(npu_out_act[35]),
-        .FAB_OUT_ACT4(npu_out_act[36]),
-        .FAB_OUT_ACT5(npu_out_act[37]),
-        .FAB_OUT_ACT6(npu_out_act[38]),
-        .FAB_OUT_ACT7(npu_out_act[39]),
         .FAB_ACT_WE(npu_ext_act_sram_we[4]),
+        .FAB_ACT_RE(npu_ext_act_sram_re[4]),
         .FAB_WEIGHT_SHIFT_EN(npu_weight_shift_en[4])
     );
 
     (* keep, BEL = "X10Y6.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y6_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y6_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[45]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[46]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[47]),
@@ -839,6 +935,15 @@ module fabulous_top_wrapper;
         .FAB_ACT_ADDR6(npu_ext_act_sram_addr[51]),
         .FAB_ACT_ADDR7(npu_ext_act_sram_addr[52]),
         .FAB_ACT_ADDR8(npu_ext_act_sram_addr[53]),
+        .FAB_ACT_WADDR0(npu_ext_act_sram_waddr[45]),
+        .FAB_ACT_WADDR1(npu_ext_act_sram_waddr[46]),
+        .FAB_ACT_WADDR2(npu_ext_act_sram_waddr[47]),
+        .FAB_ACT_WADDR3(npu_ext_act_sram_waddr[48]),
+        .FAB_ACT_WADDR4(npu_ext_act_sram_waddr[49]),
+        .FAB_ACT_WADDR5(npu_ext_act_sram_waddr[50]),
+        .FAB_ACT_WADDR6(npu_ext_act_sram_waddr[51]),
+        .FAB_ACT_WADDR7(npu_ext_act_sram_waddr[52]),
+        .FAB_ACT_WADDR8(npu_ext_act_sram_waddr[53]),
         .FAB_ACT_WDATA0(npu_ext_act_sram_wdata[40]),
         .FAB_ACT_WDATA1(npu_ext_act_sram_wdata[41]),
         .FAB_ACT_WDATA2(npu_ext_act_sram_wdata[42]),
@@ -867,20 +972,13 @@ module fabulous_top_wrapper;
         .FAB_XBAR_SEL1(npu_crossbar_sel[21]),
         .FAB_XBAR_SEL2(npu_crossbar_sel[22]),
         .FAB_XBAR_SEL3(npu_crossbar_sel[23]),
-        .FAB_OUT_ACT0(npu_out_act[40]),
-        .FAB_OUT_ACT1(npu_out_act[41]),
-        .FAB_OUT_ACT2(npu_out_act[42]),
-        .FAB_OUT_ACT3(npu_out_act[43]),
-        .FAB_OUT_ACT4(npu_out_act[44]),
-        .FAB_OUT_ACT5(npu_out_act[45]),
-        .FAB_OUT_ACT6(npu_out_act[46]),
-        .FAB_OUT_ACT7(npu_out_act[47]),
         .FAB_ACT_WE(npu_ext_act_sram_we[5]),
+        .FAB_ACT_RE(npu_ext_act_sram_re[5]),
         .FAB_WEIGHT_SHIFT_EN(npu_weight_shift_en[5])
     );
 
     (* keep, BEL = "X10Y4.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y4_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y4_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[54]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[55]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[56]),
@@ -890,6 +988,15 @@ module fabulous_top_wrapper;
         .FAB_ACT_ADDR6(npu_ext_act_sram_addr[60]),
         .FAB_ACT_ADDR7(npu_ext_act_sram_addr[61]),
         .FAB_ACT_ADDR8(npu_ext_act_sram_addr[62]),
+        .FAB_ACT_WADDR0(npu_ext_act_sram_waddr[54]),
+        .FAB_ACT_WADDR1(npu_ext_act_sram_waddr[55]),
+        .FAB_ACT_WADDR2(npu_ext_act_sram_waddr[56]),
+        .FAB_ACT_WADDR3(npu_ext_act_sram_waddr[57]),
+        .FAB_ACT_WADDR4(npu_ext_act_sram_waddr[58]),
+        .FAB_ACT_WADDR5(npu_ext_act_sram_waddr[59]),
+        .FAB_ACT_WADDR6(npu_ext_act_sram_waddr[60]),
+        .FAB_ACT_WADDR7(npu_ext_act_sram_waddr[61]),
+        .FAB_ACT_WADDR8(npu_ext_act_sram_waddr[62]),
         .FAB_ACT_WDATA0(npu_ext_act_sram_wdata[48]),
         .FAB_ACT_WDATA1(npu_ext_act_sram_wdata[49]),
         .FAB_ACT_WDATA2(npu_ext_act_sram_wdata[50]),
@@ -918,20 +1025,13 @@ module fabulous_top_wrapper;
         .FAB_XBAR_SEL1(npu_crossbar_sel[25]),
         .FAB_XBAR_SEL2(npu_crossbar_sel[26]),
         .FAB_XBAR_SEL3(npu_crossbar_sel[27]),
-        .FAB_OUT_ACT0(npu_out_act[48]),
-        .FAB_OUT_ACT1(npu_out_act[49]),
-        .FAB_OUT_ACT2(npu_out_act[50]),
-        .FAB_OUT_ACT3(npu_out_act[51]),
-        .FAB_OUT_ACT4(npu_out_act[52]),
-        .FAB_OUT_ACT5(npu_out_act[53]),
-        .FAB_OUT_ACT6(npu_out_act[54]),
-        .FAB_OUT_ACT7(npu_out_act[55]),
         .FAB_ACT_WE(npu_ext_act_sram_we[6]),
+        .FAB_ACT_RE(npu_ext_act_sram_re[6]),
         .FAB_WEIGHT_SHIFT_EN(npu_weight_shift_en[6])
     );
 
     (* keep, BEL = "X10Y2.A" *)
-    NPU_SLICE_DATA_SRAM_BEL croco_X10Y2_A (
+    NPU_SLICE_DATA_SRAM_BEL owas_X10Y2_A (
         .FAB_ACT_ADDR0(npu_ext_act_sram_addr[63]),
         .FAB_ACT_ADDR1(npu_ext_act_sram_addr[64]),
         .FAB_ACT_ADDR2(npu_ext_act_sram_addr[65]),
@@ -941,6 +1041,15 @@ module fabulous_top_wrapper;
         .FAB_ACT_ADDR6(npu_ext_act_sram_addr[69]),
         .FAB_ACT_ADDR7(npu_ext_act_sram_addr[70]),
         .FAB_ACT_ADDR8(npu_ext_act_sram_addr[71]),
+        .FAB_ACT_WADDR0(npu_ext_act_sram_waddr[63]),
+        .FAB_ACT_WADDR1(npu_ext_act_sram_waddr[64]),
+        .FAB_ACT_WADDR2(npu_ext_act_sram_waddr[65]),
+        .FAB_ACT_WADDR3(npu_ext_act_sram_waddr[66]),
+        .FAB_ACT_WADDR4(npu_ext_act_sram_waddr[67]),
+        .FAB_ACT_WADDR5(npu_ext_act_sram_waddr[68]),
+        .FAB_ACT_WADDR6(npu_ext_act_sram_waddr[69]),
+        .FAB_ACT_WADDR7(npu_ext_act_sram_waddr[70]),
+        .FAB_ACT_WADDR8(npu_ext_act_sram_waddr[71]),
         .FAB_ACT_WDATA0(npu_ext_act_sram_wdata[56]),
         .FAB_ACT_WDATA1(npu_ext_act_sram_wdata[57]),
         .FAB_ACT_WDATA2(npu_ext_act_sram_wdata[58]),
@@ -969,37 +1078,30 @@ module fabulous_top_wrapper;
         .FAB_XBAR_SEL1(npu_crossbar_sel[29]),
         .FAB_XBAR_SEL2(npu_crossbar_sel[30]),
         .FAB_XBAR_SEL3(npu_crossbar_sel[31]),
-        .FAB_OUT_ACT0(npu_out_act[56]),
-        .FAB_OUT_ACT1(npu_out_act[57]),
-        .FAB_OUT_ACT2(npu_out_act[58]),
-        .FAB_OUT_ACT3(npu_out_act[59]),
-        .FAB_OUT_ACT4(npu_out_act[60]),
-        .FAB_OUT_ACT5(npu_out_act[61]),
-        .FAB_OUT_ACT6(npu_out_act[62]),
-        .FAB_OUT_ACT7(npu_out_act[63]),
         .FAB_ACT_WE(npu_ext_act_sram_we[7]),
+        .FAB_ACT_RE(npu_ext_act_sram_re[7]),
         .FAB_WEIGHT_SHIFT_EN(npu_weight_shift_en[7])
     );
 
     // Software-controllable fabric soft reset via DEBUG_OUT[0] and direct bypass IRQ.
     (* keep, BEL = "X1Y17.A" *)
-    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) croco_X1Y17_A (
+    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) owas_X1Y17_A (
         .FAB_USR_IRQ(efpga_usr_irq_o[0]),
         .FAB_DEBUG_OUT0(rst_n)
     );
 
     (* keep, BEL = "X2Y17.A" *)
-    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) croco_X2Y17_A (
+    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) owas_X2Y17_A (
         .FAB_USR_IRQ(efpga_usr_irq_o[1])
     );
 
     (* keep, BEL = "X3Y17.A" *)
-    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) croco_X3Y17_A (
+    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) owas_X3Y17_A (
         .FAB_USR_IRQ(efpga_usr_irq_o[2])
     );
 
     (* keep, BEL = "X4Y17.A" *)
-    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) croco_X4Y17_A (
+    SOC_DEBUG_CTRL_BEL #(.BYPASS_RST(1'b1), .BYPASS_IRQ(1'b1)) owas_X4Y17_A (
         .FAB_USR_IRQ(efpga_usr_irq_o[3])
     );
 

@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/transformer/npu_xfmr_fsm.sv
 // Module: npu_xfmr_fsm
-// Project: CrocoScale SoC — Transformer & Sub-Paged GEMM Central FSM
+// Project: DI-OWAS SoC — Transformer & Sub-Paged GEMM Central FSM
 //
 // Description:
 //   Orchestrates execution states (IDLE, PRELOAD, COMPUTE, LUT_LOAD, DRAIN)

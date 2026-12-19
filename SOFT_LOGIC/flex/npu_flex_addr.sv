@@ -1,7 +1,7 @@
 // =============================================================================
 // File: SOFT_LOGIC/flex/npu_flex_addr.sv
 // Module: npu_flex_addr
-// Project: CrocoScale SoC — Direct-Bank 8-SRAM (4x2) 3x3 & 1x1 Address & Crossbar Driver
+// Project: DI-OWAS SoC — Direct-Bank 8-SRAM (4x2) 3x3 & 1x1 Address & Crossbar Driver
 //
 // Description:
 //   Generates dual-mode (3x3 im2col and 1x1 pointwise) activation SRAM read

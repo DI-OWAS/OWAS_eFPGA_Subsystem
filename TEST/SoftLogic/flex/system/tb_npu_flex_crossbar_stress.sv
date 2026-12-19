@@ -1,7 +1,7 @@
 // =============================================================================
 // File: TEST/SoftLogic/flex/system/tb_npu_flex_crossbar_stress.sv
 // Module: tb_npu_flex_crossbar_stress
-// Project: CrocoScale SoC — 5-Layer Chained Weird-Dimension CNN + Shared-Bus Stress Suite
+// Project: DI-OWAS SoC — 5-Layer Chained Weird-Dimension CNN + Shared-Bus Stress Suite
 //
 // Description:
 //   End-to-end 5-layer heterogeneous CNN inference stress testbench for the
@@ -58,7 +58,7 @@ module tb_npu_flex_crossbar_stress;
     localparam int L5_H = 13, L5_W = 19, L5_CIN = 7,  L5_COUT = 8,  L5_PASSES = 8;
 
     // =========================================================================
-    // Crossbar & Memory Map Parameters (Matching CrocoScale_SoC.sv)
+    // Crossbar & Memory Map Parameters (Matching diowas_top.v)
     // =========================================================================
     localparam int S_COUNT      = 2; // S0: TB CPU Master | S1: eFPGA Subsystem DMA Master
     localparam int M_COUNT      = 3; // M0: System AXI RAM | M1: Global eFPGA Manager | M2: Slot 0 Control
@@ -1489,7 +1489,7 @@ module tb_npu_flex_crossbar_stress;
         int err_l1, err_l2, err_l3, err_l4, err_l5;
 
         $display("\n=========================================================================================");
-        $display("   CrocoScale SoC — 5-LAYER CHAINED WEIRD-DIM CNN + RANDOM SHARED-BUS STRESS SUITE       ");
+        $display("   DI-OWAS SoC — 5-LAYER CHAINED WEIRD-DIM CNN + RANDOM SHARED-BUS STRESS SUITE       ");
         $display("=========================================================================================");
 
         resolve_mem_dir("stress_l1_in_act.mem", mem_dir);

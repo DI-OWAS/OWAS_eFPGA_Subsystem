@@ -1,11 +1,11 @@
 // =============================================================================
 // File: SOFT_LOGIC/transformer/npu_xfmr_axi_reader.sv
 // Module: npu_xfmr_axi_reader
-// Project: CrocoScale SoC — Zero-Soft-RAM Transformer & GEMM AXI4 Read Engine
+// Project: OWAS SoC — Zero-Soft-RAM Transformer & GEMM AXI4 Read Engine
 //
 // Description:
 //   Multiplier-free, zero-soft-RAM AXI4 Read & Direct-Streaming Engine sized
-//   strictly for the 1,152-FLUT CrocoScale FABulous eFPGA fabric:
+//   strictly for the 1,152-FLUT OWAS FABulous eFPGA fabric:
 //   - Adaptive Activation SRAM packing (K<=1024 for M<=4, K<=512 for M<=8,
 //     K<=256 for M<=16, K<=128 for M<=32) plus single-burst contiguous M=1
 //     activation loading (compact_m1_i).
@@ -97,8 +97,7 @@ module npu_xfmr_axi_reader #(
     output logic signed [PSUM_WIDTH-1:0]                 bias_wdata_o,
     output logic [2:0]                                   bias_blk_o,
     output logic [ARRAY_WIDTH-1:0]                       bias_we_o,
-    output logic [7:0]                                   lut_addr_o,
-    output logic [7:0]                                   lut_wdata_o,
+    output logic [5:0]                                   lut_addr_o,
     output logic                                         lut_we_o
 );
 
@@ -158,7 +157,6 @@ module npu_xfmr_axi_reader #(
     logic        zbias_active;
     logic [2:0]  zbias_blk;
 
-    logic [1:0]  lut_byte_sub;
     logic [1:0]  lut_settle_cnt;
     logic        lut_done_latched;
 
@@ -220,20 +218,12 @@ module npu_xfmr_axi_reader #(
     assign weight_shift_in_o = {m_axi_rdata, m_axi_rdata};
     assign weight_shift_en_o = w_beat_fire ? (w_beat[3] ? 8'hF0 : 8'h0F) : 8'h00;
 
-    // Direct Quantizer Shift & Direct 4-Byte-per-Beat LUT Writeback
+    // Direct Quantizer Shift & Packed 4x8b Back-of-Bank-B LUT Writeback
     assign quant_shift_in_o = m_axi_rdata[29:0];
     assign quant_shift_en_o = (rd_state == RD_QUANT_R) && m_axi_rvalid;
 
-    assign lut_addr_o = {beat_cnt[5:0], lut_byte_sub};
-    always_comb begin
-        case (lut_byte_sub)
-            2'd0: lut_wdata_o = m_axi_rdata[7:0];
-            2'd1: lut_wdata_o = m_axi_rdata[15:8];
-            2'd2: lut_wdata_o = m_axi_rdata[23:16];
-            2'd3: lut_wdata_o = m_axi_rdata[31:24];
-        endcase
-    end
-    assign lut_we_o = (rd_state == RD_LUT_R) && m_axi_rvalid;
+    assign lut_addr_o = beat_cnt[5:0];
+    assign lut_we_o   = (rd_state == RD_LUT_R) && m_axi_rvalid;
 
     assign preload_ready_o   = (state_i == SEQ_PRELOAD) && act_load_done &&
                                bias_load_done && !zbias_active && w_blk_buffered;
@@ -279,7 +269,7 @@ module npu_xfmr_axi_reader #(
                 m_axi_arlen   = 8'd63;
             end
             RD_LUT_R: begin
-                m_axi_rready  = (lut_byte_sub == 2'd3);
+                m_axi_rready  = 1'b1;
             end
             RD_QUANT_AR: begin
                 m_axi_arvalid = 1'b1;
@@ -311,7 +301,6 @@ module npu_xfmr_axi_reader #(
             bias_load_done    <= 1'b0;
             zbias_active      <= 1'b0;
             zbias_blk         <= 3'd0;
-            lut_byte_sub      <= 2'd0;
             lut_settle_cnt    <= 2'd0;
             lut_done_latched  <= 1'b0;
         end else begin
@@ -381,13 +370,11 @@ module npu_xfmr_axi_reader #(
                         end
                     end else if (start_drain_i && lut_en_i) begin
                         beat_cnt         <= 6'd0;
-                        lut_byte_sub     <= 2'd0;
                         lut_settle_cnt   <= 2'd0;
                         lut_done_latched <= 1'b0;
                         rd_state         <= RD_LUT_AR;
                     end else if ((state_i == SEQ_LUT_LOAD) && !lut_done_latched) begin
                         beat_cnt       <= 6'd0;
-                        lut_byte_sub   <= 2'd0;
                         lut_settle_cnt <= 2'd0;
                         rd_state       <= RD_LUT_AR;
                     end else if (drain_quant_req_i) begin
@@ -501,25 +488,19 @@ module npu_xfmr_axi_reader #(
 
                 RD_LUT_AR: begin
                     if (m_axi_arready) begin
-                        beat_cnt     <= 6'd0;
-                        lut_byte_sub <= 2'd0;
-                        rd_state     <= RD_LUT_R;
+                        beat_cnt <= 6'd0;
+                        rd_state <= RD_LUT_R;
                     end
                 end
 
                 RD_LUT_R: begin
                     if (m_axi_rvalid) begin
-                        if (lut_byte_sub == 2'd3) begin
-                            lut_byte_sub <= 2'd0;
-                            if (m_axi_rlast) begin
-                                beat_cnt       <= 6'd0;
-                                lut_settle_cnt <= 2'd0;
-                                rd_state       <= RD_LUT_SETTLE;
-                            end else begin
-                                beat_cnt <= beat_cnt + 6'd1;
-                            end
+                        if (m_axi_rlast) begin
+                            beat_cnt       <= 6'd0;
+                            lut_settle_cnt <= 2'd0;
+                            rd_state       <= RD_LUT_SETTLE;
                         end else begin
-                            lut_byte_sub <= lut_byte_sub + 2'd1;
+                            beat_cnt <= beat_cnt + 6'd1;
                         end
                     end
                 end
