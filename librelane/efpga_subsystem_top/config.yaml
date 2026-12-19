@@ -19,7 +19,8 @@ meta:
     "-Odb.AddPDNObstructions": Odb.RemoveMacroObstructions
     "-Odb.RemovePDNObstructions": Odb.RestoreMacroMasters
     "+Odb.RestoreMacroMasters": OpenROAD.CheckPowerGrid
-    "+OpenROAD.STAPostPNR": Lib.CornerLibraryNames
+    "+OpenROAD.STAPostPNR": Lib.HierarchicalModel
+    "+Lib.HierarchicalModel": Lib.CornerLibraryNames
     "OpenROAD.STAMidPNR*": OpenROAD.STAMidPNRAllCorners
 
 DESIGN_NAME: efpga_subsystem_top
@@ -340,6 +341,30 @@ HOLD_REPAIR_REPEATS: 12
 PL_RESIZER_HOLD_SLACK_MARGIN: 0.15
 GRT_RESIZER_HOLD_SLACK_MARGIN: 0.15
 GRT_HOLD_REPAIR_SETUP_MARGIN: 0.25
+# Macro LIB views = fabric_timing hierarchical model (Lib.HierarchicalModel). The OpenSTA 3.1.0 binary
+# (HIER_MODEL_STA) is machine-specific and set by the launcher, the step skips with a warning without it
+HIER_MODEL_VIEWS:
+  typ: nom_typ_1p20V_25C
+  slow: nom_slow_1p08V_125C
+  fast: nom_fast_1p32V_m40C
+# Per-view eFPGA min-delay SDC (the inner blocks of eFPGA_interface.sdc): fabric_timing sets only
+# FABRIC_INSTANCE and FABRIC_CORNER_MAP, so the packed file with its OWAS_INSTANCE loader does not apply
+HIER_MODEL_CHILD_SDC:
+  eFPGA:
+    "nom_typ_1p20V_25C": dir::eFPGA_interface/eFPGA_interface__nom_typ_1p20V_25C.sdc
+    "nom_slow_1p08V_125C": dir::eFPGA_interface/eFPGA_interface__nom_slow_1p08V_125C.sdc
+    "nom_fast_1p32V_m40C": dir::eFPGA_interface/eFPGA_interface__nom_fast_1p32V_m40C.sdc
+# Asynchronous reset inputs and the edge that releases them (the step checks this set against the design)
+HIER_MODEL_RESET_EDGES:
+  rst_efpga_connector_n_i: rise
+  rst_efpga_fabric_n_i: rise
+HIER_MODEL_PULSE: false
+# Input slew (ns) and load (pF) points of the model tables, as in the standalone model
+HIER_MODEL_GRID:
+  clock: [0, 0.02, 0.1, 0.25, 0.5, 0.8, 1.0, 1.2]
+  data: [0, 0.02, 0.1, 0.25, 0.5, 0.8]
+  loads: [0, 0.005, 0.02, 0.05, 0.1, 0.2]
+HIER_MODEL_JOBS: 8
 # npu_core_clk is generated on act bank 3 clk_o. OpenROAD's post-CTS latency balancer starts at the
 # macro's first output pin (act LEF pins are alphabetical), finds no sinks and inserts no delay
 # buffers; the plugin puts clk_o first in a LEF copy (Odb.MacroClockPinFirst)
