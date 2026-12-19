@@ -140,13 +140,13 @@ PLACEMENT_REGIONS:
     area: [2955.6, 15.12, 3366.24, 3923.92]
     utilization: 70
 ROUTING_OBSTRUCTIONS:
-  # eFPGA (196.08, 88.18, 2478.72 x 3792.6, no halo): its Metal4 OBS leaves 1.42 um slits filled by PG
+  # eFPGA (196.08, 88.18, 2478.72 x 3790.92, no halo): its Metal4 OBS leaves 1.42 um slits filled by PG
   # pins; GRT counted them as capacity and routed over the macro, which DRT cannot fix
-  - [Metal4, 196.08, 88.18, 2674.8, 3880.78]
+  - [Metal4, 196.08, 88.18, 2674.8, 3879.1]
   # No Metal3 obstruction: the eFPGA has no bottom halo, so there is no free lane above its S-edge pins
   # eFPGA: its TopMetal1 OBS is removed for the top PDN (REMOVE_MACRO_OBSTRUCTIONS) and only
   # covered the FLUT field; keep signal TopMetal1 off the whole macro
-  - [TopMetal1, 196.08, 88.18, 2674.8, 3880.78]
+  - [TopMetal1, 196.08, 88.18, 2674.8, 3879.1]
   # psum stack (8 x 449.28 x 460.3, abutted): its TopMetal1 OBS is removed for the top PDN too
   - [TopMetal1, 3550.72, 47.35, 4000, 3729.75]
 SLANG_ARGUMENTS: ['--keep-hierarchy']
