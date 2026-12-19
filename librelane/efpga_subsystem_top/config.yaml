@@ -80,9 +80,9 @@ PLACEMENT_REGIONS:
       - "input*"
       - "output*"
       - "efpga_subsystem_top*"
-    # Ends 10.4 um before the eFPGA west edge (x 239.28)
+    # Ends 10.4 um before the eFPGA west edge (x 196.08)
     # No gpl_max_density: GPL counts its partial blockage as fixed area in every other region (diverges)
-    area: [5.76, 15.12, 228.88, 3923.92]
+    area: [5.76, 15.12, 185.68, 3923.92]
     utilization: 50
     dpl_padding: 4
     absorb_margin: 25
@@ -139,13 +139,13 @@ PLACEMENT_REGIONS:
     area: [2955.6, 15.12, 3366.24, 3923.92]
     utilization: 70
 ROUTING_OBSTRUCTIONS:
-  # eFPGA (239.28, 88.18, 2435.52 x 3777.48, no halo): its Metal4 OBS leaves 1.42 um slits filled by PG
+  # eFPGA (196.08, 88.18, 2478.72 x 3792.6, no halo): its Metal4 OBS leaves 1.42 um slits filled by PG
   # pins; GRT counted them as capacity and routed over the macro, which DRT cannot fix
-  - [Metal4, 239.28, 88.18, 2674.8, 3865.66]
+  - [Metal4, 196.08, 88.18, 2674.8, 3880.78]
   # No Metal3 obstruction: the eFPGA has no bottom halo, so there is no free lane above its S-edge pins
   # eFPGA: its TopMetal1 OBS is removed for the top PDN (REMOVE_MACRO_OBSTRUCTIONS) and only
   # covered the FLUT field; keep signal TopMetal1 off the whole macro
-  - [TopMetal1, 239.28, 88.18, 2674.8, 3865.66]
+  - [TopMetal1, 196.08, 88.18, 2674.8, 3880.78]
   # psum stack (8 x 449.28 x 460.3, abutted): its TopMetal1 OBS is removed for the top PDN too
   - [TopMetal1, 3550.72, 47.35, 4000, 3729.75]
 SLANG_ARGUMENTS: ['--keep-hierarchy']
@@ -226,7 +226,7 @@ MACROS:
         - dir::eFPGA_interface/eFPGA_interface__nom_fast_1p32V_m40C.lib.gz
     instances:
       "fabric_inst.eFPGA_inst":
-        location: [239.28, 88.18]
+        location: [196.08, 88.18]
         orientation: N
 
   act_bank_container:
