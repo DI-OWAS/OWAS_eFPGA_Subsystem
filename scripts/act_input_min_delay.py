@@ -18,6 +18,7 @@ Run from the repo root (needs PyYAML):
 
 import argparse
 import gzip
+import hashlib
 import math
 import re
 import sys
@@ -214,16 +215,30 @@ def main():
         required=True,
         help="lib views of the act_bank_container build the SDC is for, one dir per corner (clk_i load, port widths)",
     )
+    ap.add_argument(
+        "--model-dir",
+        type=Path,
+        default=MODEL_DIR,
+        help=f"eFPGA interface model dir (default {MODEL_DIR.relative_to(REPO)})",
+    )
     args = ap.parse_args()
+    model_dir = args.model_dir.resolve()
+    model_sdc = model_dir / "eFPGA_interface.sdc"
+    # Repo-relative name only: the header must not carry local paths
+    model_name = (
+        model_dir.relative_to(REPO)
+        if model_dir.is_relative_to(REPO)
+        else model_dir.name
+    )
 
     clk_slew = float(
         yaml.safe_load(ACT_CONFIG.read_text())["CLOCK_TRANSITION_CONSTRAINT"]
     )
-    sdc = sdc_min_delays(MODEL_DIR / "eFPGA_interface.sdc")
+    sdc = sdc_min_delays(model_sdc)
     result, loads = {}, {}
     for corner, lib_corner in CORNERS.items():
         clk_cap, widths = act_lib_ports(args.act_lib_dir, corner)
-        arcs = clock_arcs(read_lib(MODEL_DIR / f"eFPGA_interface__{lib_corner}.lib.gz"))
+        arcs = clock_arcs(read_lib(model_dir / f"eFPGA_interface__{lib_corner}.lib.gz"))
         loads[corner] = clk_cap
         print(
             f"{corner}: act {ACT_CLK_PIN} load {clk_cap} pF, clock transition {clk_slew} ns, {len(arcs)} act banks"
@@ -265,6 +280,7 @@ def main():
         f"# Earliest SRAM input change after the act clock edge, {SDC_CORNER} corner (worst bank, ns, rounded down",
         f"# to {ROUND_NS * 1000:.0f} ps): eFPGA interface model min clk->out - UserCLK->FAB_USER_CLK at {clk_slew} ns clock",
         f"# transition and {loads[SDC_CORNER]} pF act {ACT_CLK_PIN} load. Registered eFPGA outputs only (BYPASS_OUT_REG=0).",
+        f"# Model {model_name}, eFPGA_interface.sdc sha256 {hashlib.sha256(model_sdc.read_bytes()).hexdigest()}",
     ]
     for grp, port in GROUPS.items():
         v = math.floor(result[SDC_CORNER][grp][0] / ROUND_NS) * ROUND_NS

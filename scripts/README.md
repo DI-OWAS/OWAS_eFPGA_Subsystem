@@ -16,7 +16,7 @@ All build automation, code generation, formal verification, and bitstream compil
 | **Turn `.f` filelists into LibreLane `VERILOG_FILES`** *(called by the `librelane/` Makefiles)* | `python3 scripts/filelist_to_librelane.py FILE_LISTS/asic/act_bank_container_asic.f -o <out.json>` |
 | **Strip Windows CRLF line endings from all `.f` files** | `python3 scripts/clean_filelists_crlf.py` |
 | **Regenerate the eFPGA LEF with open TopMetal1 bands** *(in `make nix`)* | `make -C librelane/efpga_subsystem_top tm1-lef` |
-| **Regenerate the act SRAM input min delays from the eFPGA interface model** *(after a new `eFPGA_interface/` or act macro)* | `python3 scripts/act_input_min_delay.py --act-lib-dir <act lib views>` |
+| **Regenerate the act SRAM input min delays from the eFPGA interface model** *(after a new `eFPGA_interface/` or act macro)* | `python3 scripts/act_input_min_delay.py --act-lib-dir <act lib views> [--model-dir <eFPGA interface model>]` |
 | **Sum the eFPGA placeholder power for the top IR drop report** *(after a new fabric stitch)* | `python3 scripts/efpga_tile_power_sum.py --def <eFPGA.def> --report <TILE>=<irdrop.rpt> ...` |
 | **Generate a fabric netlist with a soft-logic design's bitstream hard-coded** *(Vivado, FPGA prototyping)* | `vivado -mode batch -nojournal -source scripts/hardcoded_fabric/generate_hardcoded_netlist.tcl -tclargs -vh SOFT_LOGIC/build/flex/flex.vh -o SOFT_LOGIC/build/flex/flex_hardcoded_fabric.v` |
 

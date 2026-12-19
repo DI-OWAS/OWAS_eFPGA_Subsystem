@@ -2,6 +2,7 @@
 # Earliest SRAM input change after the act clock edge, fast corner (worst bank, ns, rounded down
 # to 10 ps): eFPGA interface model min clk->out - UserCLK->FAB_USER_CLK at 0.25 ns clock
 # transition and 0.0721 pF act clk_i load. Registered eFPGA outputs only (BYPASS_OUT_REG=0).
+# Model librelane/efpga_subsystem_top/eFPGA_interface, eFPGA_interface.sdc sha256 9326169c5562d550f221cb810b61256c4e56aea960cdd4be1c216f20aebe17d9
 set_input_delay -min 0.05 -clock $clocks [get_ports {act_addr[*]}] ;# typ +0.100, slow +0.195
 set_input_delay -min 0.04 -clock $clocks [get_ports {act_waddr[*]}] ;# typ +0.087, slow +0.175
 set_input_delay -min 0.04 -clock $clocks [get_ports {act_wdata[*]}] ;# typ +0.087, slow +0.175
