@@ -8,7 +8,7 @@ DIVIDERCHAR "/" ;
 BUSBITCHARS "[]" ;
 DESIGN efpga_subsystem_top ;
 UNITS DISTANCE MICRONS 1000 ;
-DIEAREA ( 0 0 ) ( 4000000 3940660 ) ;
+DIEAREA ( 0 0 ) ( 4000000 4000000 ) ;
 PINS 564 ;
     - clk_i + NET clk_i + DIRECTION INPUT + USE SIGNAL
       + PORT
@@ -17,11 +17,11 @@ PINS 564 ;
     - efpga_cfg_led_o + NET efpga_cfg_led_o + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 150240 3940460 ) N ;
+        + PLACED ( 150240 3999800 ) N ;
     - efpga_cfg_rx_i + NET efpga_cfg_rx_i + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 50400 3940460 ) N ;
+        + PLACED ( 50400 3999800 ) N ;
     - efpga_fault_irq_o + NET efpga_fault_irq_o + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
@@ -933,99 +933,99 @@ PINS 564 ;
     - pmod_io_i[0] + NET pmod_io_i[0] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 517920 3940460 ) N ;
+        + PLACED ( 517920 3999800 ) N ;
     - pmod_io_i[1] + NET pmod_io_i[1] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 533280 3940460 ) N ;
+        + PLACED ( 533280 3999800 ) N ;
     - pmod_io_i[2] + NET pmod_io_i[2] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 548640 3940460 ) N ;
+        + PLACED ( 548640 3999800 ) N ;
     - pmod_io_i[3] + NET pmod_io_i[3] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 564000 3940460 ) N ;
+        + PLACED ( 564000 3999800 ) N ;
     - pmod_io_i[4] + NET pmod_io_i[4] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 579360 3940460 ) N ;
+        + PLACED ( 579360 3999800 ) N ;
     - pmod_io_i[5] + NET pmod_io_i[5] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 594720 3940460 ) N ;
+        + PLACED ( 594720 3999800 ) N ;
     - pmod_io_i[6] + NET pmod_io_i[6] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 610080 3940460 ) N ;
+        + PLACED ( 610080 3999800 ) N ;
     - pmod_io_i[7] + NET pmod_io_i[7] + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 625440 3940460 ) N ;
+        + PLACED ( 625440 3999800 ) N ;
     - pmod_io_o[0] + NET pmod_io_o[0] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 640800 3940460 ) N ;
+        + PLACED ( 640800 3999800 ) N ;
     - pmod_io_o[1] + NET pmod_io_o[1] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 656160 3940460 ) N ;
+        + PLACED ( 656160 3999800 ) N ;
     - pmod_io_o[2] + NET pmod_io_o[2] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 671520 3940460 ) N ;
+        + PLACED ( 671520 3999800 ) N ;
     - pmod_io_o[3] + NET pmod_io_o[3] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 686880 3940460 ) N ;
+        + PLACED ( 686880 3999800 ) N ;
     - pmod_io_o[4] + NET pmod_io_o[4] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 702240 3940460 ) N ;
+        + PLACED ( 702240 3999800 ) N ;
     - pmod_io_o[5] + NET pmod_io_o[5] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 717600 3940460 ) N ;
+        + PLACED ( 717600 3999800 ) N ;
     - pmod_io_o[6] + NET pmod_io_o[6] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 732960 3940460 ) N ;
+        + PLACED ( 732960 3999800 ) N ;
     - pmod_io_o[7] + NET pmod_io_o[7] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 748320 3940460 ) N ;
+        + PLACED ( 748320 3999800 ) N ;
     - pmod_io_oe_o[0] + NET pmod_io_oe_o[0] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 763680 3940460 ) N ;
+        + PLACED ( 763680 3999800 ) N ;
     - pmod_io_oe_o[1] + NET pmod_io_oe_o[1] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 779040 3940460 ) N ;
+        + PLACED ( 779040 3999800 ) N ;
     - pmod_io_oe_o[2] + NET pmod_io_oe_o[2] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 794400 3940460 ) N ;
+        + PLACED ( 794400 3999800 ) N ;
     - pmod_io_oe_o[3] + NET pmod_io_oe_o[3] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 809760 3940460 ) N ;
+        + PLACED ( 809760 3999800 ) N ;
     - pmod_io_oe_o[4] + NET pmod_io_oe_o[4] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 825120 3940460 ) N ;
+        + PLACED ( 825120 3999800 ) N ;
     - pmod_io_oe_o[5] + NET pmod_io_oe_o[5] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 840480 3940460 ) N ;
+        + PLACED ( 840480 3999800 ) N ;
     - pmod_io_oe_o[6] + NET pmod_io_oe_o[6] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 855840 3940460 ) N ;
+        + PLACED ( 855840 3999800 ) N ;
     - pmod_io_oe_o[7] + NET pmod_io_oe_o[7] + DIRECTION OUTPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )
-        + PLACED ( 871200 3940460 ) N ;
+        + PLACED ( 871200 3999800 ) N ;
     - rst_efpga_connector_n_i + NET rst_efpga_connector_n_i + DIRECTION INPUT + USE SIGNAL
       + PORT
         + LAYER Metal2 ( -200 -200 ) ( 200 200 )

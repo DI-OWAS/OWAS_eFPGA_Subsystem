@@ -55,7 +55,8 @@ PNR_SDC_FILE: dir::efpga_subsystem_top.sdc
 SIGNOFF_SDC_FILE: dir::efpga_subsystem_top.sdc
 
 FP_SIZING: absolute
-DIE_AREA: [0, 0, 4000, 3940.66]
+# What-if: die 4000 um high (+59.34 at the top), origin, PDN offsets and macro positions unchanged
+DIE_AREA: [0, 0, 4000, 4000]
 PL_TARGET_DENSITY_PCT: 50
 PL_MAX_PHI_COEFFICIENT: 1.03
 # Placement fences (plugin): axi_cfg_west = AXI and fabric config logic west of the eFPGA (its AXI and
