@@ -12,16 +12,22 @@ instances. Times are relative to the clk_i arrival at the container pin in the t
 Max delays come from the slow corner, min delays from the fast corner. Fails on a port without a
 budget (unconstrained in the top).
 
-Usage: python3 scripts/psum_io_delay.py SLOW_CSV FAST_CSV PERIOD UNCERTAINTY > psum_io_delay.sdc
+Optional OUT_ARRIVAL_FLOOR (ns after clk_i at the container pin) caps output delay -max at
+period - uncertainty - OUT_ARRIVAL_FLOOR, so a budget below the fastest feasible output arrival
+(macro clock insertion + SRAM CLK->DOUT + port path) does not ask the macro for the impossible.
+
+Usage: python3 scripts/psum_io_delay.py SLOW_CSV FAST_CSV PERIOD UNCERTAINTY [OUT_ARRIVAL_FLOOR]
+       > psum_io_delay.sdc
 """
 
 import csv
 import sys
 
 INF = 1e29
-if len(sys.argv) != 5:
+if len(sys.argv) not in (5, 6):
     sys.exit(__doc__)
 slow_csv, fast_csv, period, unc = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4])
+out_max_cap = period - unc - float(sys.argv[5]) if len(sys.argv) == 6 else INF
 
 
 def rows(path):
@@ -47,7 +53,7 @@ for r in rows(slow_csv):
             v["arr_max_f"] + v["slk_max_f"] if abs(v["slk_max_f"]) < INF else INF,
         )
         if req:
-            d = period - unc - (min(req) - v["clk_max"])
+            d = min(period - unc - (min(req) - v["clk_max"]), out_max_cap)
             dmax[r["pin"]] = max(dmax.get(r["pin"], -INF), d)
 for r in rows(fast_csv):
     v = {k: float(x) for k, x in r.items() if k not in ("container", "pin", "dir")}
