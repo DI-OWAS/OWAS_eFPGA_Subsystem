@@ -28,6 +28,11 @@ if { [info exists ::env(_REGIONS_DPO_SEED)] } {
 if { [info exists ::env(_CTS_CLOCK_ROOT_PINS)] } {
     source $::env(_CTS_CLOCK_ROOT_TCL)
 }
+# Optional clock repeaters on long CTS leaf wires to macro clock pins (CTS_MACRO_LEAF_MAX_WIRE,
+# only passed to Regions.CTS), see cts_macro_leaf_repeaters.tcl.
+if { [info exists ::env(_CTS_MACRO_LEAF_MAX_WIRE)] } {
+    source $::env(_CTS_MACRO_LEAF_TCL)
+}
 # Optional extra global_route options (GRT_RESISTANCE_AWARE / GRT_CRITICAL_NETS_PERCENTAGE).
 if { [info exists ::env(_GRT_EXTRA_TCL)] } {
     source $::env(_GRT_EXTRA_TCL)

@@ -261,6 +261,23 @@ the design's own clocks only. It does not use `-clk_nets`: with it TritonCTS
 skips `findClkNets()` and loses clock-gated sub-trees, and the LatencyBalancer
 only counts clock paths that start on the tree's root net.
 
+## Clock repeaters on long macro leaf wires
+
+`CTS_MACRO_LEAF_MAX_WIRE` (µm, default unset, declared on `Regions.CTS` only)
+limits the wire from a clock net's driver to a macro clock input pin after CTS.
+TritonCTS clusters macro sinks along a space-filling curve in per-axis
+normalized coordinates, so the macro clustering diameter has no effect on a
+column of macro clock pins: pins millimetres apart can share one leaf
+(OpenROAD `SinkClustering.cpp`). `repair_clock_nets` only
+buffers the clock source nets.
+
+`cts_macro_leaf_repeaters.tcl` wraps `repair_clock_nets`: after it, each block
+instance input on a CLOCK net whose Manhattan distance to the driver exceeds the
+limit gets `ceil(distance / limit) - 1` buffers (first `CTS_CLK_BUFFERS` cell,
+which must be a buffer) evenly on the line from the driver to the pin. The new
+nets are marked CLOCK and the step's legalization places the buffers. Each
+affected pin is logged.
+
 ## Combinational clock arcs in macro libs
 
 `Lib.CombinationalClockArcs` (`LIB_COMBINATIONAL_CLOCK_ARCS`: list of
@@ -404,7 +421,7 @@ GDS. Port nets are never renamed. Insert it before stream-out, e.g.
 ## Error codes
 
 The Tcl hooks report their own errors under OpenROAD's `ORD` tool ID, in the
-range 9300-9329:
+range 9300-9339:
 
 | Code | Meaning |
 |---|---|
@@ -414,6 +431,10 @@ range 9300-9329:
 | ORD-9304 | `improve_placement` workaround: macro pin not reconnected |
 | ORD-9310 | legalization moved cells too far on average (see Legalization guard) |
 | ORD-9320 | a `CTS_CLOCK_ROOT_PINS` pattern matches no pin |
+| ORD-9330 | `CTS_MACRO_LEAF_MAX_WIRE`: first `CTS_CLK_BUFFERS` cell not found |
+| ORD-9331 | `CTS_MACRO_LEAF_MAX_WIRE`: first `CTS_CLK_BUFFERS` cell is not a buffer |
+| ORD-9332 | `CTS_MACRO_LEAF_MAX_WIRE`: buffer cell has more than one signal input |
+| ORD-9333 | `CTS_MACRO_LEAF_MAX_WIRE`: `insert_buffer` created no buffer |
 
 ## Limitations
 

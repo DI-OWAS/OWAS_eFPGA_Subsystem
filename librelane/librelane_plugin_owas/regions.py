@@ -176,6 +176,18 @@ cts_root_pins_variable = Variable(
     default=None,
 )
 
+# Read by cts_macro_leaf_repeaters.tcl; only the Regions.CTS variant declares it.
+cts_macro_leaf_max_wire_variable = Variable(
+    "CTS_MACRO_LEAF_MAX_WIRE",
+    Optional[Decimal],
+    "Maximum Manhattan distance from a clock net's driver to a macro clock input pin after "
+    "CTS. Longer leaf wires get clock buffers (first CTS_CLK_BUFFERS cell) on the line to "
+    "the pin, each segment at most this long. TritonCTS can put macro clock pins "
+    "millimetres apart on one leaf. Unset: no buffers added, as in LibreLane.",
+    default=None,
+    units="µm",
+)
+
 
 # Only the Regions.RepairDesignPostGRT variant declares it.
 repair_second_pass_variable = Variable(
@@ -233,6 +245,12 @@ class _WithRegions:
             # one pattern per line: Tcl list parsing would eat the \[ \] escapes
             env["_CTS_CLOCK_ROOT_PINS"] = "\n".join(root_pins)
             env["_CTS_CLOCK_ROOT_TCL"] = openroad_script("cts_clock_roots.tcl")
+        leaf_max_wire = self.config.get("CTS_MACRO_LEAF_MAX_WIRE")
+        if leaf_max_wire is not None and self.id == "Regions.CTS":
+            if leaf_max_wire <= 0:
+                raise ValueError(f"CTS_MACRO_LEAF_MAX_WIRE must be positive, got {leaf_max_wire}")
+            env["_CTS_MACRO_LEAF_MAX_WIRE"] = str(leaf_max_wire)
+            env["_CTS_MACRO_LEAF_TCL"] = openroad_script("cts_macro_leaf_repeaters.tcl")
         return env
 
     def get_command(self) -> List[str]:
@@ -271,6 +289,7 @@ for _base_id in (
                 + ([setup_after_hold_variable] if _name == "ResizerTimingPostCTS" else [])
                 + ([dpo_seed_variable] if _name == "DetailedPlacement" else [])
                 + ([cts_root_pins_variable] if _name == "CTS" else [])
+                + ([cts_macro_leaf_max_wire_variable] if _name == "CTS" else [])
                 + ([repair_second_pass_variable] if _name == "RepairDesignPostGRT" else []),
                 "__module__": __name__,
             },

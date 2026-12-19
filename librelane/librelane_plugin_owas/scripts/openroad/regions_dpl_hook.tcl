@@ -13,8 +13,9 @@
 #
 # Names of cells OpenROAD's resizer and CTS create. Resizer names are flat, CTS names end in the
 # clock net name, which may be hierarchical (clkbuf_leaf_7_npu_inst.x.clk_o\[3\]_regs).
+# clkleafrep = macro leaf repeaters of cts_macro_leaf_repeaters.tcl.
 if { ![info exists ::regions_new_cell_regexp] } {
-    set ::regions_new_cell_regexp {^((wire|fanout|hold|split|rebuffer|load_slew|max_[a-z]+|place|buffer)[0-9_][^.]*|(clkbuf|clkload|delaybuf)[0-9_].*)$}
+    set ::regions_new_cell_regexp {^((wire|fanout|hold|split|rebuffer|load_slew|max_[a-z]+|place|buffer)[0-9_][^.]*|(clkbuf|clkload|delaybuf|clkleafrep)[0-9_].*)$}
 }
 # Expansion steps when looking for a free side next to overlapped obstacles.
 if { ![info exists ::regions_unstick_max_steps] } {
