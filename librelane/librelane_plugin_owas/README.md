@@ -33,6 +33,7 @@ unset they behave as before.
 | `macros.py` | `Odb.ConnectMacroRingStripes`, `Odb.RemoveMacroObstructions`, `Odb.RestoreMacroMasters`, `OpenROAD.CheckPowerGrid`, `Odb.MacroClockPinFirst` |
 | `names.py` | `Odb.ShortenNames` |
 | `lib.py` | `Lib.CombinationalClockArcs`, `Lib.CornerLibraryNames` (edit the macro's own LIB views) |
+| `hiermodel.py` | `Lib.HierarchicalModel` (the macro's LIB + min-delay SDC from `fabric_timing`; inventory Tcl in `scripts/sta/`) |
 | `sta.py` | `OpenROAD.STAMidPNRAllCorners` |
 | `clockfeed.py` | `Odb.PlaceClockFeedthrough` |
 | `irdrop.py` | `MACRO_POWER_FILE`: macro power in `OpenROAD.IRDropReport` (extends LibreLane's step) |
@@ -280,6 +281,28 @@ it after the design in every corner, and tools that load several corners side
 by side tell libraries apart by that name. Insert it after STA and after any
 other LIB edit: `"+OpenROAD.STAPostPNR": Lib.CornerLibraryNames`, or
 `"+Lib.CombinationalClockArcs": Lib.CornerLibraryNames`.
+
+## Hierarchical timing model
+
+`Lib.HierarchicalModel` replaces the LIB views written by `write_timing_model`
+with a [fabric_timing](https://github.com/hausdinge/fabric_timing) hierarchical
+model per STA corner and publishes its minimum-delay SDC (`fabric_timing_sdc`).
+Child macros are timed from their LIB views, plus their own min-delay SDC where
+`HIER_MODEL_CHILD_SDC` names one (e.g. the eFPGA model). An OpenSTA inventory
+derives the pin roles (no timing path: static, recovery/removal: reset, which
+needs an edge in `HIER_MODEL_RESET_EDGES`) and finds nets without a D_NET.
+Those must have no DEF wiring (abutted pins) and get a zero-RC D_NET.
+`fabric_timing` must be importable in the flow's Python environment.
+
+```yaml
+meta:
+  substituting_steps:
+    "+OpenROAD.STAPostPNR": Lib.HierarchicalModel
+    "+Lib.HierarchicalModel": Lib.CornerLibraryNames
+HIER_MODEL_STA: /abs/path/to/opensta-3.1.0/bin/sta
+HIER_MODEL_VIEWS: {typ: nom_typ_1p20V_25C}
+HIER_MODEL_RESET_EDGES: {rst_n_i: rise}
+```
 
 ## Clock feed-through buffer placement
 

@@ -18,11 +18,12 @@ it). LibreLane auto-imports any module named ``librelane_plugin_*``.
 
 Modules: grt (global_route options, extends LibreLane's GRT steps), regions
 (placement regions and the Regions.* variants), macros (PDN/LEF steps for
-macros), names (name shortening), lib (LIB view edits), sta (mid-PnR STA in all
+macros), names (name shortening), lib (LIB view edits), hiermodel (fabric_timing
+hierarchical LIB + SDC model), sta (mid-PnR STA in all
 corners), rcx (RCX rules vs tech LEF layer count, extends OpenROAD.RCX),
 clockfeed (clock feed-through buffer placement), irdrop (macro power in
 OpenROAD.IRDropReport).
 Scripts run by the steps are in scripts/odbpy (openroad -python) and
 scripts/openroad (Tcl).
 """
-from . import clockfeed, grt, irdrop, lib, macros, names, rcx, regions, sta  # noqa: F401
+from . import clockfeed, grt, hiermodel, irdrop, lib, macros, names, rcx, regions, sta  # noqa: F401
