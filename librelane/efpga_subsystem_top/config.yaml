@@ -48,6 +48,8 @@ MAX_FANOUT_CONSTRAINT: 16
 CTS_CLOCK_ROOT_PINS:
   - 'fabric_inst.eFPGA_inst/Tile_X10Y*_FAB_USER_CLK'
   - 'npu_inst.act_buffer_stage.gen_containers\[3\].container_inst/clk_o'
+# Leaf clusters of 8 sinks: with the default the NPU leaves exceed the fanout limit after CTS
+CTS_SINK_CLUSTERING_SIZE: 8
 PNR_SDC_FILE: dir::efpga_subsystem_top.sdc
 SIGNOFF_SDC_FILE: dir::efpga_subsystem_top.sdc
 
@@ -329,6 +331,10 @@ LAYERS_RC:
     Metal3: {res: 0.000515, cap: 0.0001804}
     Metal4: {res: 0.000515, cap: 0.0001800}
     TopMetal1: {res: 0.0000128, cap: 0.0002051}
+# Post-CTS setup repair with the same margin as post-GRT, and a second setup pass after the hold repair
+# (plugin hook): hold buffers otherwise push NPU->NPU paths past the setup limit
+PL_RESIZER_SETUP_SLACK_MARGIN: 0.5
+POSTCTS_SETUP_REPAIR_AFTER_HOLD: true
 GRT_RESIZER_SETUP_SLACK_MARGIN: 0.5
 HOLD_REPAIR_REPEATS: 12
 PL_RESIZER_HOLD_SLACK_MARGIN: 0.15
