@@ -201,6 +201,8 @@ PDN_MACRO_CONNECTIONS:
   - "npu_inst\\.act_buffer_stage\\.gen_containers.*\\.container_inst.* VDD VSS VDD VSS"
   - "npu_inst\\.psum_requant_stage\\.gen_containers.*\\.container_inst.* VDD VSS VDD VSS"
   - "fabric_inst\\.eFPGA_inst VDD VSS VPWR VGND"
+# Macro power for the IR drop report (plugin): the macro libs carry no power, so PSM saw no macro current
+MACRO_POWER_FILE: dir::macro_power.txt
 
 # Blackbox views = the filelist stubs (with parameters, like the RTL instances); no nl views
 MACROS:

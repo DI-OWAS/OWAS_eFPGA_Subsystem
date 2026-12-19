@@ -35,6 +35,7 @@ unset they behave as before.
 | `lib.py` | `Lib.CombinationalClockArcs`, `Lib.CornerLibraryNames` (edit the macro's own LIB views) |
 | `sta.py` | `OpenROAD.STAMidPNRAllCorners` |
 | `clockfeed.py` | `Odb.PlaceClockFeedthrough` |
+| `irdrop.py` | `MACRO_POWER_FILE`: macro power in `OpenROAD.IRDropReport` (extends LibreLane's step) |
 | `rcx.py` | stops `OpenROAD.RCX` when a rules file's `LayerCount` differs from the tech LEF routing layers |
 | `scripts/odbpy/` | scripts run by `openroad -python` (`lef_utils.py`: shared LEF/master helpers) |
 | `scripts/openroad/` | Tcl run or sourced by `openroad`; `regions_wrap.tcl` is the entry script of the `Regions.*` variants |
@@ -341,6 +342,21 @@ strings: `stripe_layer` (default `Metal4`), `pin_layer` (`Metal2`), `max_gap`
 (µm between stripe end and macro edge, `1.0`), `max_depth` (µm of the pin's far
 side inside the macro, `6.0`), `nets` (`"VDD VSS"`). Insert it after the PDN,
 e.g. `"+OpenROAD.GeneratePDN": Odb.ConnectMacroRingStripes`.
+
+## Macro power in the IR drop report
+
+`OpenROAD.IRDropReport` gives PSM only the power STA computes from the libs. A
+macro lib without power data (LibreLane's macro libs have none) draws no current.
+With `MACRO_POWER_FILE` set, `scripts/openroad/irdrop_macro_power.tcl` wraps
+`analyze_power_grid` and, before its first call, sets every macro instance's
+power with `set_pdnsim_inst_power`. LibreLane's `irdrop.tcl` runs unchanged.
+File lines: `<corner> <instance> <power_W>` (instance names as in the config,
+`#` comments). The rows of `DEFAULT_CORNER` are used. The step fails on an
+instance that is not a macro of the design, on a macro without an entry for
+that corner and on a duplicate entry. PSM adds the given power to the STA power
+of the instance (OpenROAD dcf3613), so a macro whose lib carries internal or
+leakage power is refused instead of being counted twice. The switching power
+of the top-level nets it drives stays with STA. Unset: as LibreLane.
 
 ## Name shortening
 

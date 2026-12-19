@@ -1,0 +1,54 @@
+# Macro instance power for OpenROAD.IRDropReport (MACRO_POWER_FILE): <corner> <instance> <power_W>
+# act_bank_container, psum_requant_container: total power of the committed views' signoff STA
+# (power.rpt per corner of OpenROAD.STAPostPNR, vectorless default activity, 50 MHz). Update with the views.
+# eFPGA: typ only, placeholder until a fabric power exists: vectorless sum of the tile builds' IR-step
+# power, not a measured or activity-based number.
+nom_typ_1p20V_25C fabric_inst.eFPGA_inst 9.1438e-02
+nom_typ_1p20V_25C npu_inst.act_buffer_stage.gen_containers[0].container_inst 4.138858e-05
+nom_typ_1p20V_25C npu_inst.act_buffer_stage.gen_containers[1].container_inst 4.138858e-05
+nom_typ_1p20V_25C npu_inst.act_buffer_stage.gen_containers[2].container_inst 4.138858e-05
+nom_typ_1p20V_25C npu_inst.act_buffer_stage.gen_containers[3].container_inst 4.138858e-05
+nom_typ_1p20V_25C npu_inst.act_buffer_stage.gen_containers[4].container_inst 4.138858e-05
+nom_typ_1p20V_25C npu_inst.act_buffer_stage.gen_containers[5].container_inst 4.138858e-05
+nom_typ_1p20V_25C npu_inst.act_buffer_stage.gen_containers[6].container_inst 4.138858e-05
+nom_typ_1p20V_25C npu_inst.act_buffer_stage.gen_containers[7].container_inst 4.138858e-05
+nom_fast_1p32V_m40C npu_inst.act_buffer_stage.gen_containers[0].container_inst 5.527170e-05
+nom_fast_1p32V_m40C npu_inst.act_buffer_stage.gen_containers[1].container_inst 5.527170e-05
+nom_fast_1p32V_m40C npu_inst.act_buffer_stage.gen_containers[2].container_inst 5.527170e-05
+nom_fast_1p32V_m40C npu_inst.act_buffer_stage.gen_containers[3].container_inst 5.527170e-05
+nom_fast_1p32V_m40C npu_inst.act_buffer_stage.gen_containers[4].container_inst 5.527170e-05
+nom_fast_1p32V_m40C npu_inst.act_buffer_stage.gen_containers[5].container_inst 5.527170e-05
+nom_fast_1p32V_m40C npu_inst.act_buffer_stage.gen_containers[6].container_inst 5.527170e-05
+nom_fast_1p32V_m40C npu_inst.act_buffer_stage.gen_containers[7].container_inst 5.527170e-05
+nom_slow_1p08V_125C npu_inst.act_buffer_stage.gen_containers[0].container_inst 3.556350e-05
+nom_slow_1p08V_125C npu_inst.act_buffer_stage.gen_containers[1].container_inst 3.556350e-05
+nom_slow_1p08V_125C npu_inst.act_buffer_stage.gen_containers[2].container_inst 3.556350e-05
+nom_slow_1p08V_125C npu_inst.act_buffer_stage.gen_containers[3].container_inst 3.556350e-05
+nom_slow_1p08V_125C npu_inst.act_buffer_stage.gen_containers[4].container_inst 3.556350e-05
+nom_slow_1p08V_125C npu_inst.act_buffer_stage.gen_containers[5].container_inst 3.556350e-05
+nom_slow_1p08V_125C npu_inst.act_buffer_stage.gen_containers[6].container_inst 3.556350e-05
+nom_slow_1p08V_125C npu_inst.act_buffer_stage.gen_containers[7].container_inst 3.556350e-05
+nom_typ_1p20V_25C npu_inst.psum_requant_stage.gen_containers[0].container_inst 1.292858e-04
+nom_typ_1p20V_25C npu_inst.psum_requant_stage.gen_containers[1].container_inst 1.292858e-04
+nom_typ_1p20V_25C npu_inst.psum_requant_stage.gen_containers[2].container_inst 1.292858e-04
+nom_typ_1p20V_25C npu_inst.psum_requant_stage.gen_containers[3].container_inst 1.292858e-04
+nom_typ_1p20V_25C npu_inst.psum_requant_stage.gen_containers[4].container_inst 1.292858e-04
+nom_typ_1p20V_25C npu_inst.psum_requant_stage.gen_containers[5].container_inst 1.292858e-04
+nom_typ_1p20V_25C npu_inst.psum_requant_stage.gen_containers[6].container_inst 1.292858e-04
+nom_typ_1p20V_25C npu_inst.psum_requant_stage.gen_containers[7].container_inst 1.292858e-04
+nom_fast_1p32V_m40C npu_inst.psum_requant_stage.gen_containers[0].container_inst 1.871259e-04
+nom_fast_1p32V_m40C npu_inst.psum_requant_stage.gen_containers[1].container_inst 1.871259e-04
+nom_fast_1p32V_m40C npu_inst.psum_requant_stage.gen_containers[2].container_inst 1.871259e-04
+nom_fast_1p32V_m40C npu_inst.psum_requant_stage.gen_containers[3].container_inst 1.871259e-04
+nom_fast_1p32V_m40C npu_inst.psum_requant_stage.gen_containers[4].container_inst 1.871259e-04
+nom_fast_1p32V_m40C npu_inst.psum_requant_stage.gen_containers[5].container_inst 1.871259e-04
+nom_fast_1p32V_m40C npu_inst.psum_requant_stage.gen_containers[6].container_inst 1.871259e-04
+nom_fast_1p32V_m40C npu_inst.psum_requant_stage.gen_containers[7].container_inst 1.871259e-04
+nom_slow_1p08V_125C npu_inst.psum_requant_stage.gen_containers[0].container_inst 1.111724e-04
+nom_slow_1p08V_125C npu_inst.psum_requant_stage.gen_containers[1].container_inst 1.111724e-04
+nom_slow_1p08V_125C npu_inst.psum_requant_stage.gen_containers[2].container_inst 1.111724e-04
+nom_slow_1p08V_125C npu_inst.psum_requant_stage.gen_containers[3].container_inst 1.111724e-04
+nom_slow_1p08V_125C npu_inst.psum_requant_stage.gen_containers[4].container_inst 1.111724e-04
+nom_slow_1p08V_125C npu_inst.psum_requant_stage.gen_containers[5].container_inst 1.111724e-04
+nom_slow_1p08V_125C npu_inst.psum_requant_stage.gen_containers[6].container_inst 1.111724e-04
+nom_slow_1p08V_125C npu_inst.psum_requant_stage.gen_containers[7].container_inst 1.111724e-04
