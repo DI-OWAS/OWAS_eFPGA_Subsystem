@@ -22,7 +22,8 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Set, Tuple
 
-from librelane.common import Path as StatePath
+# LibreLane's Path: config values unwrap one-file dir:: globs and must exist, state views must be this type
+from librelane.common import Path as LLPath
 from librelane.config import Variable
 from librelane.logging import info, warn
 from librelane.state import DesignFormat, State
@@ -184,7 +185,7 @@ class HierarchicalModel(Step):
     config_vars = [
         Variable(
             "HIER_MODEL_STA",
-            Optional[Path],
+            Optional[LLPath],
             "Absolute path of the OpenSTA executable for the inventory and ``fabric_timing``. "
             "If unset, the step is skipped.",
             default=None,
@@ -209,7 +210,7 @@ class HierarchicalModel(Step):
         ),
         Variable(
             "HIER_MODEL_CHILD_SDC",
-            Optional[Dict[str, Dict[str, Path]]],
+            Optional[Dict[str, Dict[str, LLPath]]],
             "Macro name -> (wildcard) STA corner -> the child's minimum-delay SDC (e.g. the "
             "``fabric_timing_sdc`` view of the eFPGA). Children without one are timed from their LIB only.",
             default=None,
@@ -262,7 +263,7 @@ class HierarchicalModel(Step):
         return sta
 
     def _one(self, views: Mapping[str, object], corner: str, what: str) -> str:
-        # filter_views takes a str or a list per corner, config Path values are neither
+        # filter_views expects a list of views per corner
         views = {k: v if isinstance(v, (list, tuple)) else [v] for k, v in views.items()}
         found = self.toolbox.filter_views(self.config, views, corner)
         if len(found) != 1:
@@ -397,7 +398,7 @@ class HierarchicalModel(Step):
                 published = step / corner / f"{top}__{corner}.{ext}"
                 published.parent.mkdir(exist_ok=True)
                 shutil.copyfile(source, published)
-                target[corner] = StatePath(published)  # State views must be librelane.common.Path
+                target[corner] = LLPath(published)
         metrics = {
             "hier_model__static_ports": len(static),
             "hier_model__resets": len(resets) + len(mixed),
