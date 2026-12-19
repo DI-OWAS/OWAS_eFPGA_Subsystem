@@ -30,7 +30,7 @@ This document summarizes the unified backend architecture across `OWAS_Fabric` a
   - `librelane/Makefile`
   - `librelane/act_bank_container/{config.yaml,constraint.sdc,pdn_cfg.tcl,pin_order.cfg,Makefile}`
   - `librelane/psum_requant_container/{config.yaml,constraint.sdc,pdn_cfg.tcl,pin_order.cfg,Makefile}`
-  - `librelane/efpga_subsystem_top/{config.yaml,pdn_cfg.tcl,pin_order.cfg,Makefile}`
+  - `librelane/efpga_subsystem_top/{config.yaml,pdn_cfg.tcl,pin_template.def,Makefile}`
 - **Re-running Hardening in `librelane/`**:
   - Notice that `MACROS/efpga_subsystem_top/views/` in `vendor/MLFPGA_engine` was generated against commit `5140025` of `OWAS_fabric` (prior to the Oct 30–31 `3340d7e` fabric PDN/corner-tile updates). To re-harden `efpga_subsystem_top` against the latest `OWAS_Fabric` (`2cef9b3`) macro views:
     ```bash

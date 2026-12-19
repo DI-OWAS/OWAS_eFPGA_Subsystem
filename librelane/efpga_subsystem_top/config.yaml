@@ -185,7 +185,7 @@ REMOVE_MACRO_OBSTRUCTIONS:
 REMOVE_MACRO_PG_PINS:
   psum_requant_container: [TopMetal1]
   act_bank_container: [TopMetal1]
-IO_PIN_ORDER_CFG: dir::pin_order.cfg
+FP_DEF_TEMPLATE: dir::pin_template.def
 PL_TIMING_DRIVEN: False
 GRT_ALLOW_CONGESTION: True
 ERROR_ON_DISCONNECTED_PINS: False
