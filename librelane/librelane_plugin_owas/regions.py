@@ -50,7 +50,9 @@ class PlacementRegion:
         signal net to a top-level port lying more than this outside the region
         stays ungrouped, e.g. the IO buffer of a pin on another die edge, so it
         is legalized next to its pin instead of being pulled into the region.
-        Default: off (every match joins).
+        The net is followed through buffer/delay cells (liberty ``is_buffer``)
+        the resizer put between the cell and the port. Default: off (every
+        match joins).
     :param absorb_margin: Distance (µm). Before each legalization in the
         ``Regions.*`` steps, cells the resizer/CTS inserted (names like
         ``hold12``, ``clkbuf_1_0__f_clk``) that sit outside every region but

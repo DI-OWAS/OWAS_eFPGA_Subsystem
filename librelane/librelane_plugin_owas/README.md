@@ -86,7 +86,9 @@ Fields per region: `instances` (fnmatch patterns on flattened instance names),
 created after this step, e.g. the resizer's `input*`/`output*` IO buffers; matched
 before each legalization in the `Regions.*` steps, never fail), `late_port_margin`
 µm (a `late_instances` cell on a net to a top-level port more than this outside
-the region stays ungrouped, e.g. the IO buffer of a pin on another die edge;
+the region stays ungrouped, e.g. the IO buffer of a pin on another die edge,
+also when up to `::regions_port_trace_max_stages` resizer buffer/delay cells sit
+between the cell and the port;
 default off), `absorb_margin` µm (see below; default off).
 
 `PLACEMENT_REGIONS_STRICT` (default true) fails the step when a pattern matches

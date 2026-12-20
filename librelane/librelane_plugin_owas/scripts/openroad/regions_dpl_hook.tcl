@@ -17,6 +17,11 @@
 if { ![info exists ::regions_new_cell_regexp] } {
     set ::regions_new_cell_regexp {^((wire|fanout|hold|split|rebuffer|load_slew|max_[a-z]+|place|buffer)[0-9_][^.]*|(clkbuf|clkload|delaybuf|clkleafrep)[0-9_].*)$}
 }
+# Buffer/delay cells regions_port_nets walks through from a late_instances cell
+# toward a top-level port (resizer hold/repair buffers between a pin and its IO buffer).
+if { ![info exists ::regions_port_trace_max_stages] } {
+    set ::regions_port_trace_max_stages 8
+}
 # Expansion steps when looking for a free side next to overlapped obstacles.
 if { ![info exists ::regions_unstick_max_steps] } {
     set ::regions_unstick_max_steps 3
@@ -112,14 +117,87 @@ proc regions_box_group { boxes x y } {
     return ""
 }
 
-# 1 if `inst` has a signal net to a top-level port whose pin center lies more
-# than `limit` (DBU, Manhattan) outside every box of `region`.
-proc regions_far_port { inst region limit } {
+# 1 if `master` is a buffer or delay cell by its liberty function (OpenSTA is_buffer);
+# macros and other non-core masters never are.
+proc regions_is_buffer_master { master } {
+    if { ![$master isCore] } {
+        return 0
+    }
+    set name [$master getName]
+    if { ![info exists ::regions_buffer_master($name)] } {
+        set lib_cells [get_lib_cells -quiet "*/$name"]
+        if { [llength $lib_cells] == 0 } {
+            error "Placement regions: no liberty cell for master $name"
+        }
+        set ::regions_buffer_master($name) [get_property [lindex $lib_cells 0] is_buffer]
+    }
+    return $::regions_buffer_master($name)
+}
+
+# Signal nets of `inst`, plus the nets reached from each of them through a chain
+# of buffer/delay cells (point-to-point nets, antenna diodes ignored) until a net
+# with a top-level port, at most ::regions_port_trace_max_stages cells deep. So a
+# hold or repair buffer the resizer put between a port and its IO buffer does not
+# hide the port.
+proc regions_port_nets { inst } {
+    set nets [list]
+    set seen [dict create]
     foreach iterm [$inst getITerms] {
         set net [$iterm getNet]
         if { $net eq "NULL" || [$net getSigType] ne "SIGNAL" } {
             continue
         }
+        lappend nets $net
+        dict set seen [$net getName] 1
+        set from $iterm
+        set stages 0
+        while { [llength [$net getBTerms]] == 0 } {
+            set others [list]
+            foreach other [$net getITerms] {
+                if { $other ne $from && [[[$other getInst] getMaster] getType] ne "CORE_ANTENNACELL" } {
+                    lappend others $other
+                }
+            }
+            if { [llength $others] != 1 } {
+                break
+            }
+            set next_inst [[lindex $others 0] getInst]
+            if { ![regions_is_buffer_master [$next_inst getMaster]] } {
+                break
+            }
+            if { $stages == $::regions_port_trace_max_stages } {
+                puts "\[WARNING\] Placement regions: [$inst getName]: no port within\
+                    $::regions_port_trace_max_stages buffer stages, stopped at [$net getName]."
+                break
+            }
+            incr stages
+            set next ""
+            foreach next_iterm [$next_inst getITerms] {
+                set next_net [$next_iterm getNet]
+                if { $next_iterm ne [lindex $others 0] && $next_net ne "NULL" && [$next_net getSigType] eq "SIGNAL" } {
+                    set next $next_iterm
+                }
+            }
+            if { $next eq "" } {
+                break
+            }
+            set net [$next getNet]
+            if { [dict exists $seen [$net getName]] } {
+                error "Placement regions: buffer loop at net [$net getName] (from [$inst getName])"
+            }
+            dict set seen [$net getName] 1
+            lappend nets $net
+            set from $next
+        }
+    }
+    return $nets
+}
+
+# 1 if `inst` has a signal net to a top-level port, directly or through a buffer
+# chain (regions_port_nets), whose pin center lies more than `limit` (DBU,
+# Manhattan) outside every box of `region`.
+proc regions_far_port { inst region limit } {
+    foreach net [regions_port_nets $inst] {
         foreach bterm [$net getBTerms] {
             set bb [$bterm getBBox]
             set px [expr { ([$bb xMin] + [$bb xMax]) / 2 }]
