@@ -1,0 +1,2 @@
+# From the 4000-die full-run config: clock repeaters on macro clock leaf wires longer than 1500 um.
+CTS_MACRO_LEAF_MAX_WIRE: 1500

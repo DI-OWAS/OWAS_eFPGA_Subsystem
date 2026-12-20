@@ -3,6 +3,12 @@ FILELIST = $(REPO_ROOT)/FILE_LISTS/asic/efpga_subsystem_asic.f $(REPO_ROOT)/FILE
 
 include ../common.mk
 
+# 4000 view set: overlays after config.yaml in this order, one decision each (see their headers).
+# HIER_MODEL_STA is machine-specific (config.yaml): append an overlay that sets it to LL_CONFIGS
+VIEWSET_OVERLAYS = ov_resizer_setup.yaml ov_cts_macro_leaf.yaml ov_ft_models.yaml ov_border_sdc.yaml \
+	ov_output_load.yaml ov_grt_passes.yaml
+LL_CONFIGS += $(addprefix $(LL_DIR)/,$(VIEWSET_OVERLAYS))
+
 # eFPGA LEF with open TopMetal1 bands, regenerated when the fabric views change
 FABRIC_VIEWS = $(REPO_ROOT)/OWAS_Fabric/Fabric/macro/final_views
 TM1_LEF_SCRIPT = $(REPO_ROOT)/scripts/efpga_tm1_obs_lef.py

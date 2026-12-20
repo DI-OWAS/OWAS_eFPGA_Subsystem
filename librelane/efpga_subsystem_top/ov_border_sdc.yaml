@@ -1,0 +1,3 @@
+# Pass-through border IO SDC (agreed macro contract values) in PnR and signoff.
+PNR_SDC_FILE: dir::efpga_subsystem_top_passthrough.sdc
+SIGNOFF_SDC_FILE: dir::efpga_subsystem_top_passthrough.sdc

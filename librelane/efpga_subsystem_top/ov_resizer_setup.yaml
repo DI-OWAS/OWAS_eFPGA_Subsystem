@@ -1,0 +1,4 @@
+# From the 4000-die full-run config: setup repair without rebuffering in the placement resizer steps,
+# post-GRT setup margin 0.
+PL_RESIZER_SETUP_BUFFERING: false
+GRT_RESIZER_SETUP_SLACK_MARGIN: 0.0

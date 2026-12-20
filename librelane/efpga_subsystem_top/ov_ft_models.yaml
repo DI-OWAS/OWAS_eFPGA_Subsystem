@@ -1,0 +1,116 @@
+# fabric_timing act/psum interface models (the reference models), lib in MACROS plus the per-instance min-delay SDC
+# (ft_sdc_hook.tcl, every corner load of the OpenROAD and STA steps) and as hierarchical-model child SDC.
+STA_EXTRA_CORNER_TCL_FILE: dir::ft_sdc_hook.tcl
+HIER_MODEL_CHILD_SDC:
+  eFPGA:
+    "nom_typ_1p20V_25C": dir::eFPGA_interface/eFPGA_interface__nom_typ_1p20V_25C.sdc
+    "nom_slow_1p08V_125C": dir::eFPGA_interface/eFPGA_interface__nom_slow_1p08V_125C.sdc
+    "nom_fast_1p32V_m40C": dir::eFPGA_interface/eFPGA_interface__nom_fast_1p32V_m40C.sdc
+  act_bank_container:
+    "nom_typ_1p20V_25C": dir::ft_models/act/typ/act_bank_container_interface.sdc
+    "nom_slow_1p08V_125C": dir::ft_models/act/slow/act_bank_container_interface.sdc
+    "nom_fast_1p32V_m40C": dir::ft_models/act/fast/act_bank_container_interface.sdc
+  psum_requant_container:
+    "nom_typ_1p20V_25C": dir::ft_models/psum/typ/psum_requant_container_interface.sdc
+    "nom_slow_1p08V_125C": dir::ft_models/psum/slow/psum_requant_container_interface.sdc
+    "nom_fast_1p32V_m40C": dir::ft_models/psum/fast/psum_requant_container_interface.sdc
+MACROS:
+  eFPGA:
+    gds:
+      - dir::../../OWAS_Fabric/Fabric/macro/final_views/gds/eFPGA.gds
+    lef:
+      - dir::eFPGA_interface/eFPGA_tm1bands.lef
+    vh:
+      - dir::../../MACROS/FABulous/eFPGA.v
+    lib:
+      "nom_typ_1p20V_25C":
+        - dir::eFPGA_interface/eFPGA_interface__nom_typ_1p20V_25C.lib.gz
+      "nom_slow_1p08V_125C":
+        - dir::eFPGA_interface/eFPGA_interface__nom_slow_1p08V_125C.lib.gz
+      "nom_fast_1p32V_m40C":
+        - dir::eFPGA_interface/eFPGA_interface__nom_fast_1p32V_m40C.lib.gz
+    instances:
+      "fabric_inst.eFPGA_inst":
+        location: [196.08, 88.18]
+        orientation: N
+
+  act_bank_container:
+    gds:
+      - dir::../../MACROS/act_bank_container/views/gds/act_bank_container.gds
+    lef:
+      - dir::../../MACROS/act_bank_container/views/lef/act_bank_container.lef
+    vh:
+      - dir::../../MACROS/act_bank_container/act_bank_container.v
+    lib:
+      "*_typ_1p20V_25C":
+        - dir::ft_models/act/typ/act_bank_container_interface.lib
+      "nom_fast_1p32V_m40C":
+        - dir::ft_models/act/fast/act_bank_container_interface.lib
+      "nom_slow_1p08V_125C":
+        - dir::ft_models/act/slow/act_bank_container_interface.lib
+    # West pins abut the eFPGA east-edge pins (pitch 460.32 = eFPGA supertile pitch)
+    instances:
+      "npu_inst.act_buffer_stage.gen_containers[0].container_inst":
+        location: [2674.8, 233.92]
+        orientation: N
+      "npu_inst.act_buffer_stage.gen_containers[1].container_inst":
+        location: [2674.8, 694.24]
+        orientation: N
+      "npu_inst.act_buffer_stage.gen_containers[2].container_inst":
+        location: [2674.8, 1154.56]
+        orientation: N
+      "npu_inst.act_buffer_stage.gen_containers[3].container_inst":
+        location: [2674.8, 1614.88]
+        orientation: N
+      "npu_inst.act_buffer_stage.gen_containers[4].container_inst":
+        location: [2674.8, 2075.2]
+        orientation: N
+      "npu_inst.act_buffer_stage.gen_containers[5].container_inst":
+        location: [2674.8, 2535.52]
+        orientation: N
+      "npu_inst.act_buffer_stage.gen_containers[6].container_inst":
+        location: [2674.8, 2995.84]
+        orientation: N
+      "npu_inst.act_buffer_stage.gen_containers[7].container_inst":
+        location: [2674.8, 3456.16]
+        orientation: N
+
+  psum_requant_container:
+    gds:
+      - dir::../../MACROS/psum_requant_container/views/gds/psum_requant_container.gds
+    lef:
+      - dir::../../MACROS/psum_requant_container/views/lef/psum_requant_container.lef
+    vh:
+      - dir::../../MACROS/psum_requant_container/psum_requant_container.v
+    lib:
+      "*_typ_1p20V_25C":
+        - dir::ft_models/psum/typ/psum_requant_container_interface.lib
+      "nom_fast_1p32V_m40C":
+        - dir::ft_models/psum/fast/psum_requant_container_interface.lib
+      "nom_slow_1p08V_125C":
+        - dir::ft_models/psum/slow/psum_requant_container_interface.lib
+    instances:
+      "npu_inst.psum_requant_stage.gen_containers[0].container_inst":
+        location: [3550.72, 47.35]
+        orientation: R0
+      "npu_inst.psum_requant_stage.gen_containers[1].container_inst":
+        location: [3550.72, 507.65]
+        orientation: R0
+      "npu_inst.psum_requant_stage.gen_containers[2].container_inst":
+        location: [3550.72, 967.95]
+        orientation: R0
+      "npu_inst.psum_requant_stage.gen_containers[3].container_inst":
+        location: [3550.72, 1428.25]
+        orientation: R0
+      "npu_inst.psum_requant_stage.gen_containers[4].container_inst":
+        location: [3550.72, 1888.55]
+        orientation: R0
+      "npu_inst.psum_requant_stage.gen_containers[5].container_inst":
+        location: [3550.72, 2348.85]
+        orientation: R0
+      "npu_inst.psum_requant_stage.gen_containers[6].container_inst":
+        location: [3550.72, 2809.15]
+        orientation: R0
+      "npu_inst.psum_requant_stage.gen_containers[7].container_inst":
+        location: [3550.72, 3269.45]
+        orientation: R0

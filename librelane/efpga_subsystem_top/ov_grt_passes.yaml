@@ -1,0 +1,2 @@
+# Second post-GRT timing repair pass inside the step, same result as running the step again.
+GRT_RESIZER_TIMING_PASSES: 2
