@@ -1,0 +1,4 @@
+# AXI ASIC time budget 3.5 ns (provisional value, USER) on the eFPGA AXI soft pins in PnR and signoff, on top of the
+# pass-through border IO delays: replaces the SDC of ov_border_sdc.yaml, so repair works on the budgeted AXI paths.
+PNR_SDC_FILE: dir::efpga_subsystem_top_axi_budget.sdc
+SIGNOFF_SDC_FILE: dir::efpga_subsystem_top_axi_budget.sdc
