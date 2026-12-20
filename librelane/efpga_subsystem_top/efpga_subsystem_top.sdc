@@ -25,18 +25,29 @@ set clk_input [get_ports $clock_port]
 # UART config input, asynchronous to clk_i, synchronized by two flops in the eFPGA config UART: no input
 # delay, paths from it are false
 set async_inputs [get_ports {efpga_cfg_rx_i}]
+# PMOD pins: false paths, no IO delay (no current design uses PMOD, the chip leaves its PMOD pads unconstrained)
+set pmod_inputs [get_ports pmod_io_i*]
+set pmod_outputs [get_ports {pmod_io_o* pmod_io_oe_o*}]
 
 set sync_inputs [list]
 foreach port [all_inputs] {
-    if { $port != $clk_input && [lsearch $async_inputs $port] < 0 } {
+    if { $port != $clk_input && [lsearch $async_inputs $port] < 0 && [lsearch $pmod_inputs $port] < 0 } {
         lappend sync_inputs $port
+    }
+}
+set sync_outputs [list]
+foreach port [all_outputs] {
+    if { [lsearch $pmod_outputs $port] < 0 } {
+        lappend sync_outputs $port
     }
 }
 
 set_input_delay $input_delay_value -clock $clocks $sync_inputs
-set_output_delay $output_delay_value -clock $clocks [all_outputs]
+set_output_delay $output_delay_value -clock $clocks $sync_outputs
 
 set_false_path -from $async_inputs
+set_false_path -from $pmod_inputs
+set_false_path -to $pmod_outputs
 
 if { ![info exists ::env(SYNTH_CLK_DRIVING_CELL)] } {
     set ::env(SYNTH_CLK_DRIVING_CELL) $::env(SYNTH_DRIVING_CELL)
@@ -45,7 +56,7 @@ if { ![info exists ::env(SYNTH_CLK_DRIVING_CELL)] } {
 set_driving_cell \
     -lib_cell [lindex [split $::env(SYNTH_DRIVING_CELL) "/"] 0] \
     -pin [lindex [split $::env(SYNTH_DRIVING_CELL) "/"] 1] \
-    [concat $sync_inputs $async_inputs]
+    [concat $sync_inputs $async_inputs $pmod_inputs]
 
 set_driving_cell \
     -lib_cell [lindex [split $::env(SYNTH_CLK_DRIVING_CELL) "/"] 0] \
