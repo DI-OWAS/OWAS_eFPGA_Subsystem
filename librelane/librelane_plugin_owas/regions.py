@@ -5,11 +5,15 @@ Placement regions: ``Odb.AddPlacementRegions`` creates OpenDB regions + groups
 ``Regions.*`` variants of LibreLane's placing/legalizing steps keep the selected
 cells inside their region and all other cells outside it.
 """
+import shutil
 from dataclasses import dataclass, field
 from decimal import Decimal
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from librelane.common import GenericImmutableDict
 from librelane.config import Variable
+from librelane.logging import info
 from librelane.steps import Step
 from librelane.steps.odb import DiodesOnPorts, PortDiodePlacement
 from librelane.steps.openroad import CheckAntennas, GlobalRouting, RepairAntennas, _DiodeInsertion
@@ -143,6 +147,18 @@ grt_hold_setup_variable = Variable(
     units="ns",
 )
 
+# Read by _WithRegions.run; only the Regions.ResizerTimingPostGRT variant declares it.
+grt_timing_passes_variable = Variable(
+    "GRT_RESIZER_TIMING_PASSES",
+    Optional[int],
+    "Regions.ResizerTimingPostGRT runs its OpenROAD script this many times in a row, each "
+    "pass on the views the previous pass wrote, as if the step ran this many times. "
+    "Earlier passes' files are kept in pass<n>/ of the step directory. A second pass "
+    "repairs paths the first pass's hold buffers and global route left failing. "
+    "Unset or 1: one pass, as in LibreLane.",
+    default=None,
+)
+
 # Read by setup_after_hold.tcl. Only the Regions.ResizerTimingPostCTS variant declares it.
 setup_after_hold_variable = Variable(
     "POSTCTS_SETUP_REPAIR_AFTER_HOLD",
@@ -255,6 +271,40 @@ class _WithRegions:
             env["_CTS_MACRO_LEAF_TCL"] = openroad_script("cts_macro_leaf_repeaters.tcl")
         return env
 
+    def run(self, state_in, **kwargs):
+        passes = None
+        if self.id == "Regions.ResizerTimingPostGRT":
+            passes = self.config.get("GRT_RESIZER_TIMING_PASSES")
+        if passes is None or passes == 1:
+            return super().run(state_in, **kwargs)
+        if passes < 1:
+            raise ValueError(f"GRT_RESIZER_TIMING_PASSES must be >= 1, got {passes}")
+        step_dir = Path(self.step_dir)
+        keep = {"state_in.json", "config.json"}
+        state = state_in
+        metrics_all = {}
+        for n in range(1, passes):
+            views, metrics = super().run(state, **kwargs)
+            # move this pass's files aside so the next pass's log and views do not overwrite them
+            pass_dir = step_dir / f"pass{n}"
+            pass_dir.mkdir()
+            for entry in step_dir.iterdir():
+                if entry.name not in keep and not entry.name.startswith("pass"):
+                    shutil.move(str(entry), str(pass_dir / entry.name))
+            views = {
+                df: pass_dir / Path(path).relative_to(step_dir) for df, path in views.items()
+            }
+            metrics_all.update(metrics)
+            state = state.__class__(
+                state,
+                overrides=views,
+                metrics=GenericImmutableDict(state.metrics, overrides=metrics),
+            )
+            info(f"GRT_RESIZER_TIMING_PASSES: pass {n} of {passes} done, files in {pass_dir}")
+        views, metrics = super().run(state, **kwargs)
+        metrics_all.update(metrics)
+        return views, metrics_all
+
     def get_command(self) -> List[str]:
         command = super().get_command()
         command[-1] = openroad_script("regions_wrap.tcl")
@@ -288,6 +338,7 @@ for _base_id in (
                 "config_vars": _Base.config_vars
                 + [regions_variable, hold_repeat_variable, max_displacement_variable]
                 + ([grt_hold_setup_variable] if _name == "ResizerTimingPostGRT" else [])
+                + ([grt_timing_passes_variable] if _name == "ResizerTimingPostGRT" else [])
                 + ([setup_after_hold_variable] if _name == "ResizerTimingPostCTS" else [])
                 + ([dpo_seed_variable] if _name == "DetailedPlacement" else [])
                 + ([cts_root_pins_variable] if _name == "CTS" else [])

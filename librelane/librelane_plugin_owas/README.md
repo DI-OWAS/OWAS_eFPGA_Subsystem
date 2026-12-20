@@ -229,6 +229,16 @@ route, and no later step repairs slew or cap. The second pass repairs on the fin
 routes, then legalizes and routes its buffers again (two `+ repair_design` lines in the
 step log). Needs `GRT_DESIGN_REPAIR_RUN_GRT`.
 
+## Repeated post-GRT timing repair
+
+`GRT_RESIZER_TIMING_PASSES` (int, default unset, declared on
+`Regions.ResizerTimingPostGRT` only) runs the step's OpenROAD script this many times in
+a row, each pass on the views the previous pass wrote. The result is the same as running
+the step again on its own output (byte-identical in our check), from one config. Earlier
+passes' files go to `pass<n>/` in the step directory (`GRT_RESIZER_TIMING_PASSES: pass n
+of N done` in the flow log). A second pass repairs paths that the first pass's hold
+buffers and its global route left failing. Unset or 1: one pass.
+
 ## Mid-PnR STA in all corners
 
 `OpenROAD.STAMidPNRAllCorners` runs `OpenROAD.STAMidPNR` once per `STA_CORNERS` entry.
