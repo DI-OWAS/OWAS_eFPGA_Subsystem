@@ -6,7 +6,9 @@ says why in its header.
 
 - `ov_ft_models.yaml`: act/psum macro timing from the fabric_timing interface models in `ft_models/`, with
   `ft_sdc_hook.tcl` applying their per-instance min-delay SDC in every STA corner.
-- `ov_border_sdc.yaml`: border IO delays of `efpga_subsystem_top_passthrough.sdc` in PnR and signoff.
+- `ov_border_sdc.yaml`: border IO delays of `efpga_subsystem_top_passthrough.sdc` in PnR and signoff. The SDC drives
+  `clk_i` with `set_input_transition` (the clock transition), no driving cell, so every number is in the `clk_i` pin
+  frame the chip sees, and the border delays are generated in that frame.
 - `ov_axi_budget.yaml`: AXI ASIC time budget (3.5 ns) on the eFPGA AXI soft pins, SDC
   `efpga_subsystem_top_axi_budget.sdc` = the pass-through SDC plus the output of `scripts/budget_sdc.py` (command in
   its header). Regenerate it when the pass-through SDC or the eFPGA lib changes.
