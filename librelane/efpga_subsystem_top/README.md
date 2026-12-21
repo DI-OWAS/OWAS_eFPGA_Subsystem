@@ -16,5 +16,11 @@ says why in its header.
 - `HIER_MODEL_STA` (OpenSTA for Lib.HierarchicalModel) is machine-specific: add an overlay that sets it.
   Without it the step skips and no hierarchical model is written.
 
-Known in this view set: post-GRT timing repair builds a 31-cell buf_1 chain (3.62 ns) on the worst slow-corner
-setup path, into the NPU lane 2 `stage1_prod[33]` register (slack +0.194 ns). The view set keeps the stock OpenROAD.
+Known in this view set: post-GRT timing repair builds long buf_1 rebuffer chains on NPU lane paths, the worst into the
+NPU lane 2 `stage1_prod[33]` register. With three post-GRT passes (`ov_grt_passes.yaml`) the slow-corner setup slack
+is +0.179 ns. The view set keeps the stock OpenROAD.
+
+`MACROS/efpga_subsystem_top/views/` holds the signed-off views of this build. `views/fabric_timing_sdc/` has the
+per-corner model SDCs, the macro timing hook `efpga_subsystem_top_model.sdc` (the only macro timing file the chip
+sources) and the interface contract values `efpga_subsystem_top_contract_values.yaml`. The old integration SDC was
+removed.

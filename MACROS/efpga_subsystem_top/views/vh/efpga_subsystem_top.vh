@@ -6,10 +6,8 @@ module efpga_subsystem_top(
 `endif
   input clk_i,
   input rst_efpga_connector_n_i,
-  input rst_efpga_connector_i,
   input rst_efpga_fabric_n_i,
   input[3:0] rst_efpga_slot_n_i,
-  input rst_efpga_npu_n_i,
   input[31:0] s_axil_mgr_awaddr,
   input[2:0] s_axil_mgr_awprot,
   input s_axil_mgr_awvalid,
@@ -86,8 +84,8 @@ module efpga_subsystem_top(
   input[7:0] pmod_io_i,
   output[7:0] pmod_io_o,
   output[7:0] pmod_io_oe_o,
-  input efpga_cfg_sclk_i,
-  input efpga_cfg_sdata_i,
+  input efpga_cfg_rx_i,
+  output efpga_cfg_led_o,
   output[3:0] efpga_usr_irq_o,
   output efpga_fault_irq_o
 );
